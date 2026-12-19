@@ -340,5 +340,44 @@
   "hero": "assets/games/daily-grid-hero.jpg",
   "embed": "embed/daily-grid/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "neon-breaker",
+  "title": "Neon Breaker",
+  "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
+  "tagline": "Neon brick breaker with power-ups",
+  "category": "action",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Mouse / drag",
+    "Move paddle"
+   ],
+   [
+    "Arrow keys / A D",
+    "Move paddle"
+   ],
+   [
+    "Click / Space / tap",
+    "Launch ball, fire laser"
+   ]
+  ],
+  "faq": [
+   [
+    "What do the power-ups do?",
+    "W widens the paddle, M splits into multi-ball, S slows the ball and L gives you a laser."
+   ],
+   [
+    "How many levels are there?",
+    "Ten levels, each with a different brick pattern."
+   ]
+  ],
+  "thumb": "assets/games/neon-breaker-thumb.jpg",
+  "hero": "assets/games/neon-breaker-hero.jpg",
+  "embed": "embed/neon-breaker/index.html",
+  "credits": "Created by Duskway."
  }
 ]
