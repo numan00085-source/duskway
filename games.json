@@ -94,5 +94,57 @@
   "hero": "assets/games/merge-orbit-hero.jpg",
   "embed": "embed/merge-orbit/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "orb-pop",
+  "title": "Orb Pop",
+  "short": "Bubble shooter",
+  "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
+  "category": "casual",
+  "badges": [
+   "Casual",
+   "Arcade",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Aim",
+    "Move mouse or drag finger"
+   ],
+   [
+    "Shoot",
+    "Click or release"
+   ],
+   [
+    "Swap orb",
+    "Tap the NEXT orb, or press X"
+   ],
+   [
+    "Keyboard",
+    "Left / Right to aim, Space to shoot"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I clear orbs?",
+    "Shoot an orb so it touches two or more of the same color. Groups of three or more pop."
+   ],
+   [
+    "What are combos?",
+    "Pop a cluster that holds other orbs up and everything hanging from it falls for bonus points."
+   ],
+   [
+    "What is the ROW IN meter?",
+    "Every few shots without a pop, a new row of orbs is added at the top. Pop orbs to reset it."
+   ],
+   [
+    "How does the game end?",
+    "If orbs reach the dashed line at the bottom, the round is over."
+   ]
+  ],
+  "thumb": "assets/games/orb-pop-thumb.jpg",
+  "hero": "assets/games/orb-pop-hero.jpg",
+  "embed": "embed/orb-pop/index.html",
+  "credits": "Created by Duskway."
  }
 ]
