@@ -146,5 +146,49 @@
   "hero": "assets/games/orb-pop-hero.jpg",
   "embed": "embed/orb-pop/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "hoop-rush",
+  "title": "Hoop Rush",
+  "short": "Basketball arcade",
+  "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
+  "category": "sports",
+  "badges": [
+   "Sports",
+   "Arcade",
+   "60 seconds"
+  ],
+  "controls": [
+   [
+    "Aim and power",
+    "Drag back from anywhere"
+   ],
+   [
+    "Shoot",
+    "Release"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I aim?",
+    "Press and drag away from the direction you want to shoot, like a slingshot. A dotted line previews the path."
+   ],
+   [
+    "What is a swish?",
+    "A shot that goes in without touching the rim or backboard. It scores bonus points and adds 2 seconds to the clock."
+   ],
+   [
+    "Do streaks matter?",
+    "Yes. Scoring several shots in a row increases the points for each basket."
+   ],
+   [
+    "Does it work on a phone?",
+    "Yes. Drag with your finger anywhere on the screen."
+   ]
+  ],
+  "thumb": "assets/games/hoop-rush-thumb.jpg",
+  "hero": "assets/games/hoop-rush-hero.jpg",
+  "embed": "embed/hoop-rush/index.html",
+  "credits": "Created by Duskway."
  }
 ]
