@@ -46,5 +46,53 @@
   "hero": "assets/games/hue-sort-hero.jpg",
   "embed": "embed/hue-sort/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "merge-orbit",
+  "title": "Merge Orbit",
+  "short": "Merge puzzle",
+  "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
+  "category": "puzzle",
+  "badges": [
+   "Puzzle",
+   "Brain teaser",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Slide all orbs",
+    "Arrow keys or W A S D"
+   ],
+   [
+    "Slide on a phone",
+    "Swipe"
+   ],
+   [
+    "Undo",
+    "Z or the undo button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Slide the board in any direction. Orbs with the same number merge into one with double the value. A new orb appears after every move."
+   ],
+   [
+    "How do I win?",
+    "Make the 2048 Sun orb. You can keep playing afterwards to chase a higher score."
+   ],
+   [
+    "When does the game end?",
+    "When the board is full and no two neighbouring orbs match."
+   ],
+   [
+    "Can I undo a move?",
+    "Yes. Use Undo (or press Z) to take back recent moves."
+   ]
+  ],
+  "thumb": "assets/games/merge-orbit-thumb.jpg",
+  "hero": "assets/games/merge-orbit-hero.jpg",
+  "embed": "embed/merge-orbit/index.html",
+  "credits": "Created by Duskway."
  }
 ]
