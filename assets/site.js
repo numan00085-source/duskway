@@ -1,6 +1,13 @@
 (function(){
   var cfg=window.DUSKWAY_ADS||{enabled:false,slots:{}};
   function optedOut(){try{return localStorage.getItem('dw_optout')==='1'}catch(e){return false}}
+  // owner device: visit /?noads=1 once to never load ads (or count views) on this browser; /?noads=0 undoes it
+  try{var q=location.search.match(/[?&]noads=([01])/);if(q){if(q[1]==='1')localStorage.setItem('dw_me','1');else localStorage.removeItem('dw_me')}}catch(e){}
+  function isOwner(){try{return localStorage.getItem('dw_me')==='1'}catch(e){return false}}
+  // frequency cap: one ad session per visitor per N hours (cfg.freq_hours, 0 = off). Refreshing does not bring ads back.
+  var FREQ=(+cfg.freq_hours||0)*3600000,allowed=true;
+  try{var seen=+localStorage.getItem('dw_adseen')||0;if(FREQ&&seen&&Date.now()-seen<FREQ)allowed=false}catch(e){}
+  function markSeen(){if(FREQ){try{if(!localStorage.getItem('dw_adseen')||Date.now()-(+localStorage.getItem('dw_adseen'))>=FREQ)localStorage.setItem('dw_adseen',String(Date.now()))}catch(e){}}}
   function loadAd(el){
     var name=el.getAttribute('data-ad');
     var narrow=matchMedia('(max-width:760px)').matches;
@@ -8,10 +15,10 @@
     var s=cfg.slots[name];if(!s||!((s.key&&s.src)||s.html))return;
     var f=document.createElement('iframe');f.width=s.w;f.height=s.h;f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');f.setAttribute('loading','lazy');
     if(s.html){f.srcdoc='<!doctype html><body style="margin:0">'+s.html+'</body>'}else f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
-    el.appendChild(f);el.classList.add('on');
+    el.appendChild(f);el.classList.add('on');markSeen();
   }
   function initAds(){
-    if(!cfg.enabled||optedOut())return;
+    if(!cfg.enabled||optedOut()||isOwner()||!allowed)return;
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }

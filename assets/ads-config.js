@@ -1,2 +1,2 @@
 /* generated from site-config.json (edit in /admin/) */
-window.DUSKWAY_ADS={"enabled": false, "slots": {"leaderboard": {"w": 728, "h": 90, "key": "", "src": "", "html": ""}, "mobile": {"w": 320, "h": 50, "key": "", "src": "", "html": ""}, "rectangle": {"w": 300, "h": 250, "key": "", "src": "", "html": ""}}};
+window.DUSKWAY_ADS={"enabled": false, "slots": {"leaderboard": {"w": 728, "h": 90, "key": "5400806a30f6058cf41be3b909614b6a", "src": "https://bauval.org/22/5400806a30f6058cf41be3b909614b6a", "html": ""}, "mobile": {"w": 320, "h": 50, "key": "6f11b7d744e6c4728c116372275ad9ce", "src": "https://bauval.org/22/6f11b7d744e6c4728c116372275ad9ce", "html": ""}, "rectangle": {"w": 300, "h": 250, "key": "", "src": "", "html": ""}}, "freq_hours": 6};

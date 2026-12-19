@@ -17,15 +17,15 @@
       "leaderboard": {
         "w": 728,
         "h": 90,
-        "key": "",
-        "src": "",
+        "key": "5400806a30f6058cf41be3b909614b6a",
+        "src": "https://bauval.org/22/5400806a30f6058cf41be3b909614b6a",
         "html": ""
       },
       "mobile": {
         "w": 320,
         "h": 50,
-        "key": "",
-        "src": "",
+        "key": "6f11b7d744e6c4728c116372275ad9ce",
+        "src": "https://bauval.org/22/6f11b7d744e6c4728c116372275ad9ce",
         "html": ""
       },
       "rectangle": {
@@ -35,7 +35,8 @@
         "src": "",
         "html": ""
       }
-    }
+    },
+    "freq_hours": 6
   },
   "ads_txt": "",
   "featured": []

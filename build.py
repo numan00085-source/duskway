@@ -92,7 +92,7 @@ write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Fl
 <section class="block" style="padding-top:6px"><div class="wrap"><h2>Featured</h2>{showcase()}</div></section>
 <div class="wrap">{ad("leaderboard")}</div>
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
-<section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section>
+<section class="block"><div class="wrap"><h2>Games</h2>{grid}{ad("rectangle")}</div></section>
 <section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, no sign-ups.</p></div><div><b>Built for school laptops</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
 
 # ---------- games index ----------
@@ -105,7 +105,7 @@ write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browse
 for s,n,i in CATS:
     gs = [g for g in GAMES if g.get("category")==s]
     body = f'<div class="cards">{"".join(gcard(g) for g in gs)}</div>' if gs else empty(f"{n} games are coming soon.")
-    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{body}</div>' + foot())
+    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{ad("leaderboard")}{body}</div>' + foot())
 
 # ---------- game pages (used once games are added) ----------
 for g in GAMES:
@@ -118,10 +118,11 @@ for g in GAMES:
     rel = f'<section class="block"><h2>More games</h2><div class="cards">{"".join(gcard(x) for x in others)}</div></section>' if others else ""
     write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx) + nav("games") + f'''
 <div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div>
-<h1 style="font-size:clamp(30px,4vw,44px)">{E(g['title'])}</h1><p class="lead" style="margin-bottom:16px">{E(g['tagline'])}</p>{ad("leaderboard")}
+<h1 style="font-size:clamp(30px,4vw,44px)">{E(g['title'])}</h1><p class="lead" style="margin-bottom:16px">{E(g['tagline'])}</p>
 <div class="layout"><div>
 <div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}"><div class="poster" style="background-image:url(/{g['hero']})"><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div><button class="btn ghost" data-full>⛶ Fullscreen</button></div>
+{ad("leaderboard")}
 <div class="prose"><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}{ad("rectangle")}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
 <aside class="side"><div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div>{ad("rectangle")}</aside></div>{rel}</div>''' + foot())
 
