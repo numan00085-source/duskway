@@ -14,9 +14,9 @@ export function makeSky(){
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),m);mesh.frustumCulled=false;mesh.renderOrder=-10;
   return{mesh,u};
 }
-export function makeEnv(renderer,sky){
+export function makeEnv(renderer,sky,ground=0x6a584c){
   const s=new THREE.Scene(),m=sky.mesh.clone();s.add(m);
   // ground bounce for reflections
-  const g=new THREE.Mesh(new THREE.CircleGeometry(400,16),new THREE.MeshBasicMaterial({color:0x6a584c}));g.rotation.x=-Math.PI/2;g.position.y=-2;s.add(g);
+  const g=new THREE.Mesh(new THREE.CircleGeometry(400,16),new THREE.MeshBasicMaterial({color:ground}));g.rotation.x=-Math.PI/2;g.position.y=-2;s.add(g);
   const pm=new THREE.PMREMGenerator(renderer);const rt=pm.fromScene(s,0,.1,1000);pm.dispose();return rt.texture;
 }

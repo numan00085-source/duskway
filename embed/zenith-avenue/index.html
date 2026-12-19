@@ -121,6 +121,7 @@ kbd{background:#ffffff1f;border:1px solid var(--line);border-bottom-width:2px;bo
 .card .cls{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .sel{display:flex;gap:8px;flex-wrap:wrap}
 .menuhint{font-size:12px;color:#ffe3cf}
+#runBox{font-size:13px;font-weight:700;color:#bbf7d0;text-align:right;text-shadow:0 2px 8px #000b}
 #cashBox{font-weight:900;font-size:clamp(20px,3vw,30px);color:#86efac;text-shadow:0 2px 10px #000b}
 #earn{position:absolute;left:50%;top:31%;transform:translateX(-50%);font-weight:900;font-size:clamp(16px,2.4vw,24px);color:#86efac;text-shadow:0 2px 10px #000d;opacity:0;white-space:nowrap}
 #earn.on{animation:earn 1.4s ease-out}
@@ -138,10 +139,29 @@ kbd{background:#ffffff1f;border:1px solid var(--line);border-bottom-width:2px;bo
 <canvas id="gl" aria-label="3D city driving view"></canvas>
 <div class="vg"></div><div id="flash"></div><div id="fade"></div>
 
+
+<style>
+#menu{overflow:hidden}
+#shop{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#shop .shoprow:only-child{grid-column:1/3}.prow{display:flex;align-items:center;gap:12px;margin-top:10px}
+#shop .shoprow{font-size:12.5px}
+.mwrap{height:100%;width:min(700px,100%);padding:clamp(10px,2.2vw,22px);display:flex;flex-direction:column;gap:10px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mhead h1{font-size:clamp(26px,4.4vw,42px)}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;padding:9px 8px;border-radius:12px;background:var(--panel);border:1.5px solid var(--line);font-weight:800;font-size:13px;color:#cfd3f5}
+.tab.on{background:linear-gradient(90deg,#ff8a5c33,#ff5c8a33);border-color:var(--acc);color:#fff}
+.panes{flex:1;min-height:0;overflow:auto;padding-right:4px;touch-action:pan-y;scrollbar-width:thin}
+.mfoot{display:flex;gap:10px}.mfoot .go{flex:1;padding:13px 18px;font-size:17px}
+.mapc{background:linear-gradient(0deg,#0a0d1fe6 8%,#0a0d1f55 70%),var(--bg) center/cover;min-height:112px;justify-content:flex-end}
+.mapc b{font-size:18px}.mapc small{color:#e6e8ff}
+.car6 .card{padding:8px 10px}.car6 .st{margin-top:1px}
+@media (max-height:560px){h2{margin-bottom:4px}.card{padding:7px 10px}.mapc{min-height:92px}.sub{display:none}.tab{padding:7px}.mwrap{gap:7px}.mhead h1{font-size:28px}.wal{padding:5px 10px}.wal b{font-size:18px}.car6{grid-template-columns:repeat(4,1fr)}.car6 .cls{display:none}.car6 .card b{font-size:13px}.car6 .st{font-size:9px;gap:1px 6px}.car6 .st .bar{height:4px}.car6 .card{padding:6px 9px;gap:1px}.car6 .price{font-size:10px;margin-left:2px;white-space:nowrap}.car6 .card b{display:flex;flex-wrap:wrap;align-items:baseline;line-height:1.15}.row{gap:6px}.prow{margin-top:6px}.panes h2{margin-bottom:5px}.mfoot .go{padding:11px 16px;font-size:16px}.shoprow{padding:5px 10px}.sw{width:28px;height:28px}}
+@media (max-width:640px){.car6{grid-template-columns:repeat(2,1fr)}}
+</style>
 <div id="hud" hidden>
   <div class="hud-tl"><div id="stageName">—</div><div id="stageSub"></div><div class="bar"><i id="progBar"></i></div></div>
   <div class="hud-tc"><div id="timeNow">0:00.00</div><div id="timeSub"></div></div>
-  <div class="hud-tr"><div id="cashBox">$0</div><div id="posBox"></div></div><div id="earn"></div>
+  <div class="hud-tr"><div id="cashBox">$0</div><div id="runBox"></div><div id="posBox"></div></div><div id="earn"></div>
   <div class="hud-bl"><div id="spd">0</div><div class="u">MPH</div><div id="gear">N</div><div class="rpm"><div class="bar" style="height:5px"><i id="rpmBar"></i></div></div></div>
   <div class="hud-br"><div>CRASHES <b id="crashN">0</b></div><div id="fps"></div></div>
   <div id="toast"></div><div id="count"></div>
@@ -156,16 +176,16 @@ kbd{background:#ffffff1f;border:1px solid var(--line);border-bottom-width:2px;bo
 
 <div id="menu" hidden>
   <div class="mwrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1>ZENITH AVENUE</h1><div class="sub">City Run · a 4-mile avenue and suspension bridge at golden hour</div></div><div class="wal"><small>WALLET (play money)</small><b id="wallet">$0</b></div></div>
-    <div><h2>Mode</h2><div class="row" style="grid-template-columns:1fr 1fr" id="modes"></div><div class="best" id="bestLine"></div></div>
-    <div><h2>Vehicle</h2><div class="row car6" id="carsRow"></div></div>
-    <div id="shop"></div>
-    <div><h2>Paint</h2><div class="paints" id="paints"></div></div>
-    <div><h2>Graphics</h2><div class="opts" id="gfx"></div><div class="note" id="gfxNote" style="margin-top:6px"></div></div>
-    <div><h2>Options</h2><div class="opts" id="opts"></div></div>
-    <button class="go" id="startBtn">START ENGINE</button>
-    <div class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Space</kbd> handbrake drift · <kbd>C</kbd> camera · <kbd>R</kbd> back on road · <kbd>P</kbd> pause · <kbd>M</kbd> mute<br>Touch screens and gamepads work too.</div>
-    <div class="note">Dollars in this game are play money only, with no real-world value. Concept GT model: “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0 (Khronos glTF Sample Assets). Other vehicles are original designs. Game physics are simplified. On real roads: seat belts on, phones down, and follow the speed limit.</div>
+    <div class="mhead"><div><h1>ZENITH AVENUE</h1><div class="sub" id="mapName">City Run</div></div><div class="wal"><small>WALLET (play money)</small><b id="wallet">$0</b></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="panes">
+      <div id="pane_play"><h2>Choose a map</h2><div class="row" style="grid-template-columns:1fr 1fr" id="maps"></div><h2 style="margin-top:12px">Mode</h2><div class="row" style="grid-template-columns:1fr 1fr" id="modes"></div><div class="best" id="bestLine"></div></div>
+      <div id="pane_car" hidden><h2>Vehicle</h2><div class="row car6" id="carsRow"></div><div id="shop" style="margin-top:8px"></div><div class="prow"><h2 style="margin:0">Paint</h2><div class="paints" id="paints"></div></div></div>
+      <div id="pane_set" hidden><h2>Graphics</h2><div class="opts" id="gfx"></div><div class="note" id="gfxNote" style="margin:6px 0 10px"></div><h2>Options</h2><div class="opts" id="opts"></div>
+        <h2 style="margin-top:12px">Controls</h2><div class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Space</kbd> drift · <kbd>C</kbd> camera · <kbd>R</kbd> back on road · <kbd>P</kbd> pause · <kbd>M</kbd> mute. Touch screens and gamepads work too.</div>
+        <div class="note" style="margin-top:10px">Dollars are play money only. Concept GT model: “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0 (Khronos glTF Sample Assets). Other vehicles are original designs. On real roads: seat belts on, phones down, obey the speed limit.</div></div>
+    </div>
+    <div class="mfoot"><button class="go" id="startBtn">START ENGINE</button></div>
   </div>
 </div>
 <div id="modal" hidden><div class="panel" id="panel"></div></div>

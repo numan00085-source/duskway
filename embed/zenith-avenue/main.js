@@ -22,8 +22,8 @@ const VEH={
   concept:{n:'Concept GT',cls:'Photoreal concept car',vmax:92,acc:11.8,amax:25,lwb:2.8,eng:[58,330,'sawtooth']},
   rick:{n:'Cycle Rickshaw',cls:'Hand-painted, pedal power',vmax:15,acc:2.2,amax:5,lwb:1.7,eng:null}
 };
-const ORDER=['vanta','rick','ridgeback','meridian','raptor','concept','ember'];
-const PRICE={vanta:0,rick:0,ridgeback:8000,meridian:15000,raptor:22000,concept:28000,ember:35000};
+const ORDER=['concept','vanta','rick','ridgeback','meridian','raptor','ember'];
+const PRICE={vanta:0,rick:0,ridgeback:8000,meridian:15000,raptor:22000,concept:0,ember:35000};
 const UPCOST=[2500,5000,9000];
 let conceptOK=false;
 const dimOf=k=>k==='concept'?CONCEPT_DIM:CAR_SPECS[k];
@@ -42,9 +42,9 @@ const QUAL={
   med:{pr:1,shadow:1024,chunks:8,traffic:11,name:'Medium',desc:'Balanced. Soft shadows, longer view.'},
   high:{pr:1.5,shadow:2048,chunks:12,traffic:15,name:'High',desc:'Sharpest. Needs a good GPU.'}
 };
-const S=Object.assign({mode:'trial',veh:'vanta',paint:{},gfx:'auto',easy:false,quiz:true,sound:true,fps:false},store.get('settings',{}));
+const S=Object.assign({map:'ny',tab:'play',mode:'trial',veh:'vanta',paint:{},gfx:'auto',easy:false,quiz:true,sound:true,fps:false},store.get('settings',{}));
 const saveS=()=>store.set('settings',S);
-let wallet=store.get('wallet',0),owned=store.get('owned',['vanta','rick']),upg=store.get('upg',{});
+let wallet=store.get('wallet',0),owned=store.get('owned',['concept','vanta','rick']),upg=store.get('upg',{});
 const ownedHas=k=>owned.includes(k),lv=(k,t)=>((upg[k]||{})[t]||0);
 const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 function saveEco(){store.set('wallet',wallet);store.set('owned',owned);store.set('upg',upg)}
@@ -59,13 +59,26 @@ const scene=new THREE.Scene();
 const sky=makeSky();sky.u.sunDir.value.set(.5,.26,-.8).normalize();scene.add(sky.mesh);
 scene.environment=makeEnv(renderer,sky);scene.environmentIntensity=.9;
 const FOG=new THREE.Color('#d39070');scene.fog=new THREE.Fog(FOG,60,700);
-scene.add(new THREE.HemisphereLight('#a4b0e4','#5a463e',.8));
+const hemi=new THREE.HemisphereLight('#a4b0e4','#5a463e',.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#ffb77a',3.1);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:260});scene.add(sun,sun.target);
 const SUNV=sky.u.sunDir.value.clone();
 const cam=new THREE.PerspectiveCamera(60,1,.3,2400);
 const skyline=W.buildSkyline(),water=W.buildWater();scene.add(skyline,water);
 let bridge=null;
+const LOOK={
+ ny:{top:'#16245a',mid:'#5a5f9a',hor:'#ff9a5a',sd:[.5,.26,-.8],sc:'#ffb070',fog:'#d39070',sl:'#ffb77a',si:3.1,h1:'#a4b0e4',h2:'#5a463e',hi:.8,ex:1.05,eg:0x6a584c},
+ mi:{top:'#2a64c0',mid:'#7fb4e6',hor:'#d9e8ef',sd:[.45,.5,-.75],sc:'#fff0cc',fog:'#c8dbe8',sl:'#fff0d4',si:3.3,h1:'#bcd8ff',h2:'#4f6a45',hi:.95,ex:1.0,eg:0x58694a}};
+function applyMap(id){
+  W.setMap(id);id=W.MAP.id;const L=LOOK[id];
+  sky.u.top.value.set(L.top);sky.u.mid.value.set(L.mid);sky.u.hor.value.set(L.hor);sky.u.sunCol.value.set(L.sc);sky.u.sunDir.value.set(...L.sd).normalize();SUNV.copy(sky.u.sunDir.value);
+  if(scene.environment)scene.environment.dispose();scene.environment=makeEnv(renderer,sky,L.eg);
+  scene.fog.color.set(L.fog);sun.color.set(L.sl);sun.intensity=L.si;hemi.color.set(L.h1);hemi.groundColor.set(L.h2);hemi.intensity=L.hi;renderer.toneMappingExposure=L.ex;
+  skyline.material.map=W.skylineTex();skyline.material.needsUpdate=true;water.position.y=W.MAP.waterY;
+  for(const ci of [...chunks.keys()])dropChunk(ci);
+  if(bridge){scene.remove(bridge);bridge.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  bridge=W.buildBridge();scene.add(bridge);S.map=id;
+}
 
 let qKey=S.gfx==='auto'?'med':S.gfx,Qc=QUAL[qKey],prScale=1,autoPR=1;
 function applyQuality(){
@@ -157,9 +170,11 @@ let S_state='loading',G={cash:0,combo:0,comboT:0,earnLog:[],t:0,crashes:0,penalt
 const KEYS={},TCH={};
 let camMode=0,camYaw=0,camY=0,shake=0,fovNow=62,camSnap=true;
 const finLenFor=k=>k==='rick'?1500:W.ROUTE_LEN;
-const bestKey=()=>'best_'+S.veh;
+const bestKey=()=>'best_'+(S.map&&S.map!=='ny'?S.map+'_':'')+S.veh;
 
-function bank(){if(G.cash>0){wallet+=Math.floor(G.cash);G.banked=(G.banked||0)+Math.floor(G.cash);G.cash=0;saveEco()}}
+function bank(){if(G.cash>0){wallet+=Math.floor(G.cash);G.banked=(G.banked||0)+Math.floor(G.cash);G.cash=0}store.set('pending',0);saveEco()}
+function savePending(){if(G.cash>0&&(S_state==='racing'||S_state==='paused'||S_state==='countdown'||S_state==='finished'))store.set('pending',Math.floor(G.cash))}
+addEventListener('pagehide',savePending);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePending()});
 function earn(n,label){G.cash+=n;G.earnRun=(G.earnRun||0)+n;if(label){const el=$('earn');el.textContent='+'+usd(n)+'  '+label;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}}
 function resetRun(){
   bank();G.banked=0;G.earnRun=0;
@@ -278,7 +293,7 @@ function update(dt){
     physics(dt,{steer:0,gas:inp.gas&&G.cd<.25?1:0,brk:0,hb:false});P.v=Math.min(P.v,0);
     stepTraffic(dt);return}
   if(S_state==='racing'){
-    G.t+=dt;
+    G.t+=dt;if(tick%90===0)savePending();
     physics(dt,inp);stepTraffic(dt);earnings(dt);
     if(G.mode==='free'&&P.s>W.ROUTE_LEN-60){wrapRoute()}
     if(G.mode==='trial'&&P.s>=G.finLen){finish()}
@@ -310,7 +325,7 @@ function updateHud(force){
   $('progBar').style.width=clamp(P.s/G.finLen*100,0,100)+'%';
   let nm=W.DISTRICTS[0][0];for(const[n,s]of W.DISTRICTS)if(P.s>=s)nm=n;$('stageName').textContent=nm;
   $('stageSub').textContent=(G.mode==='trial'?Math.max(0,(G.finLen-P.s)/1609.34).toFixed(1)+' mi to the finish':'Free drive · loops forever');
-  $('cashBox').textContent=usd(G.cash+(S_state==='menu'?0:0));
+  $('cashBox').textContent=usd(wallet+G.cash);$('runBox').textContent=G.cash>0?'+'+usd(G.cash)+' this run':'';
   $('posBox').innerHTML=Math.round(P.v*3.6)+' <small>km/h</small>';
 }
 function toast(msg,dur){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),dur||1400)}
@@ -410,6 +425,10 @@ function poseVehicle(alpha){
 /* ================= menu ================= */
 let orbit=0;
 function refreshMenu(){
+  const tabs=[['play','1  Map & mode'],['car','2  Vehicle'],['set','3  Settings']];
+  $('tabs').innerHTML=tabs.map(([k,n])=>`<button class="tab ${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');
+  for(const k of['play','car','set'])$('pane_'+k).hidden=S.tab!==k;
+  $('maps').innerHTML=Object.values(W.MAPS).map(m=>`<button class="card mapc ${S.map===m.id?'on':''}" data-map="${m.id}" style="--bg:url(./assets/map_${m.id}.jpg)"><span class="cls">${m.id==='ny'?'City · golden hour':'Nature · sunny day'}</span><b>${m.name}</b><small>${m.sub}</small></button>`).join('');
   const modes=[['trial','Time Trial','Beat your best. Crashes add seconds.'],['free','Free Drive','Cruise forever, no clock pressure.']];
   $('modes').innerHTML=modes.map(([k,n,d])=>`<button class="card ${S.mode===k?'on':''}" data-m="${k}"><b>${n}</b><small>${d}</small></button>`).join('');
   $('carsRow').innerHTML=ORDER.map(k=>{const v=VEH[k],sp=Math.round(v.vmax/96*100),ac=Math.round(v.acc/12.5*100),gp=Math.round(v.amax/26*100);
@@ -418,22 +437,24 @@ function refreshMenu(){
   $('wallet').textContent=usd(wallet);
   const k0=S.veh,own0=ownedHas(k0);let shop='';
   if(!own0){const need=PRICE[k0]-wallet;shop=`<div class="shoprow"><div><b>${VEH[k0].n}</b> is locked. Earn dollars driving, then buy it.</div>${need<=0?`<button class="go sm" data-buy="${k0}">Buy ${usd(PRICE[k0])}</button>`:`<button class="btn2" disabled>Need ${usd(need)} more</button>`}</div>`}
-  else{const row=(t,label)=>{const l=lv(k0,t);return`<div class="shoprow"><div><b>${label}</b> · Level ${l}/3</div>${l>=3?'<button class="btn2" disabled>MAX</button>':(wallet>=UPCOST[l]?`<button class="go sm" data-up="${t}">Upgrade ${usd(UPCOST[l])}</button>`:`<button class="btn2" disabled>${usd(UPCOST[l])}</button>`)}</div>`};
-    shop=row('e','Engine (top speed + power)')+row('t','Tires (cornering grip)')}
+  else{const row=(t,label)=>{const l=lv(k0,t);return`<div class="shoprow"><div><b>${label}</b> · Lv ${l}/3</div>${l>=3?'<button class="btn2" disabled>MAX</button>':(wallet>=UPCOST[l]?`<button class="go sm" data-up="${t}">Upgrade ${usd(UPCOST[l])}</button>`:`<button class="btn2" disabled>${usd(UPCOST[l])}</button>`)}</div>`};
+    shop=row('e','Engine')+row('t','Tires')}
   $('shop').innerHTML=shop;
-  $('startBtn').textContent=own0?'START ENGINE':'LOCKED — BUY TO DRIVE';$('startBtn').style.opacity=own0?1:.5;
+  $('startBtn').textContent=own0?'START ENGINE':'LOCKED — BUY TO DRIVE';$('mapName').textContent=W.MAP.name+' · '+VEH[S.veh].n;$('startBtn').style.opacity=own0?1:.5;
   $('paints').innerHTML=PAINTS[S.veh].map(c=>`<button class="sw ${(S.paint[S.veh]||PAINTS[S.veh][0])===c?'on':''}" data-p="${c}" style="background:${c}" aria-label="Paint ${c}"></button>`).join('');
   $('gfx').innerHTML=[['auto','Auto'],['low','Low'],['med','Medium'],['high','High']].map(([k,n])=>`<button class="pill ${S.gfx===k?'on':''}" data-g="${k}">${n}</button>`).join('');
   $('gfxNote').textContent=S.gfx==='auto'?'Auto starts on Medium and lowers or raises sharpness to keep the frame rate smooth.':QUAL[S.gfx].desc;
   const O=[['easy','Easy mode (auto-gas)',S.easy],['quiz','Pit quiz after the run',S.quiz],['sound','Sound',S.sound],['fps','FPS counter',S.fps]];
   $('opts').innerHTML=O.map(([k,n,on])=>`<button class="pill ${on?'on':''}" data-o="${k}">${n}</button>`).join('');
-  const b=store.get('best_'+S.veh,0);$('bestLine').textContent=b?'Your best in the '+VEH[S.veh].n+': '+fmt(b):(S.veh==='rick'?'Rickshaw run is a short 0.9-mile course.':'No time set yet in the '+VEH[S.veh].n+'.');
+  const b=store.get(bestKey(),0);$('bestLine').textContent=b?'Your best in the '+VEH[S.veh].n+': '+fmt(b):(S.veh==='rick'?'Rickshaw run is a short 0.9-mile course.':'No time set yet in the '+VEH[S.veh].n+'.');
 }
 let building=false;
 function swapVehicle(){buildPlayer();P.s=P.ps=60;P.d=P.pd=1.75;P.psi=P.ppsi=0;P.v=0}
 $('menu').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;audioStart();
-  if(t.dataset.m){S.mode=t.dataset.m}
+  if(t.dataset.tab){S.tab=t.dataset.tab}
+  else if(t.dataset.map){if(S.map!==t.dataset.map){applyMap(t.dataset.map);P.s=P.ps=60;stream(P.s,99);swapVehicle()}}
+  else if(t.dataset.m){S.mode=t.dataset.m}
   else if(t.dataset.c){S.veh=t.dataset.c;swapVehicle()}
   else if(t.dataset.buy){const k=t.dataset.buy;if(wallet>=PRICE[k]&&!ownedHas(k)){wallet-=PRICE[k];owned.push(k);saveEco();tone(660,.3,'triangle',.2,990)}}
   else if(t.dataset.up){const k=S.veh,tp=t.dataset.up,l=lv(k,tp);if(l<3&&wallet>=UPCOST[l]){wallet-=UPCOST[l];(upg[k]=upg[k]||{})[tp]=l+1;saveEco();tone(520,.25,'square',.12,880);P.vd=vdEff(k)}}
@@ -446,7 +467,7 @@ $('menu').addEventListener('click',e=>{
 modal.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
   if(a==='restart')startRun();else if(a==='menu')toMenu();else if(a==='quiz')startQuiz();else if(a==='ans')answer(+t.dataset.i);else if(a==='next')nextQ();else if(a==='resume')togglePause()});
 function togglePause(){
-  if(S_state==='racing'||S_state==='countdown'){S_state=S_state==='racing'?'paused':'paused';pausedFrom=G.cd>0?'countdown':'racing';showModal(`<h3>Paused</h3><div class="btns"><button class="go" data-a="resume">Resume</button><button class="btn2" data-a="restart">Restart</button><button class="btn2" data-a="menu">Menu</button></div>`)}
+  if(S_state==='racing'||S_state==='countdown'){bank();S_state='paused';pausedFrom=G.cd>0?'countdown':'racing';showModal(`<h3>Paused</h3><div class="btns"><button class="go" data-a="resume">Resume</button><button class="btn2" data-a="restart">Restart</button><button class="btn2" data-a="menu">Menu</button></div>`)}
   else if(S_state==='paused'){hideModal();S_state=pausedFrom}
 }
 let pausedFrom='racing';
@@ -500,15 +521,18 @@ function menuCamera(dt){
 
 /* ================= boot ================= */
 async function boot(){
+  {const p=store.get('pending',0);if(p>0){wallet+=p;store.set('pending',0);saveEco()}}
   const step=async(p,t)=>{$('loadBar').style.width=p+'%';$('loadTxt').textContent=t;await new Promise(r=>setTimeout(r,16))};
   applyQuality();
   await step(10,'Laying out the avenue…');
-  bridge=W.buildBridge();scene.add(bridge);W.textures();
+  if(TEST&&Q.get('map'))S.map=Q.get('map');applyMap(S.map);W.textures();
   await step(30,'Raising the skyline…');
   P.s=60;stream(P.s,99);
   await step(45,'Loading the photoreal concept car…');
   try{await loadConcept('./assets/concept.wasm',p=>{$('loadBar').style.width=(45+p*20)+'%'});conceptOK=true}catch(e){console.warn(e);const i=ORDER.indexOf('concept');if(i>=0)ORDER.splice(i,1);if(S.veh==='concept')S.veh='vanta'}
   await step(65,'Building vehicles…');
+  for(const k of ORDER)if(PRICE[k]===0&&!owned.includes(k))owned.push(k);
+  if(!store.get('settings',{}).map&&ORDER.includes('concept'))S.veh='concept';
   if(!ownedHas(S.veh))S.veh='vanta';
   buildPlayer();
   await step(75,'Filling the streets with traffic…');
