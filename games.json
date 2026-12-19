@@ -462,5 +462,44 @@
   "hero": "assets/games/tiny-defense-hero.jpg",
   "embed": "embed/tiny-defense/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "spot-kick",
+  "title": "Spot Kick",
+  "short": "Drag, aim and release to beat the keeper in five-kick rounds.",
+  "tagline": "Penalty shootout challenge",
+  "category": "sports",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Drag back from the ball",
+    "Aim and set power"
+   ],
+   [
+    "Release",
+    "Take the shot"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a round?",
+    "Score at least 3 of your 5 kicks."
+   ],
+   [
+    "Does the keeper get better?",
+    "Yes, each round won makes the keeper react faster and guess better."
+   ],
+   [
+    "Which shots are hardest to save?",
+    "Powerful shots into the corners."
+   ]
+  ],
+  "thumb": "assets/games/spot-kick-thumb.jpg",
+  "hero": "assets/games/spot-kick-hero.jpg",
+  "embed": "embed/spot-kick/index.html",
+  "credits": "Created by Duskway."
  }
 ]
