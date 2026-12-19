@@ -246,5 +246,48 @@
   "hero": "assets/games/classic-solitaire-hero.jpg",
   "embed": "embed/classic-solitaire/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "night-highway",
+  "title": "Night Highway",
+  "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
+  "tagline": "Endless 3D-style highway racer",
+  "category": "car",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Arrow keys / A D",
+    "Steer"
+   ],
+   [
+    "Space",
+    "Nitro boost"
+   ],
+   [
+    "Down / S",
+    "Brake"
+   ],
+   [
+    "Touch",
+    "Hold left or right side; tap NITRO"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I score more?",
+    "Pass close to traffic without touching it to build a near-miss combo and refill nitro."
+   ],
+   [
+    "How many lives do I get?",
+    "Three. Each crash costs one life."
+   ]
+  ],
+  "thumb": "assets/games/night-highway-thumb.jpg",
+  "hero": "assets/games/night-highway-hero.jpg",
+  "embed": "embed/night-highway/index.html",
+  "credits": "Created by Duskway."
  }
 ]
