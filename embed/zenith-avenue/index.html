@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ZENITH AVENUE — City Run</title>
+<meta name="claude:search" content="Zenith Avenue is a free 3D browser driving game set on a modern big-city avenue and bridge at golden hour. Drive original supercars, an off-roader or a hand-pedalled Bengal-style cycle rickshaw with a pedalling rider. Time Trial and Free Drive, Low/Medium/High graphics for school laptops, keyboard, touch and gamepad controls.">
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./addons/"}}</script>
+<style>
+:root{--ink:#0a0d1f;--panel:rgba(14,18,42,.86);--line:rgba(255,255,255,.14);--txt:#f4f2ff;--mut:#a9aed2;--acc:#ff8a5c;--acc2:#7c5cff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#0a0d1f}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,20,.55) 100%)}
+</style>
+<style>
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+#hud[hidden]{display:none}
+.hud-tl{position:absolute;left:16px;top:14px;width:min(300px,42vw)}
+#stageName{font-weight:800;font-size:clamp(15px,2.2vw,22px);letter-spacing:.02em;text-shadow:0 2px 8px #000a}
+#stageSub{font-size:12px;color:#ffe3cf;opacity:.85;margin:2px 0 7px;text-shadow:0 1px 4px #000a}
+.bar{height:7px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--acc),#ffd36b)}
+.hud-tc{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;text-shadow:0 2px 8px #000b}
+#timeNow{font-size:clamp(24px,4vw,38px);font-weight:800;letter-spacing:.02em}
+#timeSub{font-size:12px;color:#ffe3cf;opacity:.9}
+.hud-tr{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#mini{width:clamp(96px,14vw,150px);height:clamp(96px,14vw,150px);border-radius:14px;background:rgba(10,13,32,.55);border:1px solid var(--line)}
+#posBox{font-weight:800;font-size:clamp(18px,2.6vw,28px);text-shadow:0 2px 8px #000b}
+#posBox small{font-size:.55em;color:#ffe3cf;font-weight:600}
+.hud-bl{position:absolute;left:16px;bottom:14px;display:flex;align-items:flex-end;gap:10px;text-shadow:0 2px 10px #000c}
+#spd{font-size:clamp(46px,8vw,84px);font-weight:900;font-style:italic;line-height:.9;min-width:2.1ch;text-align:right}
+.hud-bl .u{font-size:13px;font-weight:700;color:#ffe3cf;padding-bottom:8px}
+#gear{font-size:clamp(20px,3vw,32px);font-weight:900;border:2px solid #fff6;border-radius:8px;padding:0 9px;margin-left:4px}
+.rpm{position:absolute;left:0;right:0;bottom:-8px;height:5px}
+.hud-br{position:absolute;right:14px;bottom:14px;width:min(210px,34vw);display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#ffe3cf;text-shadow:0 1px 4px #000}
+#hpBar{background:linear-gradient(90deg,#4ade80,#a3e635)}
+#boostBar{background:linear-gradient(90deg,#38bdf8,#a78bfa)}
+#fps{font-size:11px;opacity:.8;text-align:right}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:clamp(20px,3.4vw,34px);font-weight:900;text-shadow:0 3px 14px #000d;opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+#count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(80px,18vw,200px);font-weight:900;font-style:italic;text-shadow:0 6px 30px #000c;opacity:0}
+#count.on{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}20%{opacity:1}100%{opacity:.0;transform:translate(-50%,-50%) scale(.9)}}
+.hud-btns{position:absolute;right:14px;top:calc(clamp(96px,14vw,150px) + 62px);display:flex;gap:8px;pointer-events:auto}
+.hud-btns button{width:38px;height:38px;border-radius:10px;background:rgba(10,13,32,.6);border:1px solid var(--line);font-size:15px}
+.hud-btns button:hover{background:rgba(124,92,255,.5)}
+#slip{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font-weight:800;letter-spacing:.12em;font-size:13px;color:#7dd3fc;opacity:0;transition:opacity .2s;text-shadow:0 0 12px #38bdf8}
+#slip.on{opacity:1}
+/* touch */
+#touch{position:fixed;inset:auto 0 0 0;height:46%;display:none;pointer-events:none}
+#touch.on{display:block}
+.tb{position:absolute;pointer-events:auto;border-radius:18px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.tb.dn{background:rgba(255,138,92,.55)}
+#tL{left:14px;bottom:18px;width:84px;height:84px;font-size:30px}
+#tR{left:112px;bottom:18px;width:84px;height:84px;font-size:30px}
+#tG{right:14px;bottom:18px;width:104px;height:104px;border-radius:50%;font-size:16px}
+#tB{right:130px;bottom:18px;width:76px;height:76px;border-radius:50%}
+#tD{right:14px;bottom:134px;width:76px;height:60px}
+#tC{right:100px;bottom:134px;width:60px;height:60px}
+</style>
+<style>
+/* menu + modal */
+#menu,#modal{position:fixed;inset:0;display:flex;overflow:auto;touch-action:pan-y}
+#menu{background:linear-gradient(100deg,rgba(8,10,28,.93) 0%,rgba(8,10,28,.78) 46%,rgba(8,10,28,.15) 100%)}
+#menu[hidden],#modal[hidden]{display:none}
+.mwrap{width:min(640px,100%);padding:clamp(14px,3vw,34px);display:flex;flex-direction:column;gap:14px}
+h1{font-size:clamp(34px,6vw,58px);font-weight:900;font-style:italic;letter-spacing:.01em;line-height:1;background:linear-gradient(90deg,#ffd36b,#ff8a5c 45%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:800;margin-bottom:7px}
+.row{display:grid;gap:8px}
+.r3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,transform .15s}
+.card:hover{transform:translateY(-1px);border-color:#fff6}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 2px #ff8a5c55 inset}
+.card b{font-size:14px}.card small{font-size:11.5px;color:var(--mut);line-height:1.35}
+.card canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(#27306b,#c0587a)}
+.st{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;font-size:10px;color:var(--mut);align-items:center;margin-top:3px}
+.st .bar{height:5px}
+.paints{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1.5px #fff4}
+.sw.on{border-color:#fff}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:8px 13px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);font-size:13px;font-weight:600}
+.pill.on{border-color:var(--ok);color:#d9ffe8}
+.go{padding:15px 20px;border-radius:14px;font-weight:900;font-size:18px;letter-spacing:.04em;background:linear-gradient(90deg,#ff8a5c,#ff5c8a);box-shadow:0 8px 28px #ff5c8a55;color:#fff}
+.go:hover{filter:brightness(1.1)}
+.btn2{padding:11px 16px;border-radius:12px;background:var(--panel);border:1.5px solid var(--line);font-weight:700}
+.btn2:hover{border-color:#fff8}
+.keys{font-size:12px;color:var(--mut);line-height:1.7}
+kbd{background:#ffffff1f;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:11px;color:#fff}
+.best{font-size:12px;color:#ffe3cf}
+#modal{background:rgba(5,7,20,.66);align-items:center;justify-content:center;padding:16px}
+.panel{background:rgba(16,20,48,.95);border:1.5px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 70px #000a;touch-action:pan-y}
+.panel h3{font-size:26px;font-weight:900;font-style:italic}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv{background:#ffffff0f;border-radius:12px;padding:10px 12px}
+.kv small{display:block;font-size:11px;color:var(--mut);letter-spacing:.06em}
+.kv b{font-size:19px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .go,.btns .btn2{flex:1;min-width:130px;font-size:15px;padding:12px}
+.opt{width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:#ffffff10;border:1.5px solid var(--line);font-size:15px;margin-top:8px}
+.opt:hover{border-color:#fff9}
+.opt.ok{border-color:var(--ok);background:#4ade8026}.opt.no{border-color:var(--bad);background:#f8717126}
+.why{font-size:13px;color:#d8dbf5;line-height:1.5;background:#ffffff0c;border-radius:10px;padding:10px 12px}
+.note{font-size:11.5px;color:var(--mut)}
+@media (max-width:640px){.r3{grid-template-columns:1fr}.card canvas{aspect-ratio:21/9}#menu{background:rgba(8,10,28,.9)}}
+</style>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;background:#241a2a}
+.vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(5,6,20,.5) 100%)}
+#load{position:fixed;inset:0;background:#0a0d1f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}
+#load[hidden]{display:none}
+#load .bar{width:min(320px,70vw)}
+.hud-bl{position:absolute}
+.car6{grid-template-columns:repeat(3,1fr)}
+.card .cls{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.sel{display:flex;gap:8px;flex-wrap:wrap}
+.menuhint{font-size:12px;color:#ffe3cf}
+#cashBox{font-weight:900;font-size:clamp(20px,3vw,30px);color:#86efac;text-shadow:0 2px 10px #000b}
+#earn{position:absolute;left:50%;top:31%;transform:translateX(-50%);font-weight:900;font-size:clamp(16px,2.4vw,24px);color:#86efac;text-shadow:0 2px 10px #000d;opacity:0;white-space:nowrap}
+#earn.on{animation:earn 1.4s ease-out}
+@keyframes earn{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.wal{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;text-align:right;flex-shrink:0}.wal small{display:block;font-size:10px;letter-spacing:.1em;color:var(--mut)}.wal b{font-size:22px;color:#86efac}
+.card.locked{opacity:.72}.price{font-size:11px;color:#fbbf24;font-weight:700;margin-left:4px}
+#shop{display:flex;flex-direction:column;gap:6px}.shoprow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+.go.sm{padding:9px 14px;font-size:14px;border-radius:10px;white-space:nowrap}.btn2:disabled{opacity:.5;cursor:default;white-space:nowrap}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
+@media (max-width:640px){.car6{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D city driving view"></canvas>
+<div class="vg"></div><div id="flash"></div><div id="fade"></div>
+
+<div id="hud" hidden>
+  <div class="hud-tl"><div id="stageName">—</div><div id="stageSub"></div><div class="bar"><i id="progBar"></i></div></div>
+  <div class="hud-tc"><div id="timeNow">0:00.00</div><div id="timeSub"></div></div>
+  <div class="hud-tr"><div id="cashBox">$0</div><div id="posBox"></div></div><div id="earn"></div>
+  <div class="hud-bl"><div id="spd">0</div><div class="u">MPH</div><div id="gear">N</div><div class="rpm"><div class="bar" style="height:5px"><i id="rpmBar"></i></div></div></div>
+  <div class="hud-br"><div>CRASHES <b id="crashN">0</b></div><div id="fps"></div></div>
+  <div id="toast"></div><div id="count"></div>
+  <div class="hud-btns" style="top:100px"><button id="bPause" aria-label="Pause">❚❚</button><button id="bMute" aria-label="Sound">🔊</button><button id="bFull" aria-label="Fullscreen">⛶</button></div>
+</div>
+
+<div id="touch">
+  <div class="tb" id="tL" data-k="left">◀</div><div class="tb" id="tR" data-k="right">▶</div>
+  <div class="tb" id="tG" data-k="up">GAS</div><div class="tb" id="tB" data-k="down">BRAKE</div>
+  <div class="tb" id="tD" data-k="hb">DRIFT</div><div class="tb" id="tC" data-k="cam">CAM</div>
+</div>
+
+<div id="menu" hidden>
+  <div class="mwrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1>ZENITH AVENUE</h1><div class="sub">City Run · a 4-mile avenue and suspension bridge at golden hour</div></div><div class="wal"><small>WALLET (play money)</small><b id="wallet">$0</b></div></div>
+    <div><h2>Mode</h2><div class="row" style="grid-template-columns:1fr 1fr" id="modes"></div><div class="best" id="bestLine"></div></div>
+    <div><h2>Vehicle</h2><div class="row car6" id="carsRow"></div></div>
+    <div id="shop"></div>
+    <div><h2>Paint</h2><div class="paints" id="paints"></div></div>
+    <div><h2>Graphics</h2><div class="opts" id="gfx"></div><div class="note" id="gfxNote" style="margin-top:6px"></div></div>
+    <div><h2>Options</h2><div class="opts" id="opts"></div></div>
+    <button class="go" id="startBtn">START ENGINE</button>
+    <div class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Space</kbd> handbrake drift · <kbd>C</kbd> camera · <kbd>R</kbd> back on road · <kbd>P</kbd> pause · <kbd>M</kbd> mute<br>Touch screens and gamepads work too.</div>
+    <div class="note">Dollars in this game are play money only, with no real-world value. Concept GT model: “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0 (Khronos glTF Sample Assets). Other vehicles are original designs. Game physics are simplified. On real roads: seat belts on, phones down, and follow the speed limit.</div>
+  </div>
+</div>
+<div id="modal" hidden><div class="panel" id="panel"></div></div>
+<div id="load"><h1 style="font-size:40px">ZENITH AVENUE</h1><div class="bar"><i id="loadBar" style="width:5%"></i></div><div class="note" id="loadTxt">Building the city…</div></div>
+<noscript>Zenith Avenue needs JavaScript.</noscript>
+<script type="module" src="./main.js"></script>
+</body></html>

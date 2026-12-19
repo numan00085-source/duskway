@@ -1,0 +1,25 @@
+[
+  {
+    "slug": "zenith-avenue",
+    "title": "Zenith Avenue: City Run",
+    "short": "Free 3D city driving at golden hour",
+    "tagline": "Drive a photoreal concept car, a hand-painted cycle rickshaw and more through a big-city avenue and suspension bridge.",
+    "genre": "Driving",
+    "thumb": "assets/thumb-zenith.jpg",
+    "hero": "assets/hero-zenith.jpg",
+    "embed": "embed/zenith-avenue/index.html",
+    "modes": ["Time Trial", "Free Drive"],
+    "badges": ["3D", "Free", "Keyboard · Touch · Gamepad", "Earn USD & upgrade"],
+    "controls": [["Steer", "← → or A D"], ["Gas / Brake", "↑ ↓ or W S"], ["Handbrake drift", "Space"], ["Camera", "C"], ["Back on road", "R"], ["Pause", "P or Esc"], ["Mute", "M"]],
+    "vehicles": [["Vanta GT","Turbo coupe","Free to start"],["Cycle Rickshaw","Hand-painted, pedalled, with a Bangladesh flag","Free to start"],["Ridgeback 4x4","Boxy off-roader","$8,000"],["Meridian RS","Rear-engine coupe","$15,000"],["Raptor SV","Wedge supercar","$22,000"],["Concept GT","Photoreal concept car","$28,000"],["Ember MP","Mid-engine hypercar","$35,000"]],
+    "faq": [
+      ["Is Zenith Avenue really free?", "Yes. It runs in your browser with nothing to download or install. The dollars you earn are play money only and have no real-world value."],
+      ["Will it run on a school Chromebook?", "It is built for that. Pick Low graphics in the menu if it feels slow. Auto mode also lowers the sharpness on its own to keep the frame rate smooth."],
+      ["How do I earn dollars?", "You earn for distance, overtakes, close calls, driving in the oncoming lane, drifting and finishing a run. Crashes cost you money and add seconds in Time Trial."],
+      ["What can I buy?", "New vehicles, plus Engine and Tires upgrades (three levels each) for every vehicle you own."],
+      ["Does my progress save?", "Yes, in your own browser. If you clear site data your wallet and best times reset."],
+      ["Can I play on a phone or with a controller?", "Yes. Touch buttons appear on phones and tablets, and most gamepads work too."]
+    ],
+    "credits": "Concept GT car model: “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, licensed CC BY 4.0 (Khronos glTF Sample Assets). All other vehicles, the city and the code are original to Duskway."
+  }
+]
