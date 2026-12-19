@@ -122,7 +122,7 @@ p,.lead{color:var(--mut)}
 h1,h2,h3,.brand{color:var(--txt)}
 h1 em{background:linear-gradient(90deg,#ff3d6e,#ff8a1f,#ffd23f,#2fd080,#2f9bff,#8a4dff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .side-nav{position:fixed;left:0;top:0;bottom:0;width:76px;background:#0a0d1a;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;z-index:30;overflow-y:auto}
-.sb-brand img{width:44px;height:44px;border-radius:13px;box-shadow:0 6px 18px #000a}
+.sb-brand img{width:50px;height:50px}
 .sb{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:16px;transition:background .15s,transform .15s}
 .sb:hover{background:var(--tint);transform:scale(1.06);text-decoration:none}
 .sb .ico{width:28px;height:28px;filter:none}
