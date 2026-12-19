@@ -501,5 +501,48 @@
   "hero": "assets/games/spot-kick-hero.jpg",
   "embed": "embed/spot-kick/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "mine-field",
+  "title": "Mine Field",
+  "short": "The classic mine-clearing logic puzzle with three board sizes.",
+  "tagline": "Classic mine-clearing logic puzzle",
+  "category": "puzzle",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Click / tap",
+    "Open a tile"
+   ],
+   [
+    "Right-click / long-press",
+    "Place a flag"
+   ],
+   [
+    "Click a number",
+    "Open its neighbors once flagged"
+   ],
+   [
+    "Flag mode button",
+    "Tap to flag instead of open"
+   ]
+  ],
+  "faq": [
+   [
+    "Is the first click safe?",
+    "Yes. The first tile and its neighbors never hold a mine."
+   ],
+   [
+    "Does every number have meaning?",
+    "Each number counts the mines in the eight tiles around it."
+   ]
+  ],
+  "thumb": "assets/games/mine-field-thumb.jpg",
+  "hero": "assets/games/mine-field-hero.jpg",
+  "embed": "embed/mine-field/index.html",
+  "credits": "Created by Duskway."
  }
 ]
