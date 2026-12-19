@@ -379,5 +379,41 @@
   "hero": "assets/games/neon-breaker-hero.jpg",
   "embed": "embed/neon-breaker/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "sky-stack",
+  "title": "Sky Stack",
+  "short": "Time your taps to stack colorful blocks into the sky.",
+  "tagline": "One-tap stacking challenge",
+  "category": "casual",
+  "badges": [
+   "Free",
+   "Mobile friendly",
+   "One-tap"
+  ],
+  "controls": [
+   [
+    "Tap / click",
+    "Drop the block"
+   ],
+   [
+    "Space",
+    "Drop the block"
+   ]
+  ],
+  "faq": [
+   [
+    "What is a perfect drop?",
+    "Landing a block almost exactly on the one below keeps its full size, and a streak of perfects makes the tower wider again."
+   ],
+   [
+    "Why does the tower get thinner?",
+    "Any overhang is sliced off, so sloppy drops shrink the next block."
+   ]
+  ],
+  "thumb": "assets/games/sky-stack-thumb.jpg",
+  "hero": "assets/games/sky-stack-hero.jpg",
+  "embed": "embed/sky-stack/index.html",
+  "credits": "Created by Duskway."
  }
 ]
