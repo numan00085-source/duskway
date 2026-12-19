@@ -5,7 +5,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:#e9ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 10px 10px}
-#app::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd23f,#3ddc97,#2ec4f1,#4361ee,#9b5de5,#f15bb5)}
+
 .top{display:flex;align-items:center;gap:8px;width:var(--bw);justify-content:space-between;flex-wrap:nowrap}
 .top .seg{display:flex;gap:4px;background:#141a3a;border-radius:12px;padding:3px}
 .top .seg button{font:inherit;border:0;background:none;color:#9aa4d8;font-weight:700;padding:6px 10px;border-radius:9px;cursor:pointer;font-size:13px}
@@ -13,13 +13,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:#e9ecff;
 .info{font-weight:800;font-variant-numeric:tabular-nums;color:#b8c0f0;font-size:14px;display:flex;gap:12px;align-items:center}
 .info b{color:#fff}
 #board{display:grid;grid-template-columns:repeat(9,1fr);width:var(--bw);height:var(--bw);border:3px solid #6f7ed6;border-radius:12px;overflow:hidden;background:#141a3a}
-.c{position:relative;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--bw)/17);border:1px solid #28316a;cursor:pointer;color:#7fb4ff;background:#161c42}
+.c{position:relative;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--bw)/17);border:1px solid #28316a;cursor:pointer;color:#8fb0d6;background:#161c42}
 .c.r3{border-bottom:2px solid #6f7ed6}.c.c3{border-right:2px solid #6f7ed6}
 .c.g{color:#e9ecff;font-weight:800;background:#1b2250}
 .c.rel{background:#222b66}.c.same{background:#33408f}.c.sel{background:#4a5bd0!important}
-.c.err{color:#ff5d7a!important;background:#4a1830!important}
+.c.err{color:#d4614a!important;background:#4a1830!important}
 .c.hint{animation:pulse .9s ease 2}
-@keyframes pulse{50%{background:#3ddc97}}
+@keyframes pulse{50%{background:#5f9e78}}
 .n{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);position:absolute;inset:1px;font-size:calc(var(--bw)/34);color:#9aa4d8;font-weight:700;line-height:1}
 .n i{font-style:normal;display:flex;align-items:center;justify-content:center}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;width:var(--bw)}
@@ -30,14 +30,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:#e9ecff;
 .pad button:active,.tools button:active{transform:scale(.94)}
 .tools{display:flex;gap:6px;width:var(--bw)}
 .tools button{flex:1;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
-.tools button.on{background:#ff7a18;border-color:#ffb066}
+.tools button.on{background:#c9772e;border-color:#ffb066}
 .tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ov{position:absolute;inset:0;background:#070a16d9;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:5;text-align:center}
 .ov.on{display:flex}
 .card{background:linear-gradient(180deg,#232b5c,#161c3e);border:1px solid #4a57a0;border-radius:22px;padding:26px 34px;box-shadow:0 30px 80px #000a;animation:in .35s ease-out;max-width:92vw}
 @keyframes in{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .card h2{margin:0 0 6px;font-size:32px}.card p{margin:4px 0 16px;color:#b8c0f0}
-.go{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 28px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff7a18,#ff4d6d);margin:3px}
+.go{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 28px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(180deg,#d08a45,#b5692e);margin:3px}
 .go.alt{background:#2f3a80}
 </style></head><body>
 <div id="app">

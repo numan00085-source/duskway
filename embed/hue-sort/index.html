@@ -5,10 +5,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1d;color:#e9ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#232a52 0%,#10142a 55%,#0b0e1b 100%)}
-#app::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd23f,#3ddc97,#2ec4f1,#4361ee,#9b5de5,#f15bb5)}
+
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:clamp(8px,2vh,16px) clamp(10px,2vw,22px) 0;flex-wrap:wrap}
 .brand{font-weight:800;font-size:clamp(18px,3.4vh,28px);letter-spacing:.02em}
-.brand span{background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3ddc97,#2ec4f1,#9b5de5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{color:#ece4d3}
 .stats{display:flex;gap:clamp(8px,1.6vw,18px);font-size:clamp(12px,2.2vh,16px);color:#aeb6e6}
 .stats b{color:#fff;font-size:1.15em}
 .btns{display:flex;gap:6px}
@@ -24,8 +24,8 @@ button svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width
 .tube::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:6px;border-radius:6px;border:3px solid #6a79c9aa;border-bottom:none;background:#0c0f1d}
 .tube:hover{border-color:#a7b4ff}
 .tube.sel{transform:translateY(calc(var(--b)*-.45));border-color:#fff;box-shadow:0 0 24px #8fa0ff77}
-.tube.hint{border-color:#ffd23f;box-shadow:0 0 22px #ffd23f88}
-.tube.done{border-color:#3ddc97;box-shadow:0 0 18px #3ddc9755}
+.tube.hint{border-color:#e2b957;box-shadow:0 0 22px #e2b95788}
+.tube.done{border-color:#5f9e78;box-shadow:0 0 18px #5f9e7855}
 .ball{width:calc(var(--b)*1.0);height:calc(var(--b)*1.0);border-radius:50%;position:relative;flex:none;
  background:radial-gradient(circle at 34% 28%,#fff9 0,#fff0 28%),radial-gradient(circle at 50% 55%,var(--c) 0,var(--c) 55%,color-mix(in srgb,var(--c) 62%,#000) 100%);
  box-shadow:inset 0 -4px 8px #0006,0 3px 6px #0005;display:flex;align-items:center;justify-content:center;color:#0007;font-weight:900;font-size:calc(var(--b)*.5)}
@@ -40,8 +40,8 @@ body.cb .ball::after{content:attr(data-s);text-shadow:0 1px 0 #fff6}
 .card{background:linear-gradient(180deg,#232b5c,#161c3e);border:1px solid #4a57a0;border-radius:22px;padding:clamp(18px,4vh,34px) clamp(22px,5vw,46px);text-align:center;box-shadow:0 30px 80px #000a;animation:drop .4s cubic-bezier(.3,1.4,.5,1)}
 .card h2{margin:0 0 6px;font-size:clamp(24px,5vh,38px)}
 .card p{margin:4px 0 16px;color:#b8c0f0}
-.stars{font-size:clamp(30px,6vh,46px);letter-spacing:6px;color:#ffd23f;text-shadow:0 0 18px #ffd23f88;margin-bottom:6px}
-.card button{margin:0 auto;font-size:17px;padding:12px 26px;background:linear-gradient(90deg,#4361ee,#9b5de5);border:0;color:#fff}
+.stars{font-size:clamp(30px,6vh,46px);letter-spacing:6px;color:#e2b957;text-shadow:0 0 18px #e2b95788;margin-bottom:6px}
+.card button{margin:0 auto;font-size:17px;padding:12px 26px;background:linear-gradient(90deg,#4a6a9c,#7a6aa0);border:0;color:#fff}
 .confetti{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards;z-index:6;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style></head><body>
@@ -65,7 +65,7 @@ body.cb .ball::after{content:attr(data-s);text-shadow:0 1px 0 #fff6}
 <script>
 (function(){
 'use strict';
-var CAP=4,COLORS=['#ff4d6d','#ff9f1c','#ffd23f','#3ddc97','#2ec4f1','#4361ee','#9b5de5','#f15bb5','#b5651d','#b8e04a'],SYM=['●','▲','■','★','◆','♥','✚','☾','⬟','✿'];
+var CAP=4,COLORS=['#c8553d','#d8913f','#e2b957','#5f9e78','#5b9bb5','#4a6a9c','#7a6aa0','#b8697f','#8a6a4a','#8fa85a'],SYM=['●','▲','■','★','◆','♥','✚','☾','⬟','✿'];
 var $=function(i){return document.getElementById(i)},board=$('board');
 var IC={hint:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11c.7.6 1 1.2 1 2h4c0-.8.3-1.4 1-2a6 6 0 00-3-11z"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',plus:'<path d="M12 5v14M5 12h14"/>',reset:'<path d="M4 12a8 8 0 108-8M4 4v6h6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',on:'<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/>'};
 function ico(k,l){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'+(l?'<span class="lbl">'+l+'</span>':'')}

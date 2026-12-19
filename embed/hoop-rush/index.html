@@ -5,18 +5,18 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:#e9ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
 #app{position:fixed;inset:0}
-#app::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd23f,#3ddc97,#2ec4f1,#4361ee,#9b5de5,#f15bb5);z-index:3}
+
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;background:#070a16cc;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:5;text-align:center}
 .ov.on{display:flex}
 .card{background:linear-gradient(180deg,#232b5c,#161c3e);border:1px solid #4a57a0;border-radius:22px;padding:clamp(18px,4vh,32px) clamp(22px,5vw,44px);box-shadow:0 30px 80px #000a;animation:in .35s ease-out;max-width:90vw}
 @keyframes in{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .card h2{margin:0 0 6px;font-size:clamp(26px,5.5vh,40px)}.card p{margin:4px 0 16px;color:#b8c0f0;line-height:1.45}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 28px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff7a18,#ff4d6d);box-shadow:0 8px 24px #ff4d6d44;transition:.15s}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 28px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(180deg,#d08a45,#b5692e);box-shadow:0 8px 24px #c8553d44;transition:.15s}
 button:active{transform:scale(.96)}
 .sm{position:absolute;top:12px;right:12px;z-index:4;width:40px;height:40px;padding:0;background:#1a2146;border:1px solid #2f3866;box-shadow:none;display:flex;align-items:center;justify-content:center}
 .sm svg{width:20px;height:20px;fill:none;stroke:#e9ecff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.big{font-size:clamp(38px,9vh,64px);font-weight:900;background:linear-gradient(90deg,#ffd23f,#ff7a18);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-size:clamp(38px,9vh,64px);font-weight:900;color:#ece4d3}
 </style></head><body>
 <div id="app"><canvas id="c"></canvas>
 <button class="sm" id="bSnd" title="Sound"></button>
@@ -79,7 +79,7 @@ function step(dt){
       b.scored=true;G.made++;G.streak++;var swish=!b.touched,pts=swish?3:2;pts+=Math.min(G.streak-1,3);G.score+=pts;h.net=1;
       if(swish){G.time=Math.min(99,G.time+2);sfx.swish()}else sfx.score();
       G.ftxt.push({x:h.x+RW/2,y:hy-60,t:0,s:(swish?'SWISH! ':'')+'+'+pts+(G.streak>1?'  x'+G.streak:'')});
-      for(var p=0;p<16;p++)G.parts.push({x:h.x+RW/2,y:hy,vx:(Math.random()-.5)*500,vy:-Math.random()*420,t:0,c:['#ffd23f','#ff7a18','#fff','#ff4d6d'][p%4]});
+      for(var p=0;p<16;p++)G.parts.push({x:h.x+RW/2,y:hy,vx:(Math.random()-.5)*500,vy:-Math.random()*420,t:0,c:['#e2b957','#c9772e','#fff','#c8553d'][p%4]});
       G.level=1+Math.floor(G.made/3);placeHoop();
     }
   }
@@ -115,7 +115,7 @@ function draw(){
   // pole + backboard
   ctx.fillStyle='#2a3166';ctx.fillRect(bx+22,hy-60,10,FLOOR-hy+60);
   ctx.fillStyle='#e9f0ffee';rrect(bx+8,hy-170,16,190,6);ctx.fill();ctx.strokeStyle='#8fa0ff';ctx.lineWidth=3;ctx.stroke();
-  ctx.strokeStyle='#ff4d6d';ctx.lineWidth=4;ctx.strokeRect(bx+10,hy-60,12,66);
+  ctx.strokeStyle='#c8553d';ctx.lineWidth=4;ctx.strokeRect(bx+10,hy-60,12,66);
   // ball behind the front rim when going down? draw ball first then net+front rim
   var b=G.ball;
   // aim preview
@@ -131,7 +131,7 @@ function draw(){
   ctx.fillStyle='#ffb27a';ctx.beginPath();ctx.arc(fx,hy,RIMR,0,7);ctx.fill();ctx.beginPath();ctx.arc(bx,hy,RIMR,0,7);ctx.fill();ctx.lineCap='butt';
   // particles / float text
   G.parts.forEach(function(p){ctx.globalAlpha=Math.max(0,1-p.t*1.6);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill()});ctx.globalAlpha=1;
-  ctx.textAlign='center';G.ftxt.forEach(function(f){ctx.globalAlpha=Math.max(0,1-f.t*.9);ctx.font='900 44px system-ui';ctx.fillStyle='#ffd23f';ctx.strokeStyle='#000a';ctx.lineWidth=6;ctx.strokeText(f.s,f.x,f.y-f.t*70);ctx.fillText(f.s,f.x,f.y-f.t*70)});ctx.globalAlpha=1;
+  ctx.textAlign='center';G.ftxt.forEach(function(f){ctx.globalAlpha=Math.max(0,1-f.t*.9);ctx.font='900 44px system-ui';ctx.fillStyle='#e2b957';ctx.strokeStyle='#000a';ctx.lineWidth=6;ctx.strokeText(f.s,f.x,f.y-f.t*70);ctx.fillText(f.s,f.x,f.y-f.t*70)});ctx.globalAlpha=1;
   // slingshot band
   if(G.drag&&b&&!b.live){ctx.strokeStyle='#ffffff66';ctx.setLineDash([10,8]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-(G.drag.cx-G.drag.sx),b.y-(G.drag.cy-G.drag.sy));ctx.stroke();ctx.setLineDash([])}
   ctx.restore();
@@ -139,9 +139,9 @@ function draw(){
   ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='900 '+Math.max(22,h*.05)+'px system-ui';ctx.fillText(G.score,16,Math.max(38,h*.07));
   ctx.font='700 '+Math.max(11,h*.022)+'px system-ui';ctx.fillStyle='#9aa4d8';ctx.fillText('SCORE   BEST '+G.best,16,Math.max(38,h*.07)+Math.max(16,h*.03));
   var tw=Math.min(w*.4,380),tx=w/2-tw/2,ty=14;ctx.fillStyle='#161c42';rrect(tx,ty,tw,16,8);ctx.fill();
-  var f=Math.max(0,Math.min(1,G.time/60));ctx.fillStyle=f<.25?'#ff4d6d':'#3ddc97';rrect(tx,ty,Math.max(14,tw*f),16,8);ctx.fill();
+  var f=Math.max(0,Math.min(1,G.time/60));ctx.fillStyle=f<.25?'#c8553d':'#5f9e78';rrect(tx,ty,Math.max(14,tw*f),16,8);ctx.fill();
   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 '+Math.max(16,h*.035)+'px system-ui';ctx.fillText(Math.ceil(G.time)+'s',w/2,ty+16+Math.max(20,h*.04));
-  if(G.streak>1){ctx.fillStyle='#ffd23f';ctx.font='800 '+Math.max(13,h*.026)+'px system-ui';ctx.fillText('Streak x'+G.streak,w/2,ty+16+Math.max(20,h*.04)+Math.max(18,h*.035))}
+  if(G.streak>1){ctx.fillStyle='#e2b957';ctx.font='800 '+Math.max(13,h*.026)+'px system-ui';ctx.fillText('Streak x'+G.streak,w/2,ty+16+Math.max(20,h*.04)+Math.max(18,h*.035))}
 }
 function dragVel(){var d=G.drag;if(!d)return null;var dx=(d.sx-d.cx),dy=(d.sy-d.cy),m=Math.hypot(dx,dy);if(m<14)return null;var cap=260,s=Math.min(m,cap)/m,k=8.2;return{x:dx*s*k,y:dy*s*k}}
 var last=0;function frame(t){var dt=Math.min(.033,(t-last)/1000||0);last=t;G.clock+=dt;
