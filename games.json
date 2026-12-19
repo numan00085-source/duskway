@@ -415,5 +415,52 @@
   "hero": "assets/games/sky-stack-hero.jpg",
   "embed": "embed/sky-stack/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "tiny-defense",
+  "title": "Tiny Defense",
+  "short": "Build towers, upgrade them and stop 20 waves of critters.",
+  "tagline": "Compact tower defense strategy",
+  "category": "strategy",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap / click a tile",
+    "Build the selected tower"
+   ],
+   [
+    "Tap a tower",
+    "Upgrade or sell"
+   ],
+   [
+    "1 / 2 / 3",
+    "Pick Blaster, Frost or Cannon"
+   ],
+   [
+    "Space",
+    "Call next wave early"
+   ]
+  ],
+  "faq": [
+   [
+    "How many waves are there?",
+    "Twenty. Every fifth wave brings a boss."
+   ],
+   [
+    "What does each tower do?",
+    "Blaster is fast and cheap, Frost slows enemies, and Cannon deals splash damage."
+   ],
+   [
+    "Can I speed the game up?",
+    "Yes, use the speed button next to the tower list."
+   ]
+  ],
+  "thumb": "assets/games/tiny-defense-thumb.jpg",
+  "hero": "assets/games/tiny-defense-hero.jpg",
+  "embed": "embed/tiny-defense/index.html",
+  "credits": "Created by Duskway."
  }
 ]
