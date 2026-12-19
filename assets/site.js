@@ -32,3 +32,9 @@
   document.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){var p=document.querySelector('.player');if(p.requestFullscreen)p.requestFullscreen()}});
   initAds();consent();
 })();
+// search + category filter for game grids
+(function(){var q=document.getElementById('q'),g=document.getElementById('grid'),f='all';
+  function run(){if(!g)return;var t=(q&&q.value||'').toLowerCase().trim();g.querySelectorAll('.gcard').forEach(function(c){var ok=(f==='all'||c.dataset.cat===f)&&(!t||c.dataset.title.indexOf(t)>-1);c.classList.toggle('hide',!ok)})}
+  if(q)q.addEventListener('input',run);
+  document.querySelectorAll('.fchip').forEach(function(b){b.onclick=function(){f=b.dataset.f;document.querySelectorAll('.fchip').forEach(function(x){x.classList.toggle('on',x===b)});run()}});
+})();

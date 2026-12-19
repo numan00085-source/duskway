@@ -3,7 +3,7 @@ Free 3D browser games portal. Static site, no build step on Vercel.
 
 ## Add a game
 1. Put the game files in `embed/<slug>/` (entry: `index.html`).
-2. Add an entry in `games.json` (copy the existing one) and a 640x360 thumb + 1600x900 hero in `assets/`.
+2. Add an entry in `games.json` (fields are listed at the top of `build.py`; `category` is one of: simulator, car, bike, flying, sports, action, puzzle, strategy, adventure, casual) and a 640x360 thumb + 1600x900 hero in `assets/`.
 3. Run `python3 build.py`, then commit and push. Vercel redeploys automatically.
 
 ## Turn on ads (Adsterra or similar)
