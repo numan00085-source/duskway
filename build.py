@@ -5,13 +5,20 @@ games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],c
 import json, os, html, datetime, shutil
 SITE = dict(name="Duskway", url=os.environ.get("SITE_URL", "https://duskway.vercel.app").rstrip("/"),
             tagline="Free games for your browser", year=datetime.date.today().year, owner="Duskway")
-CATS = [("simulator","Simulator","🛠️"),("car","Car & Racing","🏎️"),("bike","Bike & Moto","🏍️"),("flying","Flying","✈️"),
-        ("sports","Sports","⚽"),("action","Action","💥"),("puzzle","Puzzle","🧩"),("strategy","Strategy","♟️"),
-        ("adventure","Adventure","🧭"),("casual","Casual","🎈")]
+CATS = [("simulator","Simulator","simulator"),("car","Car & Racing","car"),("bike","Bike & Moto","bike"),("flying","Flying","flying"),
+        ("sports","Sports","sports"),("action","Action","action"),("puzzle","Puzzle","puzzle"),("strategy","Strategy","strategy"),
+        ("adventure","Adventure","adventure"),("casual","Casual","casual")]
 GAMES = json.load(open("games.json"))
 E = html.escape
 if os.path.isdir("play"): shutil.rmtree("play")
 if os.path.isdir("category"): shutil.rmtree("category")
+
+import hashlib, os
+def ic(n, size=28, cls="ico"):
+    return f'<img class="{cls}" src="/assets/ic/{n}.svg" alt="" width="{size}" height="{size}" loading="lazy">'
+def ver(f):
+    try: return hashlib.md5(open(f,"rb").read()).hexdigest()[:8]
+    except Exception: return "0"
 
 def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False):
     url = SITE["url"] + path
@@ -21,12 +28,12 @@ def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False):
 <meta name="theme-color" content="#fff7f1"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE['url']}/{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
-<link rel="stylesheet" href="/assets/site.css">{ld}</head><body>'''
+<link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''
 
 def nav(cur=""):
     items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k==cur else ""}>{t}</a>' for h, t, k in items)
-    return f'''<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region">🇺🇸 United States</span></div></div></header><main>'''
+    return f'''<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header><main>'''
 
 def foot():
     cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in CATS[:6])
@@ -35,7 +42,7 @@ def foot():
 <div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/dmca/">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
 <p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer>
 <div id="consent" role="dialog" aria-label="Privacy notice"><p>We use cookies and similar technology to run the site and show ads. You can opt out of ad personalization and ad tracking at any time. See our <a href="/privacy/">Privacy Policy</a>.</p><button data-out>Do not sell or share my info</button><button class="pri" data-ok>OK</button></div>
-<script src="/assets/ads-config.js"></script><script src="/assets/site.js"></script></body></html>'''
+<script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script></body></html>'''
 
 def ad(kind):
     return f'<aside class="ad" data-ad="{kind}" aria-label="Advertisement"><small>Advertisement</small></aside>'
@@ -51,10 +58,10 @@ def write(path, content):
     open(os.path.join(d, "index.html"), "w").write(content)
 
 def empty(msg="New games are on the way."):
-    return f'<div class="empty"><div class="big">🎮</div><h3>No games here yet</h3><p>{E(msg)}</p></div>'
+    return f'<div class="empty"><div class="big">{ic("controller",72)}</div><h3>No games here yet</h3><p>{E(msg)}</p></div>'
 
 def tiles():
-    return '<div class="tiles">' + "".join(f'<a class="tile" href="/category/{s}/"><span class="ic">{i}</span><b>{E(n)}</b><small>{sum(1 for g in GAMES if g.get("category")==s)} games</small></a>' for s,n,i in CATS) + '</div>'
+    return '<div class="tiles">' + "".join(f'<a class="tile" href="/category/{s}/"><span class="ic">{ic(i,44)}</span><b>{E(n)}</b><small>{sum(1 for g in GAMES if g.get("category")==s)} games</small></a>' for s,n,i in CATS) + '</div>'
 
 # ---------- home ----------
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
@@ -69,7 +76,7 @@ write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Fl
 <section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, no sign-ups.</p></div><div><b>Built for school laptops</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
 
 # ---------- games index ----------
-chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{i} {E(n)}</button>' for s,n,i in CATS)
+chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{ic(i,20)} {E(n)}</button>' for s,n,i in CATS)
 write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browser game on Duskway.", "/games/", noindex=not GAMES) + nav("games") + f'''<div class="wrap"><div class="crumbs"><a href="/">Home</a> › All games</div><h1 style="font-size:40px">All games</h1>
 <div class="filters">{chips}</div><form class="search small" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"></form>{ad("leaderboard")}
 {grid.replace('id="grid"','id="grid"') if GAMES else empty()}</div>''' + foot())
@@ -78,7 +85,7 @@ write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browse
 for s,n,i in CATS:
     gs = [g for g in GAMES if g.get("category")==s]
     body = f'<div class="cards">{"".join(gcard(g) for g in gs)}</div>' if gs else empty(f"{n} games are coming soon.")
-    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{i} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{body}</div>' + foot())
+    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{body}</div>' + foot())
 
 # ---------- game pages (used once games are added) ----------
 for g in GAMES:
