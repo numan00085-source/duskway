@@ -4,7 +4,7 @@
     "tagline": "Free games for your browser",
     "hero_title": "Pick a game.",
     "hero_accent": "Start playing.",
-    "hero_text": "Simulators, cars, bikes, flying and much more. Free, instant, right in your browser."
+    "hero_text": "Puzzle, arcade, racing, sports and strategy games. Free, instant, right in your browser."
   },
   "banner": {
     "on": false,
@@ -39,5 +39,9 @@
     "freq_hours": 6
   },
   "ads_txt": "",
-  "featured": []
+  "featured": [
+    "night-highway",
+    "tiny-defense",
+    "neon-breaker"
+  ]
 }

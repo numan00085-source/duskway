@@ -37,14 +37,18 @@ def banner():
     t=E(b["text"]); l=b.get("link","")
     return f'<div class="notice">{("<a href=%s>%s</a>" % (chr(34)+E(l)+chr(34), t)) if l else t}</div>'
 
+def acats():
+    a=[c for c in CATS if any(g.get('category')==c[0] for g in GAMES)]
+    return a or CATS
+
 def nav(cur=""):
     items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k==cur else ""}>{t}</a>' for h, t, k in items)
-    side = '<a class="sb-brand" href="/" aria-label="Duskway home"><img src="/assets/icon.svg" alt="" width="40" height="40"></a><a class="sb" href="/games/" title="All games" aria-label="All games">' + ic("controller",28) + '</a>' + "".join(f'<a class="sb" href="/category/{s}/" title="{E(n)}" aria-label="{E(n)}">{ic(i,28)}</a>' for s,n,i in CATS[:7])
+    side = '<a class="sb-brand" href="/" aria-label="Duskway home"><img src="/assets/icon.svg" alt="" width="40" height="40"></a><a class="sb" href="/games/" title="All games" aria-label="All games">' + ic("controller",28) + '</a>' + "".join(f'<a class="sb" href="/category/{s}/" title="{E(n)}" aria-label="{E(n)}">{ic(i,28)}</a>' for s,n,i in acats()[:8])
     return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header>{banner()}<main>'''
 
 def foot():
-    cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in CATS[:6])
+    cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in acats()[:6])
     return f'''</main><footer class="foot"><div class="wrap"><div class="cols"><div><b style="color:var(--txt)">{SITE['name']}</b><br>{SITE['tagline']}. Play instantly, nothing to install.</div>
 <div><b style="color:var(--txt)">Browse</b><br>{cats}</div>
 <div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/dmca/">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
@@ -69,12 +73,12 @@ def empty(msg="New games are on the way."):
     return f'<div class="empty"><div class="big">{ic("controller",72)}</div><h3>No games here yet</h3><p>{E(msg)}</p></div>'
 
 def tiles():
-    return '<div class="tiles">' + "".join(f'<a class="tile" href="/category/{s}/"><span class="ic">{ic(i,44)}</span><b>{E(n)}</b><small>{sum(1 for g in GAMES if g.get("category")==s)} games</small></a>' for s,n,i in CATS) + '</div>'
+    return '<div class="tiles">' + "".join(f'<a class="tile" href="/category/{s}/"><span class="ic">{ic(i,44)}</span><b>{E(n)}</b><small>{sum(1 for g in GAMES if g.get("category")==s)} {"game" if sum(1 for g in GAMES if g.get("category")==s)==1 else "games"}</small></a>' for s,n,i in acats()) + '</div>'
 
 def showcase():
     feat=[g for g in GAMES if g["slug"] in CFG.get("featured",[])][:3]
     if feat:
-        f=lambda g,cls: f'<a class="show {cls} real" href="/play/{g["slug"]}/" style="background-image:linear-gradient(180deg,#0000 30%,#000c),url(/{g["hero"] if cls=="big" else g["thumb"]})"><b>{E(g["title"])}</b><small>{E(g["short"] if g.get("short") else g["tagline"])}</small></a>'
+        f=lambda g,cls: f'<a class="show {cls} real" href="/play/{g["slug"]}/" style="background-image:linear-gradient(180deg,#0000 30%,#000c),url(/{(g["hero"].replace("-hero.jpg","-feat.jpg") if cls=="big" else g["thumb"].replace("-thumb.jpg","-featsm.jpg"))})"><b>{E(g["title"])}</b><small>{E(g["short"] if g.get("short") else g["tagline"])}</small></a>'
         return '<div class="showcase">'+f(feat[0],"big")+'<div class="stack">'+"".join(f(g,"sm") for g in feat[1:])+'</div></div>'
     if GAMES: return ""
     d=[("car","Car & Racing","Road trips, drifts and city runs"),("flying","Flying","Take off and explore the skies"),("simulator","Simulator","Build, drive and manage")]
@@ -96,7 +100,7 @@ write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Fl
 <section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, no sign-ups.</p></div><div><b>Built for school laptops</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
 
 # ---------- games index ----------
-chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{ic(i,20)} {E(n)}</button>' for s,n,i in CATS)
+chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{ic(i,20)} {E(n)}</button>' for s,n,i in acats())
 write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browser game on Duskway.", "/games/", noindex=not GAMES) + nav("games") + f'''<div class="wrap"><div class="crumbs"><a href="/">Home</a> › All games</div><h1 style="font-size:40px">All games</h1>
 <div class="filters">{chips}</div><form class="search small" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"></form>{ad("leaderboard")}
 {grid.replace('id="grid"','id="grid"') if GAMES else empty()}</div>''' + foot())
