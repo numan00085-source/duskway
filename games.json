@@ -1,1 +1,50 @@
-[]
+[
+ {
+  "slug": "hue-sort",
+  "title": "Hue Sort",
+  "short": "Color sorting puzzle",
+  "tagline": "Pour and sort colored balls until every tube holds a single color. Hundreds of levels, a built-in hint, and no timers.",
+  "category": "puzzle",
+  "badges": [
+   "Puzzle",
+   "Relaxing",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Pick a tube, then a target tube",
+    "Click / Tap"
+   ],
+   [
+    "Undo last move",
+    "Undo button"
+   ],
+   [
+    "Get a hint",
+    "Hint button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a level?",
+    "Move balls between tubes until each tube contains only one color. You can only place a ball on an empty tube or on a ball of the same color, and only if there is space."
+   ],
+   [
+    "I am stuck. What now?",
+    "Use Undo, press Hint to see a safe next move, or add one extra empty tube once per level."
+   ],
+   [
+    "Is there a color-blind mode?",
+    "Yes. Tap the eye button to show a symbol on every ball."
+   ],
+   [
+    "Is Hue Sort free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/hue-sort-thumb.jpg",
+  "hero": "assets/games/hue-sort-hero.jpg",
+  "embed": "embed/hue-sort/index.html",
+  "credits": "Created by Duskway."
+ }
+]
