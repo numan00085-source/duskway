@@ -190,5 +190,61 @@
   "hero": "assets/games/hoop-rush-hero.jpg",
   "embed": "embed/hoop-rush/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "classic-solitaire",
+  "title": "Classic Solitaire",
+  "short": "Klondike card game",
+  "tagline": "The timeless card game, polished for your browser. Draw one or three cards, drag and drop or just tap, with hints, unlimited undo and automatic finish.",
+  "category": "casual",
+  "badges": [
+   "Card game",
+   "Classic",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Move cards",
+    "Drag and drop, or tap a card to auto-move it"
+   ],
+   [
+    "Draw from stock",
+    "Click the stock pile"
+   ],
+   [
+    "Undo",
+    "Undo button"
+   ],
+   [
+    "Get a hint",
+    "Hint button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win?",
+    "Build all four suits from Ace to King in the foundation piles at the top right."
+   ],
+   [
+    "How do tableau piles work?",
+    "Stack cards in descending order and alternate colors. Only a King can fill an empty column."
+   ],
+   [
+    "What is Draw 1 and Draw 3?",
+    "It is how many cards turn over from the stock at a time. Draw 3 is harder."
+   ],
+   [
+    "Can I undo?",
+    "Yes, as many moves as you like."
+   ],
+   [
+    "Is every deal winnable?",
+    "Not always, as in the real card game. Use Hint and Undo to explore different lines."
+   ]
+  ],
+  "thumb": "assets/games/classic-solitaire-thumb.jpg",
+  "hero": "assets/games/classic-solitaire-hero.jpg",
+  "embed": "embed/classic-solitaire/index.html",
+  "credits": "Created by Duskway."
  }
 ]
