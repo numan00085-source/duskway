@@ -25,7 +25,7 @@ def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False):
     rb = '<meta name="robots" content="noindex,follow">' if noindex else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">{rb}
-<meta name="theme-color" content="#fff7f1"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="theme-color" content="#0e1120"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE['url']}/{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
 <link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''
@@ -33,14 +33,15 @@ def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False):
 def nav(cur=""):
     items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k==cur else ""}>{t}</a>' for h, t, k in items)
-    return f'''<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header><main>'''
+    side = '<a class="sb-brand" href="/" aria-label="Duskway home"><img src="/assets/icon.svg" alt="" width="40" height="40"></a><a class="sb" href="/games/" title="All games" aria-label="All games">' + ic("controller",28) + '</a>' + "".join(f'<a class="sb" href="/category/{s}/" title="{E(n)}" aria-label="{E(n)}">{ic(i,28)}</a>' for s,n,i in CATS[:7])
+    return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header><main>'''
 
 def foot():
     cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in CATS[:6])
     return f'''</main><footer class="foot"><div class="wrap"><div class="cols"><div><b style="color:var(--txt)">{SITE['name']}</b><br>{SITE['tagline']}. Play instantly, nothing to install.</div>
 <div><b style="color:var(--txt)">Browse</b><br>{cats}</div>
 <div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/dmca/">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
-<p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer>
+<p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer></div>
 <div id="consent" role="dialog" aria-label="Privacy notice"><p>We use cookies and similar technology to run the site and show ads. You can opt out of ad personalization and ad tracking at any time. See our <a href="/privacy/">Privacy Policy</a>.</p><button data-out>Do not sell or share my info</button><button class="pri" data-ok>OK</button></div>
 <script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script></body></html>'''
 
@@ -63,13 +64,21 @@ def empty(msg="New games are on the way."):
 def tiles():
     return '<div class="tiles">' + "".join(f'<a class="tile" href="/category/{s}/"><span class="ic">{ic(i,44)}</span><b>{E(n)}</b><small>{sum(1 for g in GAMES if g.get("category")==s)} games</small></a>' for s,n,i in CATS) + '</div>'
 
+def showcase():
+    if GAMES: return ""
+    d=[("car","Car & Racing","Road trips, drifts and city runs"),("flying","Flying","Take off and explore the skies"),("simulator","Simulator","Build, drive and manage")]
+    big=d[0]; small=d[1:]
+    card=lambda x,cls: f'<a class="show {cls}" href="/category/{x[0]}/"><span class="art">{ic(x[0],120 if cls=="big" else 72)}</span><span class="soon">Coming soon</span><b>{x[1]}</b><small>{x[2]}</small></a>'
+    return '<div class="showcase">'+card(big,"big")+'<div class="stack">'+"".join(card(x,"sm") for x in small)+'</div></div>'
+
 # ---------- home ----------
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
 grid = f'<div class="cards" id="grid">{"".join(gcard(g) for g in GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
 write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Flying and More", "Duskway is a home for free browser games: simulators, car and bike games, flying, sports, puzzle and more. Play instantly, no download.", "/", ld=ld) + nav("home") + f'''
-<section class="hero"><div class="wrap center"><span class="eyebrow">Free · Instant play · No download</span><h1>Every kind of game.<br><em>One playground.</em></h1>
-<p class="lead">Simulators, cars, bikes, flying and much more. Play right in your browser, on laptops, Chromebooks, phones and tablets.</p>
+<section class="hero"><div class="wrap center"><span class="eyebrow">Free · Instant play · No download</span><h1>Pick a game.<br><em>Start playing.</em></h1>
+<p class="lead">Simulators, cars, bikes, flying and much more. Free, instant, right in your browser.</p>
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>
+<section class="block" style="padding-top:6px"><div class="wrap"><h2>Featured</h2>{showcase()}</div></section>
 <div class="wrap">{ad("leaderboard")}</div>
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
 <section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section>
