@@ -289,5 +289,56 @@
   "hero": "assets/games/night-highway-hero.jpg",
   "embed": "embed/night-highway/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "daily-grid",
+  "title": "Daily Grid",
+  "short": "A fresh number-logic puzzle every time, with notes, hints and three difficulty levels.",
+  "tagline": "Classic 9x9 number logic puzzle",
+  "category": "puzzle",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap / click",
+    "Select a cell"
+   ],
+   [
+    "1-9",
+    "Place a number"
+   ],
+   [
+    "N",
+    "Toggle pencil notes"
+   ],
+   [
+    "Backspace",
+    "Erase"
+   ],
+   [
+    "Arrow keys",
+    "Move selection"
+   ]
+  ],
+  "faq": [
+   [
+    "Does every puzzle have one answer?",
+    "Yes. Each puzzle is checked so it has exactly one solution."
+   ],
+   [
+    "What happens after 3 mistakes?",
+    "The round ends and you can start a new puzzle."
+   ],
+   [
+    "Do hints affect my best time?",
+    "Yes, best times only count when you finish without hints."
+   ]
+  ],
+  "thumb": "assets/games/daily-grid-thumb.jpg",
+  "hero": "assets/games/daily-grid-hero.jpg",
+  "embed": "embed/daily-grid/index.html",
+  "credits": "Created by Duskway."
  }
 ]
