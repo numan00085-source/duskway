@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /embed/
-Disallow: /admin/
 
 Sitemap: https://duskway.vercel.app/sitemap.xml
