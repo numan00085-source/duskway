@@ -23,7 +23,7 @@ const VEH={
   rick:{n:'Cycle Rickshaw',cls:'Hand-painted, pedal power',vmax:15,acc:2.2,amax:5,lwb:1.7,eng:null}
 };
 const ORDER=['concept','vanta','rick','ridgeback','meridian','raptor','ember'];
-const PRICE={vanta:0,rick:0,ridgeback:8000,meridian:15000,raptor:22000,concept:0,ember:35000};
+const PRICE={vanta:12000,rick:0,ridgeback:0,meridian:0,raptor:0,concept:0,ember:0};
 const UPCOST=[2500,5000,9000];
 let conceptOK=false;
 const dimOf=k=>k==='concept'?CONCEPT_DIM:CAR_SPECS[k];
@@ -531,6 +531,7 @@ async function boot(){
   await step(45,'Loading the photoreal concept car…');
   try{await loadConcept('./assets/concept.wasm',p=>{$('loadBar').style.width=(45+p*20)+'%'});conceptOK=true}catch(e){console.warn(e);const i=ORDER.indexOf('concept');if(i>=0)ORDER.splice(i,1);if(S.veh==='concept')S.veh='vanta'}
   await step(65,'Building vehicles…');
+  if(store.get('ver',0)<2){owned=ORDER.filter(k=>PRICE[k]===0);store.set('ver',2);saveEco()}
   for(const k of ORDER)if(PRICE[k]===0&&!owned.includes(k))owned.push(k);
   if(!store.get('settings',{}).map&&ORDER.includes('concept'))S.veh='concept';
   if(!ownedHas(S.veh))S.veh='vanta';

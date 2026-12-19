@@ -56,11 +56,6 @@
     "Free"
    ],
    [
-    "Vanta GT",
-    "Turbo coupe",
-    "Free"
-   ],
-   [
     "Cycle Rickshaw",
     "Hand-painted, pedalled, with a Bangladesh flag",
     "Free"
@@ -68,22 +63,27 @@
    [
     "Ridgeback 4x4",
     "Boxy off-roader",
-    "$8,000"
+    "Free"
    ],
    [
     "Meridian RS",
     "Rear-engine coupe",
-    "$15,000"
+    "Free"
    ],
    [
     "Raptor SV",
     "Wedge supercar",
-    "$22,000"
+    "Free"
    ],
    [
     "Ember MP",
     "Mid-engine hypercar",
-    "$35,000"
+    "Free"
+   ],
+   [
+    "Vanta GT",
+    "Turbo coupe, the premium ride",
+    "$12,000"
    ]
   ],
   "faq": [
@@ -105,7 +105,7 @@
    ],
    [
     "What can I buy?",
-    "New vehicles, plus Engine and Tires upgrades (three levels each) for every vehicle you own."
+    "Every vehicle is free to drive except the premium Vanta GT turbo coupe, which you unlock with play dollars. You can also buy Engine and Tires upgrades (three levels each) for any vehicle."
    ],
    [
     "Does my progress save?",
