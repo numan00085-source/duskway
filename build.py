@@ -3,12 +3,13 @@
 Add a game: put its files in embed/<slug>/ (entry index.html), add an entry to games.json, run this script.
 games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],controls[[a,b]],faq[[q,a]],credits}"""
 import json, os, html, datetime, shutil
-SITE = dict(name="Duskway", url=os.environ.get("SITE_URL", "https://duskway.vercel.app").rstrip("/"),
-            tagline="Free games for your browser", year=datetime.date.today().year, owner="Duskway")
+CFG = json.load(open("site-config.json"))
+SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskway.vercel.app").rstrip("/"),
+            tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
 CATS = [("simulator","Simulator","simulator"),("car","Car & Racing","car"),("bike","Bike & Moto","bike"),("flying","Flying","flying"),
         ("sports","Sports","sports"),("action","Action","action"),("puzzle","Puzzle","puzzle"),("strategy","Strategy","strategy"),
         ("adventure","Adventure","adventure"),("casual","Casual","casual")]
-GAMES = json.load(open("games.json"))
+GAMES = [g for g in json.load(open("games.json")) if not g.get("hidden")]
 E = html.escape
 if os.path.isdir("play"): shutil.rmtree("play")
 if os.path.isdir("category"): shutil.rmtree("category")
@@ -30,11 +31,17 @@ def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
 <link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''
 
+def banner():
+    b=CFG.get("banner",{})
+    if not b.get("on") or not b.get("text"): return ""
+    t=E(b["text"]); l=b.get("link","")
+    return f'<div class="notice">{("<a href=%s>%s</a>" % (chr(34)+E(l)+chr(34), t)) if l else t}</div>'
+
 def nav(cur=""):
     items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k==cur else ""}>{t}</a>' for h, t, k in items)
     side = '<a class="sb-brand" href="/" aria-label="Duskway home"><img src="/assets/icon.svg" alt="" width="40" height="40"></a><a class="sb" href="/games/" title="All games" aria-label="All games">' + ic("controller",28) + '</a>' + "".join(f'<a class="sb" href="/category/{s}/" title="{E(n)}" aria-label="{E(n)}">{ic(i,28)}</a>' for s,n,i in CATS[:7])
-    return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header><main>'''
+    return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header>{banner()}<main>'''
 
 def foot():
     cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in CATS[:6])
@@ -65,6 +72,10 @@ def tiles():
     return '<div class="tiles">' + "".join(f'<a class="tile" href="/category/{s}/"><span class="ic">{ic(i,44)}</span><b>{E(n)}</b><small>{sum(1 for g in GAMES if g.get("category")==s)} games</small></a>' for s,n,i in CATS) + '</div>'
 
 def showcase():
+    feat=[g for g in GAMES if g["slug"] in CFG.get("featured",[])][:3]
+    if feat:
+        f=lambda g,cls: f'<a class="show {cls} real" href="/play/{g["slug"]}/" style="background-image:linear-gradient(180deg,#0000 30%,#000c),url(/{g["hero"] if cls=="big" else g["thumb"]})"><b>{E(g["title"])}</b><small>{E(g["short"] if g.get("short") else g["tagline"])}</small></a>'
+        return '<div class="showcase">'+f(feat[0],"big")+'<div class="stack">'+"".join(f(g,"sm") for g in feat[1:])+'</div></div>'
     if GAMES: return ""
     d=[("car","Car & Racing","Road trips, drifts and city runs"),("flying","Flying","Take off and explore the skies"),("simulator","Simulator","Build, drive and manage")]
     big=d[0]; small=d[1:]
@@ -75,8 +86,8 @@ def showcase():
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
 grid = f'<div class="cards" id="grid">{"".join(gcard(g) for g in GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
 write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Flying and More", "Duskway is a home for free browser games: simulators, car and bike games, flying, sports, puzzle and more. Play instantly, no download.", "/", ld=ld) + nav("home") + f'''
-<section class="hero"><div class="wrap center"><span class="eyebrow">Free · Instant play · No download</span><h1>Pick a game.<br><em>Start playing.</em></h1>
-<p class="lead">Simulators, cars, bikes, flying and much more. Free, instant, right in your browser.</p>
+<section class="hero"><div class="wrap center"><span class="eyebrow">Free · Instant play · No download</span><h1>{E(CFG["site"]["hero_title"])}<br><em>{E(CFG["site"]["hero_accent"])}</em></h1>
+<p class="lead">{E(CFG["site"]["hero_text"])}</p>
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>
 <section class="block" style="padding-top:6px"><div class="wrap"><h2>Featured</h2>{showcase()}</div></section>
 <div class="wrap">{ad("leaderboard")}</div>
@@ -139,6 +150,7 @@ write("/404.html", head(f"Page not found — {SITE['name']}", "Page not found.",
 # ---------- seo files ----------
 urls = ["/", "/about/", "/privacy/", "/terms/"] + (["/games/"] if GAMES else []) + [f"/category/{s}/" for s,_,_ in CATS if any(g.get("category")==s for g in GAMES)] + [f"/play/{g['slug']}/" for g in GAMES]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE['url']}{u}</loc></url>" for u in urls) + "</urlset>")
-open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
-if not os.path.exists("ads.txt"): open("ads.txt", "w").write("# Add the ads.txt lines your ad network gives you here, one per line.\n")
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\nDisallow: /admin/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
+open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
+open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in /admin/) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")
 print("built", len(urls), "indexed pages;", len(GAMES), "games")

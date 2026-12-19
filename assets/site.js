@@ -5,9 +5,9 @@
     var name=el.getAttribute('data-ad');
     var narrow=matchMedia('(max-width:760px)').matches;
     if(name==='leaderboard'&&narrow)name='mobile';
-    var s=cfg.slots[name];if(!s||!s.key||!s.src)return;
+    var s=cfg.slots[name];if(!s||!((s.key&&s.src)||s.html))return;
     var f=document.createElement('iframe');f.width=s.w;f.height=s.h;f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');f.setAttribute('loading','lazy');
-    f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
+    if(s.html){f.srcdoc='<!doctype html><body style="margin:0">'+s.html+'</body>'}else f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
     el.appendChild(f);el.classList.add('on');
   }
   function initAds(){

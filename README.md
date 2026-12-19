@@ -13,3 +13,6 @@ Put your network's lines in `ads.txt`. Prefer banner formats only; avoid pop-und
 ## Before launch
 Set `SITE_URL` (env var or in `build.py`) and the contact email in `build.py`, then rebuild.
 Have the Privacy/Terms pages reviewed by a lawyer.
+
+## Admin panel
+Open `/admin/` on the live site. Connect once with a GitHub fine-grained token (only this repo, Contents: read and write). Edit ads, banner, site text, featured games, games list and ads.txt, then Save & publish. Settings live in `site-config.json` and `games.json`; Vercel runs `python3 build.py` on every push.

@@ -1,0 +1,42 @@
+{
+  "site": {
+    "name": "Duskway",
+    "tagline": "Free games for your browser",
+    "hero_title": "Pick a game.",
+    "hero_accent": "Start playing.",
+    "hero_text": "Simulators, cars, bikes, flying and much more. Free, instant, right in your browser."
+  },
+  "banner": {
+    "on": false,
+    "text": "",
+    "link": ""
+  },
+  "ads": {
+    "enabled": false,
+    "slots": {
+      "leaderboard": {
+        "w": 728,
+        "h": 90,
+        "key": "",
+        "src": "",
+        "html": ""
+      },
+      "mobile": {
+        "w": 320,
+        "h": 50,
+        "key": "",
+        "src": "",
+        "html": ""
+      },
+      "rectangle": {
+        "w": 300,
+        "h": 250,
+        "key": "",
+        "src": "",
+        "html": ""
+      }
+    }
+  },
+  "ads_txt": "",
+  "featured": []
+}

@@ -168,3 +168,5 @@ footer.foot b{color:var(--txt)!important}
 .prose ul,.prose li,.prose td,.prose th{color:var(--mut)}
 .prose li b,.prose b{color:var(--txt)}
 @media(max-width:640px){.show.big .art .ico{width:110px;height:110px}.show.big .art{right:14px;top:56px}.show.sm .art .ico{width:64px;height:64px}.show.big b{font-size:28px}}
+.notice{background:linear-gradient(90deg,#ff3d6e,#ff8a1f,#8a4dff);color:#fff;text-align:center;padding:9px 16px;font-weight:700;font-size:14px}.notice a{color:#fff;text-decoration:underline}
+.show.real{background-size:cover;background-position:center}
