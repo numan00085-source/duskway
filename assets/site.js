@@ -75,6 +75,7 @@
       function go(){
       var done=false,box=document.createElement('div');box.className='vbreak';
       box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
+      if(PG){box.className='vbreak vpg';box.innerHTML='<div class="vl">Ad break · loading…</div>'}
       p.appendChild(box);
       function end(){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:'done'},'*')}catch(e){}}
       if(PG){pgShow(end);return}
