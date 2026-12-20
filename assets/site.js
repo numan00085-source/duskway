@@ -31,12 +31,31 @@
     box.querySelector('[data-out]').onclick=function(){try{localStorage.setItem('dw_notice','1');localStorage.setItem('dw_optout','1')}catch(e){}box.classList.remove('on');location.reload()};
     document.querySelectorAll('[data-privacy-choices]').forEach(function(a){a.onclick=function(e){e.preventDefault();box.classList.add('on')}});
   }
-  // click-to-play game frames
+  // click-to-play game frames + phone play mode (full-screen, per-game orientation)
+  var coarse=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+  var mobP=null;
+  function mobExit(){var p=mobP;if(!p)return;mobP=null;p.classList.remove('mfs','adhold');document.documentElement.classList.remove('mfs-open');
+    var x=p.querySelector('.mexit');if(x)x.remove();
+    try{if(document.fullscreenElement){var q=document.exitFullscreen();q&&q.catch&&q.catch(function(){})}}catch(e){}
+    try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+    try{window.scrollTo(0,p.getBoundingClientRect().top+scrollY-70)}catch(e){}}
+  function mobEnter(p){
+    if(mobP===p)return;mobP=p;p.classList.add('mfs');document.documentElement.classList.add('mfs-open');
+    var x=document.createElement('button');x.className='mexit';x.setAttribute('aria-label','Exit full screen');x.innerHTML='&#10005;';x.onclick=mobExit;p.appendChild(x);
+    var o=p.getAttribute('data-orient')||'any';
+    try{var rq=p.requestFullscreen||p.webkitRequestFullscreen;if(rq){var r=rq.call(p,{navigationUI:'hide'});
+      var lock=function(){if(o!=='any'&&screen.orientation&&screen.orientation.lock){screen.orientation.lock(o==='landscape'?'landscape':'portrait').catch(function(){})}};
+      if(r&&r.then)r.then(lock,function(){});else lock()}}catch(e){}
+    setTimeout(function(){window.dispatchEvent(new Event('resize'))},250)}
+  document.addEventListener('fullscreenchange',function(){if(mobP&&!document.fullscreenElement&&!mobP.classList.contains('adhold')&&!mobP.__adwait)mobExit()});
   document.querySelectorAll('[data-play]').forEach(function(b){b.onclick=function(){
     var p=b.closest('.player'),src=p.getAttribute('data-src');var f=document.createElement('iframe');
     f.src=src;f.allow='fullscreen; gamepad; autoplay; accelerometer';f.setAttribute('allowfullscreen','');f.title=p.getAttribute('data-title');
-    p.querySelector('.poster').remove();p.appendChild(f);setTimeout(function(){try{f.focus()}catch(e){}},300)}});
-  document.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){var p=document.querySelector('.player');if(p.requestFullscreen)p.requestFullscreen()}});
+    p.querySelector('.poster').remove();p.appendChild(f);setTimeout(function(){try{f.focus()}catch(e){}},300);
+    if(coarse)mobEnter(p)}});
+  document.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){var p=document.querySelector('.player');
+    if(coarse){if(!p.querySelector('iframe')){var pb=p.querySelector('[data-play]');if(pb){pb.click();return}}mobEnter(p);return}
+    if(p.requestFullscreen)p.requestFullscreen()}});
 
   // video ad break: every N minutes of active play, in a pause overlay (needs a VAST tag; off by default)
   (function(){
@@ -80,9 +99,9 @@
       box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
       if(PG){box.className='vbreak vpg';box.innerHTML='<div class="vl">Ad break · loading…</div>'}
       p.appendChild(box);
-      function end(noad){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
+      function end(noad){if(done)return;done=true;p.__adwait=false;p.classList.remove('adhold');box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
       if(PG){
-        var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;
+        var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;p.__adwait=true;p.classList.add('adhold');
         function run(){pgShow(function(noad){
           if(!wasFs){end(noad);return}
           var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;
