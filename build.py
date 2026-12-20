@@ -86,14 +86,25 @@ def showcase():
     card=lambda x,cls: f'<a class="show {cls}" href="/category/{x[0]}/"><span class="art">{ic(x[0],120 if cls=="big" else 72)}</span><span class="soon">Coming soon</span><b>{x[1]}</b><small>{x[2]}</small></a>'
     return '<div class="showcase">'+card(big,"big")+'<div class="stack">'+"".join(card(x,"sm") for x in small)+'</div></div>'
 
+
+def hero_block():
+    slugs=CFG.get("featured",[])
+    feat=[g for s_ in slugs for g in GAMES if g["slug"]==s_]
+    if not feat: feat=GAMES[:5]
+    if not feat: return '<section class="hero"><div class="wrap center"><h1>'+E(CFG["site"]["hero_title"])+'</h1></div></section>'
+    m=feat[0]; rest=feat[1:6]
+    rail="".join(f'<a class="rtile" href="/play/{g["slug"]}/"><img src="/{g["thumb"]}" alt="{E(g["title"])}" width="320" height="180" loading="lazy"><span><b>{E(g["title"])}</b><small>{E(g["short"])}</small></span></a>' for g in rest)
+    return f'''<section class="hero2"><div class="wrap"><h1>{E(CFG["site"]["hero_title"])}</h1><p class="sub">{E(CFG["site"]["hero_text"])}</p>
+<div class="h2grid"><div class="hmain"><div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}"><div class="poster" style="background-image:url(/{m['hero']})"><div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · plays right here in your browser</small></div></div></div>
+<div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in m.get('badges',[]))}</div><span><a class="btn ghost" href="/play/{m['slug']}/" style="margin-right:8px">Game page</a><button class="btn ghost" data-full>⛶ Fullscreen</button></span></div></div>
+<div class="rail" aria-label="More popular games">{rail}</div></div>
+<form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>'''
+
 # ---------- home ----------
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
 grid = f'<div class="cards" id="grid">{"".join(gcard(g) for g in GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
 write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Flying and More", "Duskway is a home for free browser games: simulators, car and bike games, flying, sports, puzzle and more. Play instantly, no download.", "/", ld=ld) + nav("home") + f'''
-<section class="hero"><div class="wrap center"><span class="eyebrow">Free · Instant play · No download</span><h1>{E(CFG["site"]["hero_title"])}<br><em>{E(CFG["site"]["hero_accent"])}</em></h1>
-<p class="lead">{E(CFG["site"]["hero_text"])}</p>
-<form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>
-<section class="block" style="padding-top:6px"><div class="wrap"><h2>Featured</h2>{showcase()}</div></section>
+{hero_block()}
 <div class="wrap">{ad("leaderboard")}</div>
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
 <section class="block"><div class="wrap"><h2>Games</h2>{grid}{ad("rectangle")}</div></section>
@@ -124,7 +135,7 @@ for g in GAMES:
 <div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div>
 <h1 style="font-size:clamp(30px,4vw,44px)">{E(g['title'])}</h1><p class="lead" style="margin-bottom:16px">{E(g['tagline'])}</p>
 <div class="layout"><div>
-<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}"><div class="poster" style="background-image:url(/{g['hero']})"><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
+<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}"><div class="poster" style="background-image:url(/{g['hero']})"><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div><button class="btn ghost" data-full>⛶ Fullscreen</button></div>
 {ad("leaderboard")}
 <div class="prose"><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}{ad("rectangle")}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
@@ -135,12 +146,12 @@ def simple(path, title, desc, body, cur=""):
     write(path, head(f"{title} — {SITE['name']}", desc, path) + nav(cur) + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › {E(title)}</div><div class="prose"><h1 style="font-size:40px;margin-bottom:16px">{E(title)}</h1>{body}</div></div>' + foot())
 simple("/about/", "About Duskway", "About Duskway, a home for free browser games.", '''<p>Duskway is a home for free browser games of every kind: simulators, car and bike games, flying, sports, puzzle and more. Every game plays instantly, with nothing to install and no account.</p>
 <h2>What we care about</h2><ul><li><b>Quality.</b> Games that look and feel good.</li><li><b>Speed.</b> Games that run on school laptops and Chromebooks.</li><li><b>Respect for players.</b> No accounts, no chat, no personal data collected by our games.</li></ul>
-<h2>How we keep it free</h2><p>Duskway is supported by advertising shown on site pages. Ads never appear inside the games while you play.</p>''', "about")
+<h2>How we keep it free</h2><p>Duskway is supported by advertising shown on site pages. Banner ads appear on site pages only. If video ad breaks are turned on, a short video may play in a pause screen after about 10 minutes of play in some games; it never interrupts a race in progress.</p>''', "about")
 d = f"{datetime.date.today():%B %d, %Y}"
 simple("/privacy/", "Privacy Policy", "How Duskway handles data, cookies and advertising.", f'''<p><i>Last updated: {d}</i></p>
 <h2>The short version</h2><ul><li>No accounts. We do not ask for your name, email or age to play.</li><li>Game progress (wallet, best times, settings) is stored only in your own browser using local storage.</li><li>Our site may show ads. Ads can use cookies and similar technology.</li></ul>
 <h2>Information we collect</h2><p>We may receive standard technical data when you visit, such as IP address, browser type, device type and pages viewed. We use it to run, secure and improve the site.</p>
-<h2>Advertising</h2><p>Duskway may show ads from third-party ad networks. These partners may use cookies, device identifiers and similar technology to deliver and measure ads and, unless you opt out, to personalize them. Ads are shown on website pages, never inside the games.</p>
+<h2>Advertising</h2><p>Duskway may show banner and, in some games, short video ads from third-party ad networks. These partners may use cookies, device identifiers and similar technology to deliver and measure ads and, unless you opt out, to personalize them. Ads are shown on website pages, never inside the games.</p>
 <h2>Your choices</h2><p>Use the “Your privacy choices” link in the footer, or the “Do not sell or share my info” button in our privacy notice, to opt out of ad personalization and ad tracking on this site. You can also clear cookies and local storage in your browser. Residents of some US states (for example California) have rights to know, delete and opt out of the sale or sharing of personal information. We do not collect accounts or emails, so there is nothing to request from us beyond clearing your browser data and using the privacy choices link.</p>
 <h2>Children</h2><p>Duskway is a general-audience site. We do not knowingly collect personal information from children under 13. We do not collect names, emails or accounts, and our games store progress only in the player's own browser.</p>
 <h2>Changes</h2><p>We may update this policy. The date above shows the latest version.</p>''')

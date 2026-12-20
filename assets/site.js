@@ -37,6 +37,51 @@
     f.src=src;f.allow='fullscreen; gamepad; autoplay; accelerometer';f.setAttribute('allowfullscreen','');f.title=p.getAttribute('data-title');
     p.querySelector('.poster').remove();p.appendChild(f);setTimeout(function(){try{f.focus()}catch(e){}},300)}});
   document.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){var p=document.querySelector('.player');if(p.requestFullscreen)p.requestFullscreen()}});
+
+  // video ad break: every N minutes of active play, in a pause overlay (needs a VAST tag; off by default)
+  (function(){
+    var V=cfg.video;if(!cfg.enabled||!V||!V.enabled||!V.vast||optedOut()||isOwner())return;
+    var EVERY=Math.max(5,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var played=0,busy=false,ok=(V.slugs||['dusk-pass']);
+    function xml(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new DOMParser().parseFromString(t,'text/xml')})}
+    function pick(doc,depth){
+      var w=doc.querySelector('Wrapper VASTAdTagURI');
+      if(w&&depth<3){return xml(w.textContent.trim()).then(function(d2){return pick(d2,depth+1).then(function(r){r.imp=r.imp.concat([].map.call(doc.querySelectorAll('Impression'),function(n){return n.textContent.trim()}));return r})})}
+      var mf=[].filter.call(doc.querySelectorAll('MediaFile'),function(m){return /mp4/.test(m.getAttribute('type')||'')&&!/streaming/.test(m.getAttribute('delivery')||'')});
+      if(!mf.length)throw 0;mf.sort(function(a,b){return Math.abs((+a.getAttribute('width')||640)-640)-Math.abs((+b.getAttribute('width')||640)-640)});
+      var tr={};[].forEach.call(doc.querySelectorAll('Tracking'),function(t){(tr[t.getAttribute('event')]=tr[t.getAttribute('event')]||[]).push(t.textContent.trim())});
+      var ct=doc.querySelector('ClickThrough');
+      return Promise.resolve({url:mf[0].textContent.trim(),imp:[].map.call(doc.querySelectorAll('Impression'),function(n){return n.textContent.trim()}),tr:tr,click:ct?ct.textContent.trim():''});
+    }
+    function ping(a){(a||[]).forEach(function(u){try{new Image().src=u}catch(e){}})}
+    function showBreak(p){
+      if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
+      var asked=false;function onAns(e){if(!e.data||e.data.dw!=='ans'||asked)return;asked=true;removeEventListener('message',onAns);clearTimeout(ta);if(e.data.can)go();else{busy=false;played=EVERY-60}}
+      addEventListener('message',onAns);var ta=setTimeout(function(){removeEventListener('message',onAns);busy=false;played=EVERY-60},800);
+      try{iframe.contentWindow.postMessage({dw:'ask'},'*')}catch(e){busy=false;played=EVERY-60;return}
+      function go(){
+      var done=false,box=document.createElement('div');box.className='vbreak';
+      box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
+      p.appendChild(box);
+      function end(){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:'done'},'*')}catch(e){}}
+      var to=setTimeout(end,9000);
+      pick_(V.vast).then(function(ad){
+        var v=box.querySelector('video'),b=box.querySelector('button'),q=[0,0,0,0],sec=5;v.src=ad.url;v.muted=false;
+        v.play().catch(function(){v.muted=true;return v.play()}).then(function(){clearTimeout(to);ping(ad.imp);ping(ad.tr.start);
+          var t=setInterval(function(){sec--;if(sec>0)b.textContent='Skip in '+sec;else{b.disabled=false;b.textContent='Skip ad';clearInterval(t)}},1000)}).catch(end);
+        v.ontimeupdate=function(){var f=v.currentTime/(v.duration||1);[[.25,'firstQuartile'],[.5,'midpoint'],[.75,'thirdQuartile']].forEach(function(x,i){if(!q[i]&&f>=x[0]){q[i]=1;ping(ad.tr[x[1]])}})};
+        v.onended=function(){ping(ad.tr.complete);end()};v.onerror=end;
+        v.onclick=function(){if(ad.click){ping(ad.tr.click);window.open(ad.click,'_blank','noopener')}};
+        b.onclick=function(){if(!b.disabled){ping(ad.tr.skip);end()}};
+      }).catch(end);
+      }
+    }
+    function pick_(u){return xml(u).then(function(d){return pick(d,0)})}
+    setInterval(function(){
+      var p=document.querySelector('.player');if(!p||document.hidden||busy)return;
+      var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0)return;
+      played++;if(played>=EVERY)showBreak(p);
+    },1000);
+  })();
   initAds();consent();
 })();
 // search + category filter for game grids

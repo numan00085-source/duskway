@@ -2,9 +2,9 @@
   "site": {
     "name": "Duskway",
     "tagline": "Free games for your browser",
-    "hero_title": "Pick a game.",
-    "hero_accent": "Start playing.",
-    "hero_text": "Puzzle, arcade, racing, sports and strategy games. Free, instant, right in your browser."
+    "hero_title": "Ready to hit the road?",
+    "hero_accent": "",
+    "hero_text": "Jump into our most popular game, or pick another from the list. Free, instant, right in your browser."
   },
   "banner": {
     "on": false,
@@ -36,12 +36,23 @@
         "html": ""
       }
     },
-    "freq_hours": 6
+    "freq_hours": 6,
+    "video": {
+      "enabled": false,
+      "vast": "",
+      "every_min": 10,
+      "slugs": [
+        "dusk-pass"
+      ]
+    }
   },
   "ads_txt": "",
   "featured": [
+    "dusk-pass",
     "night-highway",
+    "neon-breaker",
     "tiny-defense",
-    "neon-breaker"
+    "spot-kick",
+    "hoop-rush"
   ]
 }
