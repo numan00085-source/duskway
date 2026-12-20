@@ -45,15 +45,17 @@
     },
     "freq_hours": 0,
     "video": {
-      "enabled": false,
+      "enabled": true,
       "vast": "",
       "every_min": 10,
       "slugs": [
         "dusk-pass"
-      ]
+      ],
+      "provider": "playgama",
+      "clid": "p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9"
     }
   },
-  "ads_txt": "",
+  "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",
   "featured": [
     "dusk-pass",
     "night-highway",

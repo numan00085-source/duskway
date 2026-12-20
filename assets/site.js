@@ -18,7 +18,7 @@
     el.appendChild(f);el.classList.add('on');markSeen();
   }
   function initAds(){
-    if(!cfg.enabled||optedOut()||isOwner()||!allowed||navigator.webdriver)return;
+    if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }
@@ -40,7 +40,7 @@
 
   // video ad break: every N minutes of active play, in a pause overlay (needs a VAST tag; off by default)
   (function(){
-    var V=cfg.video;if(!cfg.enabled||!V||!V.enabled||!V.vast||optedOut()||isOwner())return;
+    var V=cfg.video;var PG=V&&V.provider==='playgama'&&/^p_[0-9a-f-]{20,}$/.test(V.clid||'');if(!cfg.enabled||!V||!V.enabled||!(V.vast||PG)||optedOut()||isOwner()||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
     var EVERY=Math.max(5,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var played=0,busy=false,ok=(V.slugs||['dusk-pass']);
     function xml(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new DOMParser().parseFromString(t,'text/xml')})}
     function pick(doc,depth){
@@ -52,6 +52,20 @@
       var ct=doc.querySelector('ClickThrough');
       return Promise.resolve({url:mf[0].textContent.trim(),imp:[].map.call(doc.querySelectorAll('Impression'),function(n){return n.textContent.trim()}),tr:tr,click:ct?ct.textContent.trim():''});
     }
+    var pgInit=null;
+    function pgLoad(){
+      if(pgInit)return pgInit;
+      pgInit=new Promise(function(res,rej){var t=document.createElement('script');t.src='https://playgama.com/ads/v0.3.js?clid='+encodeURIComponent(V.clid);t.async=true;
+        t.onload=function(){try{Promise.resolve(window.pgAds.init()).then(res,rej)}catch(e){rej(e)}};t.onerror=rej;document.head.appendChild(t)});
+      pgInit.catch(function(){pgInit=null});return pgInit}
+    function pgShow(end){
+      var fin=false,wait=setTimeout(function(){finish()},9000);
+      function finish(){if(fin)return;fin=true;clearTimeout(wait);end()}
+      pgLoad().then(function(){return window.pgAds.requestOutOfPageAd('interstitial')}).then(function(ad){
+        ad.addEventListener('ready',function(){clearTimeout(wait);try{ad.show()}catch(e){finish()}});
+        ad.addEventListener('empty',finish);ad.addEventListener('closed',finish);
+        if(ad.state==='ready'){clearTimeout(wait);try{ad.show()}catch(e){finish()}}
+      }).catch(finish)}
     function ping(a){(a||[]).forEach(function(u){try{new Image().src=u}catch(e){}})}
     function showBreak(p){
       if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
@@ -63,6 +77,7 @@
       box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
       p.appendChild(box);
       function end(){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:'done'},'*')}catch(e){}}
+      if(PG){pgShow(end);return}
       var to=setTimeout(end,9000);
       pick_(V.vast).then(function(ad){
         var v=box.querySelector('video'),b=box.querySelector('button'),q=[0,0,0,0],sec=5;v.src=ad.url;v.muted=false;
