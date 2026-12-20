@@ -30,5 +30,6 @@
   addEventListener('message',function(e){var d=e.data;if(!d||!d.dw)return;
     if(d.dw==='ask'){try{parent.postMessage({dw:'ans',can:true},'*')}catch(x){}if(!paused)pause()}
     else if(d.dw==='done'&&paused){overlay()}
-    else if(d.dw==='noad'&&paused){resume()}});
+    else if(d.dw==='noad'&&paused){resume()}
+    else if(d.dw==='exitfs'){try{var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(){})}catch(x){}}});
 })();

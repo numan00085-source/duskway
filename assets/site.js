@@ -88,8 +88,14 @@
           var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;
           r.innerHTML='<div class="vl">'+(noad===true?'BACK TO THE GAME':'AD FINISHED')+'</div><button>Continue in fullscreen</button>';
           p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}})}
-        if(wasFs){var xf=document.exitFullscreen||document.webkitExitFullscreen,fin=false,go2=function(){if(fin)return;fin=true;setTimeout(run,150)};
-          document.addEventListener('fullscreenchange',go2,{once:true});setTimeout(go2,900);try{xf.call(document)}catch(e){go2()}}
+        if(wasFs){
+          var L2=function(m){try{console.log('[Duskway ads]',m)}catch(e){}},tries=0,fsOf=function(){return document.fullscreenElement||document.webkitFullscreenElement};
+          (function tryExit(){
+            if(!fsOf()){setTimeout(run,150);return}
+            if(tries++>=5){L2('could not leave fullscreen, skipping this ad');var b=function(){end(true)};b();return}
+            try{iframe.contentWindow.postMessage({dw:'exitfs'},'*')}catch(e){}
+            try{var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(e){L2('exit failed: '+(e&&e.message))})}catch(e){L2('exit threw')}
+            setTimeout(tryExit,350)})()}
         else run();
         return}
       var to=setTimeout(end,9000);
