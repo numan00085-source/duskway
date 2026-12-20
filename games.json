@@ -548,8 +548,8 @@
  {
   "slug": "dusk-pass",
   "title": "Dusk Pass",
-  "short": "A 3D mountain-road driving game: five scenic stages from a glassy lake to a lighthouse coast at sunset.",
-  "tagline": "Drive a 7 km sunset mountain road",
+  "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV.",
+  "tagline": "6 cars, 5 stages, one sunset road",
   "category": "car",
   "badges": [
    "Free",
@@ -592,6 +592,10 @@
   ],
   "faq": [
    [
+    "Which cars are in the game?",
+    "Six original cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
+   ],
+   [
     "Is it free?",
     "Yes. Free Drive, Time Trial with a ghost, and Road Race are all free."
    ],
@@ -602,10 +606,6 @@
    [
     "It runs slowly. What can I do?",
     "Open Graphics in the menu and pick Low or Medium."
-   ],
-   [
-    "Is this a real car or road?",
-    "No. The cars, stages and road are all original and made-up."
    ]
   ],
   "thumb": "assets/games/dusk-pass-thumb.jpg",
