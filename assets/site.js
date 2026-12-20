@@ -59,13 +59,16 @@
         t.onload=function(){try{Promise.resolve(window.pgAds.init()).then(res,rej)}catch(e){rej(e)}};t.onerror=rej;document.head.appendChild(t)});
       pgInit.catch(function(){pgInit=null});return pgInit}
     function pgShow(end){
-      var fin=false,wait=setTimeout(function(){finish()},9000);
-      function finish(){if(fin)return;fin=true;clearTimeout(wait);end()}
-      pgLoad().then(function(){return window.pgAds.requestOutOfPageAd('interstitial')}).then(function(ad){
-        ad.addEventListener('ready',function(){clearTimeout(wait);try{ad.show()}catch(e){finish()}});
-        ad.addEventListener('empty',finish);ad.addEventListener('closed',finish);
-        if(ad.state==='ready'){clearTimeout(wait);try{ad.show()}catch(e){finish()}}
-      }).catch(finish)}
+      var fin=false,shown=false,L=function(){try{console.log.apply(console,['[Duskway ads]'].concat([].slice.call(arguments)))}catch(e){}};
+      var wait=setTimeout(function(){L('timeout: no ready/empty in 9s');finish()},9000);
+      function finish(noad){if(fin)return;fin=true;clearTimeout(wait);end(noad&&!shown)}
+      function go(ad){clearTimeout(wait);shown=true;L('showing');try{ad.show()}catch(e){L('show error',e);shown=false;finish(true)}}
+      pgLoad().then(function(){L('sdk ready, requesting interstitial');return window.pgAds.requestOutOfPageAd('interstitial')}).then(function(ad){
+        ad.addEventListener('ready',function(){L('ready');go(ad)});
+        ad.addEventListener('empty',function(){L('empty (no ad available)');finish(true)});
+        ad.addEventListener('closed',function(){L('closed');finish()});
+        if(ad.state==='ready')go(ad);
+      }).catch(function(e){L('error',e&&e.message||e);finish(true)})}
     function ping(a){(a||[]).forEach(function(u){try{new Image().src=u}catch(e){}})}
     function showBreak(p){
       if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
@@ -77,7 +80,7 @@
       box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
       if(PG){box.className='vbreak vpg';box.innerHTML='<div class="vl">Ad break · loading…</div>'}
       p.appendChild(box);
-      function end(){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:'done'},'*')}catch(e){}}
+      function end(noad){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
       if(PG){pgShow(end);return}
       var to=setTimeout(end,9000);
       pick_(V.vast).then(function(ad){

@@ -29,5 +29,6 @@
     o.querySelector('button').onclick=function(){o.remove();resume()};document.body.appendChild(o)}
   addEventListener('message',function(e){var d=e.data;if(!d||!d.dw)return;
     if(d.dw==='ask'){try{parent.postMessage({dw:'ans',can:true},'*')}catch(x){}if(!paused)pause()}
-    else if(d.dw==='done'&&paused){overlay()}});
+    else if(d.dw==='done'&&paused){overlay()}
+    else if(d.dw==='noad'&&paused){resume()}});
 })();
