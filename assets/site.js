@@ -41,7 +41,7 @@
   // video ad break: every N minutes of active play, in a pause overlay (needs a VAST tag; off by default)
   (function(){
     var V=cfg.video;var PG=V&&V.provider==='playgama'&&/^p_[0-9a-f-]{20,}$/.test(V.clid||'');if(!cfg.enabled||!V||!V.enabled||!(V.vast||PG)||optedOut()||isOwner()||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
-    var EVERY=Math.max(1,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var played=0,busy=false,ok=(V.slugs||['dusk-pass']);
+    var EVERY=Math.max(1,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var cur=EVERY,played=0,busy=false,ok=(V.slugs||['dusk-pass']);
     function xml(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new DOMParser().parseFromString(t,'text/xml')})}
     function pick(doc,depth){
       var w=doc.querySelector('Wrapper VASTAdTagURI');
@@ -72,9 +72,9 @@
     function ping(a){(a||[]).forEach(function(u){try{new Image().src=u}catch(e){}})}
     function showBreak(p){
       if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
-      var asked=false;function onAns(e){if(!e.data||e.data.dw!=='ans'||asked)return;asked=true;removeEventListener('message',onAns);clearTimeout(ta);if(e.data.can)go();else{busy=false;played=EVERY-60}}
-      addEventListener('message',onAns);var ta=setTimeout(function(){removeEventListener('message',onAns);busy=false;played=EVERY-60},800);
-      try{iframe.contentWindow.postMessage({dw:'ask'},'*')}catch(e){busy=false;played=EVERY-60;return}
+      var asked=false;function onAns(e){if(!e.data||e.data.dw!=='ans'||asked)return;asked=true;removeEventListener('message',onAns);clearTimeout(ta);if(e.data.can)go();else{busy=false;played=Math.max(0,cur-60)}}
+      addEventListener('message',onAns);var ta=setTimeout(function(){removeEventListener('message',onAns);busy=false;played=Math.max(0,cur-60)},800);
+      try{iframe.contentWindow.postMessage({dw:'ask'},'*')}catch(e){busy=false;played=Math.max(0,cur-60);return}
       function go(){
       var done=false,box=document.createElement('div');box.className='vbreak';
       box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
@@ -108,7 +108,8 @@
     setInterval(function(){
       var p=document.querySelector('.player');if(!p||document.hidden||busy)return;
       var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0&&ok.indexOf('*')<0)return;
-      played++;if(played>=EVERY)showBreak(p);
+      var sl=p.getAttribute('data-slug'),by=V.every_by||{},ev=/[?&]dwtest=1/.test(location.search)?EVERY:Math.max(1,+by[sl]||+V.every_min||10)*60;
+      cur=ev;played++;if(played>=ev)showBreak(p);
     },1000);
   })();
   initAds();consent();

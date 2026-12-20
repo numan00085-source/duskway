@@ -47,12 +47,27 @@
     "video": {
       "enabled": true,
       "vast": "",
-      "every_min": 2,
+      "every_min": 8,
       "slugs": [
         "*"
       ],
       "provider": "playgama",
-      "clid": "p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9"
+      "clid": "p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9",
+      "every_by": {
+        "dusk-pass": 5,
+        "hoop-rush": 6,
+        "sky-stack": 6,
+        "orb-pop": 6,
+        "spot-kick": 6,
+        "night-highway": 6,
+        "neon-breaker": 8,
+        "hue-sort": 8,
+        "merge-orbit": 8,
+        "daily-grid": 8,
+        "mine-field": 8,
+        "classic-solitaire": 8,
+        "tiny-defense": 10
+      }
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",
