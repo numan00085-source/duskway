@@ -46,6 +46,7 @@ body.touch #speedo{transform:scale(.62);transform-origin:right top;right:96px;bo
 #mpanel{pointer-events:auto;width:min(420px,100%);margin:14px;padding:20px 20px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(16,15,20,.82),rgba(12,12,16,.9));border:1px solid var(--ln);backdrop-filter:blur(10px);overflow:auto;display:flex;flex-direction:column;gap:12px;touch-action:pan-y;max-height:calc(100% - 28px);align-self:center}
 #logo{font:900 34px/1 system-ui;letter-spacing:5px}#logo em{font-style:normal;color:var(--acc)}#sub{color:var(--mut);font-size:12px;margin-top:5px;letter-spacing:.6px}
 h3{margin:0 0 6px;font:700 11px system-ui;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
+#maps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#maps button{pointer-events:auto;padding:10px 6px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--ink);font:700 13px system-ui;cursor:pointer;text-align:center}#maps button small{display:block;font-weight:500;color:var(--mut);font-size:10.5px;margin-top:2px}#maps button.sel{border-color:var(--acc);background:rgba(230,161,74,.16)}#maps button:disabled{opacity:.45}
 #modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#modes button{pointer-events:auto;padding:10px 6px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--ink);font:700 13px system-ui;cursor:pointer;text-align:center}
 #modes button small{display:block;font-weight:500;color:var(--mut);font-size:10.5px;margin-top:2px}#modes button.sel{border-color:var(--acc);background:rgba(230,161,74,.16)}
 select{width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--ln);font:600 13px system-ui;pointer-events:auto}select option{background:#1b1a20}
@@ -81,7 +82,7 @@ body.touch #t_boost{right:max(26px,env(safe-area-inset-right));bottom:150px;widt
 body.touch #t_hand{right:calc(max(18px,env(safe-area-inset-right)) + 104px);bottom:112px;width:66px;height:66px}
 body.tilt #t_steerL,body.tilt #t_steerR{display:none}
 body.touch .tb{backdrop-filter:blur(3px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
-@media (max-height:480px){#modes{grid-template-columns:repeat(4,1fr)!important}#modes button small,#sub{display:none}#modes button{padding:7px 3px;font-size:11.5px}#startBtn{position:sticky;bottom:-4px;z-index:3}#mpanel h3{margin:0 0 4px}#mpanel{width:min(380px,48vw);padding:12px 14px;gap:8px;margin:8px;max-height:calc(100% - 16px)}#mpanel .btn{padding:6px 10px;font-size:12px}}
+@media (max-height:480px){#modes{grid-template-columns:repeat(4,1fr)!important}#modes button small,#maps button small,#sub{display:none}#modes button{padding:7px 3px;font-size:11.5px}#startBtn{position:sticky;bottom:-4px;z-index:3}#mpanel h3{margin:0 0 4px}#mpanel{width:min(380px,48vw);padding:12px 14px;gap:8px;margin:8px;max-height:calc(100% - 16px)}#mpanel .btn{padding:6px 10px;font-size:12px}}
 </style></head><body>
 <div id="stage"></div><div id="vig"></div>
 <div id="hud" class="hidden">
@@ -103,6 +104,7 @@ body.touch .tb{backdrop-filter:blur(3px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
   <div id="duoCode" class="hidden"><small>Your team code</small><b id="codeVal">····</b><small>Tell your friend this code</small></div>
   <div id="duoJoin" class="hidden"><input id="codeIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-digit code" autocomplete="off"><button class="btn pri" id="codeOk">OK</button></div>
   <div id="duoStat"></div></div>
+ <div id="mapRow"><h3>Map</h3><div id="maps"><button data-map="0" class="sel">Alpine Pass<small>Mountain road · 7 km</small></button><button data-map="1">Detroit · Hamtramck<small>City streets · 7 km</small></button></div></div>
  <div id="stageRow"><h3>Start</h3><select id="stageSel"></select></div>
  <div><h3>Car</h3><div id="carRow"><button class="btn" id="carPrev">‹</button><div id="carMid"><div id="carName"></div><div id="carBlurb"></div></div><button class="btn" id="carNext">›</button></div>
   <div class="stat"><span>Speed</span><i><b id="stSpeed"></b></i></div><div class="stat"><span>Handling</span><i><b id="stHandling"></b></i></div><div class="stat"><span>Accel</span><i><b id="stAccel"></b></i></div><div class="stat"><span>Drift</span><i><b id="stDrift"></b></i></div></div>
@@ -115,4 +117,4 @@ body.touch .tb{backdrop-filter:blur(3px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
 <div id="result" class="panel hidden"><div class="card"><h2 id="rTitle">Finish</h2><div class="big" id="rTime">0:00.000</div><div id="rBest" style="color:var(--mut);margin-bottom:12px"></div><div id="rSplits"></div><div id="rDamage" style="color:var(--mut);margin-top:10px;font-size:12px"></div><div class="row"><button class="btn pri" id="again" style="font-size:15px">Drive again</button><button class="btn" id="rMenu">Menu</button></div></div></div>
 <div id="loading"><h1>DUSK<em>PASS</em></h1><p>Preparing the light…</p><div id="lb"><div id="loadBar"></div></div><div id="loadPct">0%</div></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')</script>
-<script src="game.js?v=10"></script></body></html>
+<script src="game.js?v=11"></script></body></html>
