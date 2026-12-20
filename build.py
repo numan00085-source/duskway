@@ -110,7 +110,7 @@ def side_rail(cur):
     out=[]
     for i,it in enumerate(items):
         out.append(it)
-        if (i+1)%4==0: out.append(ad("rectangle"))
+        if (i+1)%4==0: out.append(ad("rectangle" if (i+1)==4 else "rectangle2"))
     if len(items)<4: out.append(ad("rectangle"))
     return "".join(out)
 
@@ -121,7 +121,7 @@ write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Fl
 {hero_block()}
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
 <section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section>
-<section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, no sign-ups.</p></div><div><b>Built for school laptops</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
+<section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, no sign-ups.</p></div><div><b>Built for Chromebooks</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
 
 # ---------- games index ----------
 chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{ic(i,20)} {E(n)}</button>' for s,n,i in acats())
@@ -157,7 +157,7 @@ for g in GAMES:
 def simple(path, title, desc, body, cur=""):
     write(path, head(f"{title} — {SITE['name']}", desc, path) + nav(cur) + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › {E(title)}</div><div class="prose"><h1 style="font-size:40px;margin-bottom:16px">{E(title)}</h1>{body}</div></div>' + foot())
 simple("/about/", "About Duskway", "About Duskway, a home for free browser games.", '''<p>Duskway is a home for free browser games of every kind: simulators, car and bike games, flying, sports, puzzle and more. Every game plays instantly, with nothing to install and no account.</p>
-<h2>What we care about</h2><ul><li><b>Quality.</b> Games that look and feel good.</li><li><b>Speed.</b> Games that run on school laptops and Chromebooks.</li><li><b>Respect for players.</b> No accounts, no chat, no personal data collected by our games.</li></ul>
+<h2>What we care about</h2><ul><li><b>Quality.</b> Games that look and feel good.</li><li><b>Speed.</b> Games that run well on Chromebooks and everyday laptops.</li><li><b>Respect for players.</b> No accounts, no chat, no personal data collected by our games.</li></ul>
 <h2>How we keep it free</h2><p>Duskway is supported by advertising shown on site pages. Banner ads appear on site pages only. If video ad breaks are turned on, a short video may play in a pause screen after about 10 minutes of play in some games; it never interrupts a race in progress.</p>''', "about")
 d = f"{datetime.date.today():%B %d, %Y}"
 simple("/privacy/", "Privacy Policy", "How Duskway handles data, cookies and advertising.", f'''<p><i>Last updated: {d}</i></p>

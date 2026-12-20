@@ -18,7 +18,7 @@
     el.appendChild(f);el.classList.add('on');markSeen();
   }
   function initAds(){
-    if(!cfg.enabled||optedOut()||isOwner()||!allowed)return;
+    if(!cfg.enabled||optedOut()||isOwner()||!allowed||navigator.webdriver)return;
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }
