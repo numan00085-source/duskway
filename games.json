@@ -544,5 +544,73 @@
   "hero": "assets/games/mine-field-hero.jpg",
   "embed": "embed/mine-field/index.html",
   "credits": "Created by Duskway."
+ },
+ {
+  "slug": "dusk-pass",
+  "title": "Dusk Pass",
+  "short": "A 3D mountain-road driving game: five scenic stages from a glassy lake to a lighthouse coast at sunset.",
+  "tagline": "Drive a 7 km sunset mountain road",
+  "category": "car",
+  "badges": [
+   "Free",
+   "3D",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "W / Up",
+    "Accelerate"
+   ],
+   [
+    "S / Down",
+    "Brake / reverse"
+   ],
+   [
+    "A D / Left Right",
+    "Steer"
+   ],
+   [
+    "Space",
+    "Handbrake drift"
+   ],
+   [
+    "Shift",
+    "Boost"
+   ],
+   [
+    "C",
+    "Change camera"
+   ],
+   [
+    "R",
+    "Recover to road"
+   ],
+   [
+    "Esc",
+    "Pause"
+   ]
+  ],
+  "faq": [
+   [
+    "Is it free?",
+    "Yes. Free Drive, Time Trial with a ghost, and Road Race are all free."
+   ],
+   [
+    "Does it work on phones?",
+    "Yes, on-screen touch buttons appear on touch devices. A recent phone gives the best result."
+   ],
+   [
+    "It runs slowly. What can I do?",
+    "Open Graphics in the menu and pick Low or Medium."
+   ],
+   [
+    "Is this a real car or road?",
+    "No. The cars, stages and road are all original and made-up."
+   ]
+  ],
+  "thumb": "assets/games/dusk-pass-thumb.jpg",
+  "hero": "assets/games/dusk-pass-hero.jpg",
+  "embed": "embed/dusk-pass/index.html",
+  "credits": "Created by Duskway."
  }
 ]
