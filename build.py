@@ -178,6 +178,15 @@ write("/404.html", head(f"Page not found — {SITE['name']}", "Page not found.",
 # ---------- seo files ----------
 urls = ["/", "/about/", "/privacy/", "/terms/"] + (["/games/"] if GAMES else []) + [f"/category/{s}/" for s,_,_ in CATS if any(g.get("category")==s for g in GAMES)] + [f"/play/{g['slug']}/" for g in GAMES]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE['url']}{u}</loc></url>" for u in urls) + "</urlset>")
+# ad-break shim: add to every game page except those with their own pause (dusk-pass)
+import glob,re as _re
+for _f in glob.glob("embed/*/index.html"):
+    if "/dusk-pass/" in _f: continue
+    _h=open(_f).read()
+    if "/assets/dwgame.js" in _h: continue
+    _h2=_re.sub(r"(<head[^>]*>)",r'\1<script src="/assets/dwgame.js"></script>',_h,count=1,flags=_re.I)
+    if _h2==_h: _h2='<script src="/assets/dwgame.js"></script>'+_h
+    open(_f,"w").write(_h2)
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
 open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
 open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in /admin/) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")

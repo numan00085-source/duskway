@@ -93,7 +93,7 @@
     function pick_(u){return xml(u).then(function(d){return pick(d,0)})}
     setInterval(function(){
       var p=document.querySelector('.player');if(!p||document.hidden||busy)return;
-      var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0)return;
+      var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0&&ok.indexOf('*')<0)return;
       played++;if(played>=EVERY)showBreak(p);
     },1000);
   })();

@@ -49,7 +49,7 @@
       "vast": "",
       "every_min": 2,
       "slugs": [
-        "dusk-pass"
+        "*"
       ],
       "provider": "playgama",
       "clid": "p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9"
