@@ -44,6 +44,25 @@ body.cb .ball::after{content:attr(data-s);text-shadow:0 1px 0 #fff6}
 .card button{margin:0 auto;font-size:17px;padding:12px 26px;background:linear-gradient(90deg,#4a6a9c,#7a6aa0);border:0;color:#fff}
 .confetti{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards;z-index:6;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+#app{background:radial-gradient(120% 90% at 50% 0%,#5a2a9a 0%,#2c1257 50%,#120628 100%)}
+#app::before{content:"";position:absolute;inset:0;z-index:0;background-image:radial-gradient(circle at 12% 18%,#ffffff22 0 38px,transparent 40px),radial-gradient(circle at 82% 30%,#ff8ad822 0 64px,transparent 66px),radial-gradient(circle at 70% 82%,#7fe3ff1c 0 90px,transparent 92px),radial-gradient(circle at 20% 76%,#ffe27a18 0 52px,transparent 54px);animation:bk 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes bk{to{transform:translateY(-18px) scale(1.04)}}
+header,#board{position:relative;z-index:1}
+.brand{font-family:Anton,'Archivo Black',system-ui;letter-spacing:1.5px;color:#fff}.brand span{color:#ff8ad8}
+.stats{background:#1a0a3a99;border:1px solid #ffffff33;border-radius:14px;padding:5px 12px}
+button{background:#2a1257aa;border-color:#ffffff44}button:hover{background:#3a1a77;border-color:#ff8ad8}
+button.on{background:linear-gradient(180deg,#ff8ad8,#c04cc0);border-color:#ffd0f0}
+.tube{border-color:#ffffff88;background:linear-gradient(90deg,#ffffff2a,#ffffff08 40%,#ffffff18 100%);box-shadow:inset 0 0 22px #ffffff22,0 10px 24px #0006}
+.tube::before{border-color:#ffffff88;background:#2a1257}
+.tube:hover{border-color:#ffd0f0}
+.tube.sel{border-color:#fff;box-shadow:0 0 30px #ff8ad8aa,inset 0 0 22px #ffffff33}
+.tube.done{border-color:#7dffb0;box-shadow:0 0 26px #7dffb099,inset 0 0 22px #7dffb033}
+.tube::after{content:"";position:absolute;left:12%;top:6%;width:10%;height:84%;border-radius:8px;background:linear-gradient(180deg,#ffffff66,#ffffff00);pointer-events:none}
+.ball{box-shadow:inset 0 -5px 10px #0007,inset 0 3px 6px #fff5,0 4px 8px #0006}
+.card{background:linear-gradient(180deg,#5a2a9a,#2a1257);border-color:#ff8ad8}
+.card button{background:linear-gradient(180deg,#ffe27a,#ffa63c);color:#3a1a00;box-shadow:0 8px 22px #ffa63c55}
+#win{background:radial-gradient(ellipse at 50% 40%,#5a2a9aaa,#12062add)}
 </style></head><body>
 <div id="app">
 <header>
@@ -65,7 +84,7 @@ body.cb .ball::after{content:attr(data-s);text-shadow:0 1px 0 #fff6}
 <script>
 (function(){
 'use strict';
-var CAP=4,COLORS=['#c8553d','#d8913f','#e2b957','#5f9e78','#5b9bb5','#4a6a9c','#7a6aa0','#b8697f','#8a6a4a','#8fa85a'],SYM=['●','▲','■','★','◆','♥','✚','☾','⬟','✿'];
+var CAP=4,COLORS=['#ff4d6a','#ff8a2b','#ffc83d','#3fd47a','#2fd0d8','#3a8bff','#a05cff','#ff6bc1','#a8683a','#b6e03a'],SYM=['●','▲','■','★','◆','♥','✚','☾','⬟','✿'];
 var $=function(i){return document.getElementById(i)},board=$('board');
 var IC={hint:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11c.7.6 1 1.2 1 2h4c0-.8.3-1.4 1-2a6 6 0 00-3-11z"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',plus:'<path d="M12 5v14M5 12h14"/>',reset:'<path d="M4 12a8 8 0 108-8M4 4v6h6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',on:'<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/>'};
 function ico(k,l){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'+(l?'<span class="lbl">'+l+'</span>':'')}

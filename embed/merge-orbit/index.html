@@ -35,6 +35,21 @@ main{position:relative;flex:1;display:flex;align-items:center;justify-content:ce
 .card button{margin:0 auto;font-size:17px;padding:12px 26px;background:linear-gradient(90deg,#4a6a9c,#7a6aa0);border:0;color:#fff}
 .card .row2{display:flex;gap:10px;justify-content:center}.card .row2 button.alt{background:#1a2146;border:1px solid #4a57a0}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:#7f8ac4;pointer-events:none}
+
+#app{background:radial-gradient(90% 60% at 80% 10%,#6a2a8a66,#0000 60%),radial-gradient(80% 60% at 10% 90%,#1d6aa066,#0000 60%),radial-gradient(110% 80% at 50% 0%,#241a73 0%,#0f0f40 55%,#06061a 100%)}
+.brand{font-family:Anton,'Archivo Black',system-ui;letter-spacing:1.5px;color:#fff}.brand span{color:#ffb347}.brand small{font-family:system-ui;color:#c6b8ff;-webkit-text-fill-color:#c6b8ff}
+.box{background:#1a1560aa;border-color:#ffffff33}.box small{color:#c6b8ff}
+button{background:#1a1560aa;border-color:#ffffff44}button:hover{background:#2c2290;border-color:#ffb347}
+#board{background:linear-gradient(180deg,#14125a,#0c0a3a);border:2px solid #7a6aff88;box-shadow:0 20px 70px #000b,0 0 60px #6a4aff33,inset 0 0 40px #0008}
+.cell{background:radial-gradient(circle at 50% 40%,#231e78,#0f0d45)}
+.orb{box-shadow:inset 0 -7px 14px #0008,inset 0 4px 8px #fff4,0 6px 16px #0008,0 0 calc(var(--s)*.3) var(--glow)}
+.orb.mrg{animation:pulse .22s ease-out,ring .45s ease-out}
+.tile{position:absolute}.orb{position:relative}
+.orb.mrg::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fff;animation:ringx .45s ease-out forwards;pointer-events:none}
+@keyframes ringx{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.card{background:linear-gradient(180deg,#3a2a9a,#1a1260);border-color:#ffb347}
+.card button{background:linear-gradient(180deg,#ffe27a,#ffa63c);color:#3a1a00;box-shadow:0 8px 22px #ffa63c55}.card .row2 button.alt{background:#1a1560;color:#fff;box-shadow:none}
+#over{background:radial-gradient(ellipse at 50% 40%,#3a2a9aaa,#08041add)}
 </style></head><body>
 <div id="app"><div class="stars"></div>
 <header>
