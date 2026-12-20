@@ -81,7 +81,17 @@
       if(PG){box.className='vbreak vpg';box.innerHTML='<div class="vl">Ad break · loading…</div>'}
       p.appendChild(box);
       function end(noad){if(done)return;done=true;box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
-      if(PG){pgShow(end);return}
+      if(PG){
+        var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;
+        function run(){pgShow(function(noad){
+          if(!wasFs){end(noad);return}
+          var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;
+          r.innerHTML='<div class="vl">'+(noad===true?'BACK TO THE GAME':'AD FINISHED')+'</div><button>Continue in fullscreen</button>';
+          p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}})}
+        if(wasFs){var xf=document.exitFullscreen||document.webkitExitFullscreen,fin=false,go2=function(){if(fin)return;fin=true;setTimeout(run,150)};
+          document.addEventListener('fullscreenchange',go2,{once:true});setTimeout(go2,900);try{xf.call(document)}catch(e){go2()}}
+        else run();
+        return}
       var to=setTimeout(end,9000);
       pick_(V.vast).then(function(ad){
         var v=box.querySelector('video'),b=box.querySelector('button'),q=[0,0,0,0],sec=5;v.src=ad.url;v.muted=false;
