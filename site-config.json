@@ -12,7 +12,7 @@
     "link": ""
   },
   "ads": {
-    "enabled": false,
+    "enabled": true,
     "slots": {
       "leaderboard": {
         "w": 728,
