@@ -47,7 +47,7 @@
     "video": {
       "enabled": true,
       "vast": "",
-      "every_min": 10,
+      "every_min": 2,
       "slugs": [
         "dusk-pass"
       ],

@@ -41,7 +41,7 @@
   // video ad break: every N minutes of active play, in a pause overlay (needs a VAST tag; off by default)
   (function(){
     var V=cfg.video;var PG=V&&V.provider==='playgama'&&/^p_[0-9a-f-]{20,}$/.test(V.clid||'');if(!cfg.enabled||!V||!V.enabled||!(V.vast||PG)||optedOut()||isOwner()||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
-    var EVERY=Math.max(5,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var played=0,busy=false,ok=(V.slugs||['dusk-pass']);
+    var EVERY=Math.max(1,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var played=0,busy=false,ok=(V.slugs||['dusk-pass']);
     function xml(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new DOMParser().parseFromString(t,'text/xml')})}
     function pick(doc,depth){
       var w=doc.querySelector('Wrapper VASTAdTagURI');
