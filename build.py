@@ -93,21 +93,34 @@ def hero_block():
     if not feat: feat=GAMES[:5]
     if not feat: return '<section class="hero"><div class="wrap center"><h1>'+E(CFG["site"]["hero_title"])+'</h1></div></section>'
     m=feat[0]; rest=feat[1:6]
-    rail="".join(f'<a class="rtile" href="/play/{g["slug"]}/"><img src="/{g["thumb"]}" alt="{E(g["title"])}" width="320" height="180" loading="lazy"><span><b>{E(g["title"])}</b><small>{E(g["short"])}</small></span></a>' for g in rest)
+    rail_items=[f'<a class="rtile" href="/play/{g["slug"]}/"><img src="/{g["thumb"]}" alt="{E(g["title"])}" width="320" height="180" loading="lazy"><span><b>{E(g["title"])}</b><small>{E(g["short"])}</small></span></a>' for g in rest]
+    rail_items.insert(min(4,len(rail_items)),ad('rectangle'))
+    rail=''.join(rail_items)
     return f'''<section class="hero2"><div class="wrap"><h1>{E(CFG["site"]["hero_title"])}</h1><p class="sub">{E(CFG["site"]["hero_text"])}</p>
 <div class="h2grid"><div class="hmain"><div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}"><div class="poster" style="background-image:url(/{m['hero']})"><div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · plays right here in your browser</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in m.get('badges',[]))}</div><span><a class="btn ghost" href="/play/{m['slug']}/" style="margin-right:8px">Game page</a><button class="btn ghost" data-full>⛶ Fullscreen</button></span></div></div>
 <div class="rail" aria-label="More popular games">{rail}</div></div>
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>'''
 
+
+def side_rail(cur):
+    items=[]
+    for x in [y for y in GAMES if y["slug"]!=cur["slug"]][:8]:
+        items.append(f'<a class="rtile" href="/play/{x["slug"]}/"><img src="/{x["thumb"]}" alt="{E(x["title"])}" width="320" height="180" loading="lazy"><span><b>{E(x["title"])}</b><small>{E(x["short"])}</small></span></a>')
+    out=[]
+    for i,it in enumerate(items):
+        out.append(it)
+        if (i+1)%4==0: out.append(ad("rectangle"))
+    if len(items)<4: out.append(ad("rectangle"))
+    return "".join(out)
+
 # ---------- home ----------
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
 grid = f'<div class="cards" id="grid">{"".join(gcard(g) for g in GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
 write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Flying and More", "Duskway is a home for free browser games: simulators, car and bike games, flying, sports, puzzle and more. Play instantly, no download.", "/", ld=ld) + nav("home") + f'''
 {hero_block()}
-<div class="wrap">{ad("leaderboard")}</div>
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
-<section class="block"><div class="wrap"><h2>Games</h2>{grid}{ad("rectangle")}</div></section>
+<section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section>
 <section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, no sign-ups.</p></div><div><b>Built for school laptops</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
 
 # ---------- games index ----------
@@ -137,9 +150,8 @@ for g in GAMES:
 <div class="layout"><div>
 <div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}"><div class="poster" style="background-image:url(/{g['hero']})"><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div><button class="btn ghost" data-full>⛶ Fullscreen</button></div>
-{ad("leaderboard")}
-<div class="prose"><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}{ad("rectangle")}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
-<aside class="side"><div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div>{ad("rectangle")}</aside></div>{rel}</div>''' + foot())
+<div class="prose"><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
+<aside class="side"><div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div><div class="box"><h3>People also played</h3><div class="prail">{side_rail(g)}</div></div></aside></div>{rel}</div>''' + foot())
 
 # ---------- info pages ----------
 def simple(path, title, desc, body, cur=""):

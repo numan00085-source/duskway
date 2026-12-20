@@ -192,3 +192,4 @@ footer.foot b{color:var(--txt)!important}
 .vbreak .vl{font-size:12px;letter-spacing:.14em;color:#aab;font-weight:700}
 .vbreak button{background:#ffffff1f;color:#fff;border:1px solid #fff5;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer}.vbreak button[disabled]{opacity:.55;cursor:default}
 #consent p{color:#c9cfe8}#consent button{background:#232846;color:#f1f3ff;border:1px solid #3a4170}#consent button.pri{background:linear-gradient(135deg,var(--a),var(--b));border:0;color:#fff}
+.prail{display:flex;flex-direction:column;gap:10px}.prail .ad{margin:4px 0}
