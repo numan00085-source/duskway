@@ -27,6 +27,11 @@ body{background:#05010f}
 .card h2{font:400 42px/1 Anton,'Archivo Black',system-ui;letter-spacing:1px;color:#fff}
 .sm{background:#2a0a5acc;border-color:#ff2d9588}
 kbd{background:#3a1a7a}
+
+/* palette v2 */
+body{background:#010503}
+.ov{background:radial-gradient(ellipse at 50% 40%,#0a4a22cc,#010503ee)}
+.card{background:linear-gradient(180deg,#0a3a1c,#03140a);border:1px solid #2dff7a;box-shadow:0 30px 80px #000a,0 0 60px #2dff7a33}
 </style></head><body>
 <div id="app"><canvas id="c"></canvas><div class="sm" id="bSnd"></div>
 <div class="ov on" id="ovS"><div class="card"><div class="title">Neon<br>Breaker</div><p><span id="h1">Move the mouse or use <kbd>←</kbd> <kbd>→</kbd>. Click or <kbd>Space</kbd> to launch.</span><span id="h2" style="display:none">Drag to move the paddle. Tap to launch.</span><br>Catch power-ups: wide paddle, multi-ball, slow ball and laser.</p><button class="go" id="bGo">Play</button></div></div>
@@ -100,9 +105,9 @@ function update(dt){
 }
 function render(){
   var sc=cv.width/W;ctx.setTransform(sc,0,0,sc,0,0);
-  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0540');g.addColorStop(.6,'#0a0224');g.addColorStop(1,'#04010f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#04200f');g.addColorStop(.6,'#02100a');g.addColorStop(1,'#010503');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   // synth horizon glow + moving grid
-  var hg=ctx.createRadialGradient(W/2,H*.95,10,W/2,H*.95,W*.9);hg.addColorStop(0,'#ff2d9544');hg.addColorStop(1,'#0000');ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
+  var hg=ctx.createRadialGradient(W/2,H*.95,10,W/2,H*.95,W*.9);hg.addColorStop(0,'#2dff7a44');hg.addColorStop(1,'#0000');ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='#8a5cff22';ctx.lineWidth=1;for(var x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(var y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   ctx.save();if(G.shake>0)ctx.translate((Math.random()-.5)*G.shake*10,(Math.random()-.5)*G.shake*10);
   G.bricks.forEach(function(b){var x=bx(b),y=by(b);ctx.shadowColor=b.col;ctx.shadowBlur=14;var gr=ctx.createLinearGradient(0,y,0,y+BH);gr.addColorStop(0,b.col);gr.addColorStop(1,shade(b.col,.6));ctx.fillStyle=gr;rr(x,y,BW-2,BH,5);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffffff55';rr(x+4,y+3,BW-10,4,2);ctx.fill();

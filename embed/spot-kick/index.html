@@ -16,6 +16,11 @@ canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
 .go{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 32px;font-size:18px;font-weight:800;color:#06210f;background:linear-gradient(180deg,#9dffc4,#2fd37c);box-shadow:0 8px 24px #2fd37c55}
 .sm{position:absolute;top:12px;right:12px;z-index:4;width:40px;height:40px;border-radius:12px;background:#0a1a3ecc;border:1px solid #3f6ad0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:env(safe-area-inset-top)}
 .sm svg{width:20px;height:20px;fill:none;stroke:#e9ecff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* palette v2 */
+html,body{background:#12060a}
+.ov{background:radial-gradient(ellipse at 50% 40%,#5a0f22cc,#12060aee)}
+.card{background:linear-gradient(180deg,#7a1630,#2a0812);border-color:#ff6b88;box-shadow:0 30px 80px #000a,0 0 60px #ff2f5a33}
 </style></head><body>
 <div id="app"><canvas id="c"></canvas><canvas id="hud"></canvas><div class="sm" id="bSnd"></div>
 <div class="ov on" id="ovS"><div class="card"><div class="title">SPOT<br>KICK</div><p>Swipe up from anywhere to shoot.<br>Longer, faster swipe = harder shot. Curve your swipe to bend it.<br>5 kicks a round. Score 3 to beat the keeper.</p><button class="go" id="bGo">Take the first kick</button></div></div>

@@ -17,6 +17,11 @@ button:active{transform:scale(.96)}
 .sm{position:absolute;top:12px;right:12px;z-index:4;width:40px;height:40px;padding:0;background:#1a2146;border:1px solid #2f3866;box-shadow:none;display:flex;align-items:center;justify-content:center}
 .sm svg{width:20px;height:20px;fill:none;stroke:#e9ecff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .big{font:400 clamp(46px,11vh,76px)/.95 Anton,'Archivo Black',system-ui;letter-spacing:2px;background:linear-gradient(180deg,#fff,#ffcf6b);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* palette v2 */
+html,body{background:#1a0a02}
+.ov{background:radial-gradient(ellipse at 50% 40%,#7a3208cc,#1a0a02ee)}
+.card{background:linear-gradient(180deg,#a8480d,#4a1d05);border-color:#ffb36a}
 </style></head><body>
 <div id="app"><canvas id="c"></canvas>
 <button class="sm" id="bSnd" title="Sound"></button>
@@ -106,7 +111,7 @@ function drawBall(x,y,rot,alpha){
 }
 function draw(){
   var k=G.k;ctx.setTransform(G.dpr,0,0,G.dpr,0,0);var w=cv.clientWidth,h=cv.clientHeight,T=G.clock;
-  var bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#150a33');bg.addColorStop(.45,'#3a1456');bg.addColorStop(.75,'#8c2c5e');bg.addColorStop(1,'#1a0a22');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  var bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#1a0a02');bg.addColorStop(.45,'#5a2304');bg.addColorStop(.75,'#c2570f');bg.addColorStop(1,'#2a1204');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   var sx=0,sy=0;if(G.shake>0){sx=(Math.random()-.5)*G.shake*22;sy=(Math.random()-.5)*G.shake*16}
   ctx.save();ctx.scale(k,k);ctx.translate(sx,(G.oy||0)+sy);
   // spotlight cones
