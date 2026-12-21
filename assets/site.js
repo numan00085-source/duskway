@@ -23,7 +23,14 @@
   // Monetag In-Page Push (small corner banner). Game pages on desktop only; never on phones, never for owner/opt-out.
   function monetag(){var m=cfg.monetag_inpage;if(!m||!m.enabled||!m.zone||!m.src)return;
     if(!document.querySelector('.player')||matchMedia('(pointer:coarse)').matches||innerWidth<760)return;
-    var s=document.createElement('script');s.dataset.zone=m.zone;s.src=m.src;s.async=true;document.body.appendChild(s)}
+    var s=document.createElement('script');s.dataset.zone=m.zone;s.src=m.src;s.async=true;document.body.appendChild(s);
+    // make Monetag's corner banners smaller: scale any fixed-position element they add (30 s window)
+    var seenN=new WeakSet(),t0=Date.now();
+    function shrink(){Array.prototype.forEach.call(document.body.children,function(n){
+      if(seenN.has(n)||n===s||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.id==='consent'||/gtoast|gmodal|side-nav|shell/.test(n.className||''))return;
+      var cs=getComputedStyle(n);if(cs.position!=='fixed')return;var r=n.getBoundingClientRect();
+      if(r.width>0&&r.width<560&&r.left>innerWidth*0.4){seenN.add(n);n.style.transformOrigin='top right';n.style.transform='scale(.68)';n.style.top=(Math.max(r.top,96))+'px'}})}
+    var iv=setInterval(function(){shrink();if(Date.now()-t0>30000)clearInterval(iv)},500)}
   function initAds(){
     try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
