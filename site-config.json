@@ -74,6 +74,10 @@
       "enabled": true,
       "zone": "12543146",
       "src": "https://nap5k.com/tag.min.js"
+    },
+    "social_bar": {
+      "enabled": true,
+      "src": "https://bauval.org/14/0fb45cd47f12b8dbb486f7572d3deca7"
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",

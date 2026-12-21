@@ -40,10 +40,20 @@
         var cs2=getComputedStyle(n);if(cs2.position!=='fixed')continue;var r2=n.getBoundingClientRect();
         if(r2.width>150&&r2.width<560&&r2.right>innerWidth*0.6&&r2.top<400)zoomIt(n)}}
     var iv=setInterval(function(){shrink();if(Date.now()-t0>40000)clearInterval(iv)},600)}
+  // Adsterra Social Bar: small corner bar. Not on phones/tablets while a game page is open (keeps the game clear), not for owner/opt-out.
+  function socialBar(){var m=cfg.social_bar;if(!m||!m.enabled||!m.src)return;
+    var touch=matchMedia('(pointer:coarse)').matches||innerWidth<760;if(touch&&document.querySelector('.player'))return;
+    var before=new Set(Array.prototype.slice.call(document.body.children));
+    var s=document.createElement('script');s.src=m.src;s.async=true;s.setAttribute('data-cfasync','false');document.body.appendChild(s);
+    var t0=Date.now(),iv=setInterval(function(){
+      Array.prototype.forEach.call(document.body.children,function(n){
+        if(before.has(n)||n===s||/^(SCRIPT|STYLE)$/.test(n.tagName)||n.dataset.dwz)return;
+        var cs=getComputedStyle(n);if(cs.position!=='fixed')return;n.dataset.dwz='1';n.style.zoom='0.82'});
+      if(Date.now()-t0>30000)clearInterval(iv)},700)}
   function initAds(){
     try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
-    monetag();
+    monetag();socialBar();
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }
