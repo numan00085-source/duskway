@@ -558,6 +558,76 @@
     "orient": "portrait"
   },
   {
+    "slug": "campau-corner",
+    "title": "Campau Corner",
+    "short": "Run your own corner store on Joseph Campau Avenue in Hamtramck, Michigan. Stock shelves, set prices, serve customers and grow from a tiny shop to a neighborhood favorite, with real Hamtramck landmarks outside your window.",
+    "tagline": "3D store manager set in Hamtramck, Michigan",
+    "category": "simulator",
+    "badges": [
+      "Free",
+      "3D",
+      "Simulator",
+      "Mobile friendly"
+    ],
+    "controls": [
+      [
+        "W A S D / Arrows",
+        "Walk"
+      ],
+      [
+        "Walk to the stockroom",
+        "Pick up stock automatically"
+      ],
+      [
+        "Walk to a shelf",
+        "Stock it automatically"
+      ],
+      [
+        "Stand at the checkout glow",
+        "Ring up customers"
+      ],
+      [
+        "O",
+        "Order stock"
+      ],
+      [
+        "P",
+        "Set prices"
+      ],
+      [
+        "U",
+        "Upgrades"
+      ]
+    ],
+    "faq": [
+      [
+        "How do I make money?",
+        "Order stock, carry it from the glowing stockroom spot to the shelves, then stand at the checkout glow to ring up customers. Fair prices keep customers happy."
+      ],
+      [
+        "What are the Hamtramck landmarks?",
+        "Outside your window you can see St. Florian Church, the Polish Art Center and Historical Museum on Joseph Campau, Hamtramck Disneyland and City Hall. Store names in the game are fictional."
+      ],
+      [
+        "Is my progress saved?",
+        "Yes. The game saves automatically in your browser."
+      ],
+      [
+        "How do I get more customers?",
+        "Keep shelves full, price fairly, and buy Street marketing upgrades. Every third day is Pączki Day with a big rush."
+      ],
+      [
+        "Does it work on phones?",
+        "Yes. Use the on-screen stick to walk and tap the buttons on the right."
+      ]
+    ],
+    "thumb": "assets/games/campau-corner-thumb.jpg",
+    "hero": "assets/games/campau-corner-hero.jpg",
+    "embed": "embed/campau-corner/index.html",
+    "credits": "Created by Duskway. All shop names and characters are fictional; landmarks are inspired by real places in Hamtramck, Michigan.",
+    "orient": "landscape"
+  },
+  {
     "slug": "dusk-pass",
     "title": "Dusk Pass",
     "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",

@@ -66,7 +66,8 @@
         "daily-grid": 8,
         "mine-field": 8,
         "classic-solitaire": 8,
-        "tiny-defense": 10
+        "tiny-defense": 10,
+        "campau-corner": 8
       }
     }
   },
@@ -77,6 +78,6 @@
     "neon-breaker",
     "tiny-defense",
     "spot-kick",
-    "hoop-rush"
+    "campau-corner"
   ]
 }
