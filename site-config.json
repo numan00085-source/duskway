@@ -69,6 +69,11 @@
         "tiny-defense": 10,
         "quartet-clash": 30
       }
+    },
+    "monetag_inpage": {
+      "enabled": true,
+      "zone": "12543146",
+      "src": "https://nap5k.com/tag.min.js"
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",
