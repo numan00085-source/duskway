@@ -2,7 +2,7 @@
 """Duskway static site generator. Run: python3 build.py  (no dependencies)
 Add a game: put its files in embed/<slug>/ (entry index.html), add an entry to games.json, run this script.
 games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],controls[[a,b]],faq[[q,a]],credits}"""
-import json, os, html, datetime, shutil, sys
+import re, json, os, html, datetime, shutil, sys
 CFG = json.load(open("site-config.json"))
 SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskway.vercel.app").rstrip("/"),
             tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
@@ -63,9 +63,21 @@ ICO={"up":'<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9H19a2 2 0 0 1 2 
 "share":'<path d="M13 4l7 6-7 6v-4c-5 0-8 1.5-10 6 .5-6 3.5-10 10-10z"/>',
 "full":'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}
 def gi(n): return f'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICO[n]}</svg>'
+def rbadge(sl,r):
+    i="rb"+re.sub(r"[^a-z0-9]","",sl)
+    t=E(r.upper())
+    return (f'<svg viewBox="0 0 64 76" width="46" height="55" role="img" aria-label="{E(r)}"><defs>'
+      f'<linearGradient id="{i}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0b0"/><stop offset="1" stop-color="#0f8f7a"/></linearGradient>'
+      f'<clipPath id="{i}c"><rect x="3" y="2" width="58" height="72" rx="15"/></clipPath></defs>'
+      f'<rect x="3" y="2" width="58" height="72" rx="15" fill="url(#{i}g)"/>'
+      f'<rect x="3" y="2" width="58" height="72" rx="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4"/>'
+      f'<rect x="8" y="7" width="48" height="62" rx="11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>'
+      f'<g fill="#fff"><rect x="19" y="14" width="8" height="33" rx="2"/><rect x="19" y="14" width="26" height="7.5" rx="2"/><rect x="19" y="27.2" width="21" height="7.5" rx="2"/><rect x="19" y="39.5" width="26" height="7.5" rx="2"/></g>'
+      f'<g clip-path="url(#{i}c)"><rect x="0" y="52" width="64" height="22" fill="#0b1626"/></g>'
+      f'<text x="32" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="8.4" letter-spacing=".8" fill="#fff">{t}</text></svg>')
 def gbar(g):
     r=g.get("rating","Everyone")
-    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages"><b>{E(r[:1])}</b></span><span class="rt"><b>{E(r.upper())}</b></span><span class="gb-sep"></span><span class="by">{E(g.get('by','Duskway'))}</span></div>
+    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span><span class="by">{E(g.get('by','Duskway'))}</span></div>
 <div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
 <div class="gpill"><button type="button" class="gb-dl" aria-label="Download / install app" title="Install app">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
 

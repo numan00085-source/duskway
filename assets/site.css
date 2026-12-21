@@ -218,9 +218,9 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 /* game bar: rating, publisher, like / dislike, install, share, fullscreen */
 .gbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .gb-l{display:flex;align-items:center;gap:10px;min-width:0}
-.rate{display:grid;place-items:center;width:40px;height:50px;border:2.5px solid currentColor;border-radius:4px;color:var(--txt);flex:none;position:relative}
-.rate b{font-size:30px;font-weight:900;line-height:1;font-family:Georgia,serif}
-.rt{font-size:15px;font-weight:800;letter-spacing:.12em;opacity:.85;color:var(--txt)}
+.rate{display:block;flex:none;transform:rotate(7deg);filter:drop-shadow(0 4px 8px #0006);margin:4px 8px 4px 6px;line-height:0}
+.rate svg{display:block}
+.rt{display:none}
 .gb-sep{width:1px;height:26px;background:var(--line)}
 .by{font-size:17px;color:var(--mut);font-weight:600;white-space:nowrap}
 .gb-r{display:flex;gap:10px;flex-wrap:wrap}
