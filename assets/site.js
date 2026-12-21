@@ -133,6 +133,9 @@
       }
     }
     function pick_(u){return xml(u).then(function(d){return pick(d,0)})}
+    // match-end ad break: games post {dw:'match'} when a match ends and the player starts the next one
+    var lastM=0;addEventListener('message',function(e){var d=e.data;if(!d||d.dw!=='match')return;var p=document.querySelector('.player');if(!p||!p.querySelector('iframe')||e.source!==p.querySelector('iframe').contentWindow)return;
+      var now=Date.now();if(now-lastM<45000||busy)return;lastM=now;showBreak(p)});
     setInterval(function(){
       var p=document.querySelector('.player');if(!p||document.hidden||busy)return;
       var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0&&ok.indexOf('*')<0)return;

@@ -625,5 +625,74 @@
   "embed": "embed/dusk-pass/index.html",
   "credits": "Created by Duskway.",
   "orient": "landscape"
+ },
+ {
+  "slug": "quartet-clash",
+  "title": "Quartet Clash",
+  "short": "Team card battle",
+  "tagline": "Play 2v2 team matches or solo against smart rivals. Match colors, chain Block, Flip and +2 cards, play Prisms and shout LAST! before anyone else goes out.",
+  "category": "casual",
+  "badges": [
+   "Card game",
+   "2v2 teams",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap a glowing card",
+    "Play it"
+   ],
+   [
+    "Tap the draw pile",
+    "Draw a card"
+   ],
+   [
+    "LAST! button",
+    "Call it when you have one card left"
+   ],
+   [
+    "CATCH! button",
+    "Catch a rival who forgot to call LAST!"
+   ],
+   [
+    "Hint button",
+    "Highlights a good move"
+   ],
+   [
+    "D / L / Esc",
+    "Draw / call LAST! / menu"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a round?",
+    "Be the first side to empty your hand. Play a card that matches the top card by color, number or symbol. If you cannot, draw from the pile."
+   ],
+   [
+    "How do teams work?",
+    "In Team 2v2 you and the player across the table are partners against two rivals. When anyone on your side goes out first, your side scores the points left in the rivals' hands."
+   ],
+   [
+    "What do the special cards do?",
+    "Block skips the next player. Flip reverses the direction. +2 makes the next player draw two. Prism lets you choose a color, and Prism +4 also makes the next player draw four. You can turn on stacking in the menu."
+   ],
+   [
+    "Do I have to call LAST!?",
+    "Yes. When you play down to one card, tap LAST! right away or you draw two. If a rival forgets, tap CATCH! to make them draw two."
+   ],
+   [
+    "Can I play online with friends?",
+    "Not yet. Rivals and partners are computer players. Online tables may come later."
+   ],
+   [
+    "Is Quartet Clash free?",
+    "Yes, free to play in your browser with no download. A short ad plays between matches."
+   ]
+  ],
+  "thumb": "assets/games/quartet-clash-thumb.jpg",
+  "hero": "assets/games/quartet-clash-hero.jpg",
+  "embed": "embed/quartet-clash/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
  }
 ]

@@ -66,13 +66,15 @@
         "daily-grid": 8,
         "mine-field": 8,
         "classic-solitaire": 8,
-        "tiny-defense": 10
+        "tiny-defense": 10,
+        "quartet-clash": 30
       }
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",
   "featured": [
     "dusk-pass",
+    "quartet-clash",
     "night-highway",
     "neon-breaker",
     "tiny-defense",
