@@ -23,6 +23,8 @@
   // Monetag In-Page Push (small corner banner). Game pages on desktop only; never on phones, never for owner/opt-out.
   function monetag(){var m=cfg.monetag_inpage;if(!m||!m.enabled||!m.zone||!m.src)return;
     if(!document.querySelector('.player')||matchMedia('(pointer:coarse)').matches||innerWidth<760)return;
+    // frequency cap per visitor: show the Monetag corner banners at most once every 15 min, so people don't keep seeing the same ones
+    try{var lt=+localStorage.getItem('dw_mt')||0;if(Date.now()-lt<15*60000)return;localStorage.setItem('dw_mt',String(Date.now()))}catch(e){}
     var s=document.createElement('script');s.dataset.zone=m.zone;s.src=m.src;s.async=true;document.body.appendChild(s);
     // make Monetag's corner banners smaller (CSS zoom on whatever fixed/shadow element it adds; 40 s window)
     var seenN=new WeakSet(),t0=Date.now(),skip=/gtoast|gmodal|side-nav|shell|top|gbar|player|prose|layout|wrap|sticky-col|ad\b/;

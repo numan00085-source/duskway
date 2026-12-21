@@ -158,7 +158,7 @@ write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browse
 for s,n,i in CATS:
     gs = [g for g in GAMES if g.get("category")==s]
     body = f'<div class="cards">{"".join(gcard(g) for g in gs)}</div>' if gs else empty(f"{n} games are coming soon.")
-    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{ad("leaderboard")}{body}</div>' + foot())
+    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{ad("leaderboard")}{body}{ad("leaderboard")}</div>' + foot())
 
 # ---------- game pages (used once games are added) ----------
 for g in GAMES:
@@ -235,7 +235,7 @@ for _g in GAMES:
     _shim=("/assets/dwgame.js" in _eh) or (_s in OWN_PAUSE and "dw" in _eh+open(os.path.join(os.path.dirname(_ef),"game.js")).read() if os.path.exists(os.path.join(os.path.dirname(_ef),"game.js")) else False)
     if not _shim: _problems.append(f"{_s}: no ad-pause handler (dwgame.js missing)")
     _pp=open(f"play/{_s}/index.html").read() if os.path.exists(f"play/{_s}/index.html") else ""
-    if 'data-ad' not in _pp: _problems.append(f"{_s}: play page has no banner ad slot")
+    if _pp.count('data-ad')<3: _problems.append(f"{_s}: play page needs >=3 banner slots (sticky, under player, before More games)")
     if 'class="gbar"' not in _pp: _problems.append(f"{_s}: play page has no game bar (like/share/install/fullscreen)")
     if f'/play/{_s}/manifest.webmanifest' not in _pp: _problems.append(f"{_s}: no install manifest")
     _rows.append(f"  ok {_s}: video ad every {_eb[_s]} min")
