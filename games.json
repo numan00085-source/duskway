@@ -1,699 +1,719 @@
 [
-  {
-    "slug": "hue-sort",
-    "title": "Hue Sort",
-    "short": "Color sorting puzzle",
-    "tagline": "Pour and sort colored balls until every tube holds a single color. Hundreds of levels, a built-in hint, and no timers.",
-    "category": "puzzle",
-    "badges": [
-      "Puzzle",
-      "Relaxing",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Pick a tube, then a target tube",
-        "Click / Tap"
-      ],
-      [
-        "Undo last move",
-        "Undo button"
-      ],
-      [
-        "Get a hint",
-        "Hint button"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win a level?",
-        "Move balls between tubes until each tube contains only one color. You can only place a ball on an empty tube or on a ball of the same color, and only if there is space."
-      ],
-      [
-        "I am stuck. What now?",
-        "Use Undo, press Hint to see a safe next move, or add one extra empty tube once per level."
-      ],
-      [
-        "Is there a color-blind mode?",
-        "Yes. Tap the eye button to show a symbol on every ball."
-      ],
-      [
-        "Is Hue Sort free?",
-        "Yes, free to play in your browser with no download or sign-up."
-      ]
-    ],
-    "thumb": "assets/games/hue-sort-thumb.jpg",
-    "hero": "assets/games/hue-sort-hero.jpg",
-    "embed": "embed/hue-sort/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "merge-orbit",
-    "title": "Merge Orbit",
-    "short": "Merge puzzle",
-    "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
-    "category": "puzzle",
-    "badges": [
-      "Puzzle",
-      "Brain teaser",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Slide all orbs",
-        "Arrow keys or W A S D"
-      ],
-      [
-        "Slide on a phone",
-        "Swipe"
-      ],
-      [
-        "Undo",
-        "Z or the undo button"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I play?",
-        "Slide the board in any direction. Orbs with the same number merge into one with double the value. A new orb appears after every move."
-      ],
-      [
-        "How do I win?",
-        "Make the 2048 Sun orb. You can keep playing afterwards to chase a higher score."
-      ],
-      [
-        "When does the game end?",
-        "When the board is full and no two neighbouring orbs match."
-      ],
-      [
-        "Can I undo a move?",
-        "Yes. Use Undo (or press Z) to take back recent moves."
-      ]
-    ],
-    "thumb": "assets/games/merge-orbit-thumb.jpg",
-    "hero": "assets/games/merge-orbit-hero.jpg",
-    "embed": "embed/merge-orbit/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "orb-pop",
-    "title": "Orb Pop",
-    "short": "Bubble shooter",
-    "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
-    "category": "casual",
-    "badges": [
-      "Casual",
-      "Arcade",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Aim",
-        "Move mouse or drag finger"
-      ],
-      [
-        "Shoot",
-        "Click or release"
-      ],
-      [
-        "Swap orb",
-        "Tap the NEXT orb, or press X"
-      ],
-      [
-        "Keyboard",
-        "Left / Right to aim, Space to shoot"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I clear orbs?",
-        "Shoot an orb so it touches two or more of the same color. Groups of three or more pop."
-      ],
-      [
-        "What are combos?",
-        "Pop a cluster that holds other orbs up and everything hanging from it falls for bonus points."
-      ],
-      [
-        "What is the ROW IN meter?",
-        "Every few shots without a pop, a new row of orbs is added at the top. Pop orbs to reset it."
-      ],
-      [
-        "How does the game end?",
-        "If orbs reach the dashed line at the bottom, the round is over."
-      ]
-    ],
-    "thumb": "assets/games/orb-pop-thumb.jpg",
-    "hero": "assets/games/orb-pop-hero.jpg",
-    "embed": "embed/orb-pop/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "hoop-rush",
-    "title": "Hoop Rush",
-    "short": "Basketball arcade",
-    "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
-    "category": "sports",
-    "badges": [
-      "Sports",
-      "Arcade",
-      "60 seconds"
-    ],
-    "controls": [
-      [
-        "Aim and power",
-        "Drag back from anywhere"
-      ],
-      [
-        "Shoot",
-        "Release"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I aim?",
-        "Press and drag away from the direction you want to shoot, like a slingshot. A dotted line previews the path."
-      ],
-      [
-        "What is a swish?",
-        "A shot that goes in without touching the rim or backboard. It scores bonus points and adds 2 seconds to the clock."
-      ],
-      [
-        "Do streaks matter?",
-        "Yes. Scoring several shots in a row increases the points for each basket."
-      ],
-      [
-        "Does it work on a phone?",
-        "Yes. Drag with your finger anywhere on the screen."
-      ]
-    ],
-    "thumb": "assets/games/hoop-rush-thumb.jpg",
-    "hero": "assets/games/hoop-rush-hero.jpg",
-    "embed": "embed/hoop-rush/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "classic-solitaire",
-    "title": "Classic Solitaire",
-    "short": "Klondike card game",
-    "tagline": "The timeless card game, polished for your browser. Draw one or three cards, drag and drop or just tap, with hints, unlimited undo and automatic finish.",
-    "category": "casual",
-    "badges": [
-      "Card game",
-      "Classic",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Move cards",
-        "Drag and drop, or tap a card to auto-move it"
-      ],
-      [
-        "Draw from stock",
-        "Click the stock pile"
-      ],
-      [
-        "Undo",
-        "Undo button"
-      ],
-      [
-        "Get a hint",
-        "Hint button"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win?",
-        "Build all four suits from Ace to King in the foundation piles at the top right."
-      ],
-      [
-        "How do tableau piles work?",
-        "Stack cards in descending order and alternate colors. Only a King can fill an empty column."
-      ],
-      [
-        "What is Draw 1 and Draw 3?",
-        "It is how many cards turn over from the stock at a time. Draw 3 is harder."
-      ],
-      [
-        "Can I undo?",
-        "Yes, as many moves as you like."
-      ],
-      [
-        "Is every deal winnable?",
-        "Not always, as in the real card game. Use Hint and Undo to explore different lines."
-      ]
-    ],
-    "thumb": "assets/games/classic-solitaire-thumb.jpg",
-    "hero": "assets/games/classic-solitaire-hero.jpg",
-    "embed": "embed/classic-solitaire/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "night-highway",
-    "title": "Night Highway",
-    "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
-    "tagline": "Endless highway racer at dusk",
-    "category": "car",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Arrow keys / A D",
-        "Steer"
-      ],
-      [
-        "Space",
-        "Nitro boost"
-      ],
-      [
-        "Down / S",
-        "Brake"
-      ],
-      [
-        "Touch",
-        "Hold left or right side; tap NITRO"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I score more?",
-        "Pass close to traffic without touching it to build a near-miss combo and refill nitro."
-      ],
-      [
-        "How many lives do I get?",
-        "Three. Each crash costs one life."
-      ]
-    ],
-    "thumb": "assets/games/night-highway-thumb.jpg",
-    "hero": "assets/games/night-highway-hero.jpg",
-    "embed": "embed/night-highway/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "daily-grid",
-    "title": "Daily Grid",
-    "short": "A fresh number-logic puzzle every time, with notes, hints and three difficulty levels.",
-    "tagline": "Classic 9x9 number logic puzzle",
-    "category": "puzzle",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Tap / click",
-        "Select a cell"
-      ],
-      [
-        "1-9",
-        "Place a number"
-      ],
-      [
-        "N",
-        "Toggle pencil notes"
-      ],
-      [
-        "Backspace",
-        "Erase"
-      ],
-      [
-        "Arrow keys",
-        "Move selection"
-      ]
-    ],
-    "faq": [
-      [
-        "Does every puzzle have one answer?",
-        "Yes. Each puzzle is checked so it has exactly one solution."
-      ],
-      [
-        "What happens after 3 mistakes?",
-        "The round ends and you can start a new puzzle."
-      ],
-      [
-        "Do hints affect my best time?",
-        "Yes, best times only count when you finish without hints."
-      ]
-    ],
-    "thumb": "assets/games/daily-grid-thumb.jpg",
-    "hero": "assets/games/daily-grid-hero.jpg",
-    "embed": "embed/daily-grid/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "neon-breaker",
-    "title": "Neon Breaker",
-    "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
-    "tagline": "Neon brick breaker with power-ups",
-    "category": "action",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Mouse / drag",
-        "Move paddle"
-      ],
-      [
-        "Arrow keys / A D",
-        "Move paddle"
-      ],
-      [
-        "Click / Space / tap",
-        "Launch ball, fire laser"
-      ]
-    ],
-    "faq": [
-      [
-        "What do the power-ups do?",
-        "W widens the paddle, M splits into multi-ball, S slows the ball and L gives you a laser."
-      ],
-      [
-        "How many levels are there?",
-        "Ten levels, each with a different brick pattern."
-      ]
-    ],
-    "thumb": "assets/games/neon-breaker-thumb.jpg",
-    "hero": "assets/games/neon-breaker-hero.jpg",
-    "embed": "embed/neon-breaker/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "sky-stack",
-    "title": "Sky Stack",
-    "short": "Time your taps to stack colorful blocks into the sky.",
-    "tagline": "One-tap stacking challenge",
-    "category": "casual",
-    "badges": [
-      "Free",
-      "Mobile friendly",
-      "One-tap"
-    ],
-    "controls": [
-      [
-        "Tap / click",
-        "Drop the block"
-      ],
-      [
-        "Space",
-        "Drop the block"
-      ]
-    ],
-    "faq": [
-      [
-        "What is a perfect drop?",
-        "Landing a block almost exactly on the one below keeps its full size, and a streak of perfects makes the tower wider again."
-      ],
-      [
-        "Why does the tower get thinner?",
-        "Any overhang is sliced off, so sloppy drops shrink the next block."
-      ]
-    ],
-    "thumb": "assets/games/sky-stack-thumb.jpg",
-    "hero": "assets/games/sky-stack-hero.jpg",
-    "embed": "embed/sky-stack/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "tiny-defense",
-    "title": "Tiny Defense",
-    "short": "Build towers, upgrade them and stop 20 waves of critters.",
-    "tagline": "Compact tower defense strategy",
-    "category": "strategy",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Tap / click a tile",
-        "Build the selected tower"
-      ],
-      [
-        "Tap a tower",
-        "Upgrade or sell"
-      ],
-      [
-        "1 / 2 / 3",
-        "Pick Blaster, Frost or Cannon"
-      ],
-      [
-        "Space",
-        "Call next wave early"
-      ]
-    ],
-    "faq": [
-      [
-        "How many waves are there?",
-        "Twenty. Every fifth wave brings a boss."
-      ],
-      [
-        "What does each tower do?",
-        "Blaster is fast and cheap, Frost slows enemies, and Cannon deals splash damage."
-      ],
-      [
-        "Can I speed the game up?",
-        "Yes, use the speed button next to the tower list."
-      ]
-    ],
-    "thumb": "assets/games/tiny-defense-thumb.jpg",
-    "hero": "assets/games/tiny-defense-hero.jpg",
-    "embed": "embed/tiny-defense/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "spot-kick",
-    "title": "Spot Kick",
-    "short": "Drag, aim and release to beat the keeper in five-kick rounds.",
-    "tagline": "Penalty shootout challenge",
-    "category": "sports",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Drag back from the ball",
-        "Aim and set power"
-      ],
-      [
-        "Release",
-        "Take the shot"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win a round?",
-        "Score at least 3 of your 5 kicks."
-      ],
-      [
-        "Does the keeper get better?",
-        "Yes, each round won makes the keeper react faster and guess better."
-      ],
-      [
-        "Which shots are hardest to save?",
-        "Powerful shots into the corners."
-      ]
-    ],
-    "thumb": "assets/games/spot-kick-thumb.jpg",
-    "hero": "assets/games/spot-kick-hero.jpg",
-    "embed": "embed/spot-kick/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "mine-field",
-    "title": "Mine Field",
-    "short": "The classic mine-clearing logic puzzle with three board sizes.",
-    "tagline": "Classic mine-clearing logic puzzle",
-    "category": "puzzle",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Click / tap",
-        "Open a tile"
-      ],
-      [
-        "Right-click / long-press",
-        "Place a flag"
-      ],
-      [
-        "Click a number",
-        "Open its neighbors once flagged"
-      ],
-      [
-        "Flag mode button",
-        "Tap to flag instead of open"
-      ]
-    ],
-    "faq": [
-      [
-        "Is the first click safe?",
-        "Yes. The first tile and its neighbors never hold a mine."
-      ],
-      [
-        "Does every number have meaning?",
-        "Each number counts the mines in the eight tiles around it."
-      ]
-    ],
-    "thumb": "assets/games/mine-field-thumb.jpg",
-    "hero": "assets/games/mine-field-hero.jpg",
-    "embed": "embed/mine-field/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "campau-corner",
-    "title": "Campau Corner",
-    "short": "Run your own corner store on Joseph Campau Avenue in Hamtramck, Michigan. Stock shelves, set prices, serve customers and grow from a tiny shop to a neighborhood favorite, with real Hamtramck landmarks outside your window.",
-    "tagline": "3D store manager set in Hamtramck, Michigan",
-    "category": "simulator",
-    "badges": [
-      "Free",
-      "3D",
-      "Simulator",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "W A S D / Arrows",
-        "Walk"
-      ],
-      [
-        "Walk to the stockroom",
-        "Pick up stock automatically"
-      ],
-      [
-        "Walk to a shelf",
-        "Stock it automatically"
-      ],
-      [
-        "Stand at the checkout glow",
-        "Ring up customers"
-      ],
-      [
-        "O",
-        "Order stock"
-      ],
-      [
-        "P",
-        "Set prices"
-      ],
-      [
-        "U",
-        "Upgrades"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I make money?",
-        "Order stock, carry it from the glowing stockroom spot to the shelves, then stand at the checkout glow to ring up customers. Fair prices keep customers happy."
-      ],
-      [
-        "What are the Hamtramck landmarks?",
-        "Outside your window you can see St. Florian Church, the Polish Art Center and Historical Museum on Joseph Campau, Hamtramck Disneyland and City Hall. Store names in the game are fictional."
-      ],
-      [
-        "Is my progress saved?",
-        "Yes. The game saves automatically in your browser."
-      ],
-      [
-        "How do I get more customers?",
-        "Keep shelves full, price fairly, and buy Street marketing upgrades. Every third day is Pączki Day with a big rush."
-      ],
-      [
-        "Does it work on phones?",
-        "Yes. Use the on-screen stick to walk and tap the buttons on the right."
-      ]
-    ],
-    "thumb": "assets/games/campau-corner-thumb.jpg",
-    "hero": "assets/games/campau-corner-hero.jpg",
-    "embed": "embed/campau-corner/index.html",
-    "credits": "Created by Duskway. All shop names and characters are fictional; landmarks are inspired by real places in Hamtramck, Michigan.",
-    "orient": "landscape"
-  },
-  {
-    "slug": "dusk-pass",
-    "title": "Dusk Pass",
-    "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
-    "tagline": "6 cars, 5 stages, online duo race",
-    "category": "car",
-    "badges": [
-      "Free",
-      "3D",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "W / Up",
-        "Accelerate"
-      ],
-      [
-        "S / Down",
-        "Brake / reverse"
-      ],
-      [
-        "A D / Left Right",
-        "Steer"
-      ],
-      [
-        "Space",
-        "Handbrake drift"
-      ],
-      [
-        "Shift",
-        "Boost"
-      ],
-      [
-        "C",
-        "Change camera"
-      ],
-      [
-        "R",
-        "Recover to road"
-      ],
-      [
-        "Esc",
-        "Pause"
-      ]
-    ],
-    "faq": [
-      [
-        "Which cars are in the game?",
-        "Six original cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
-      ],
-      [
-        "Is it free?",
-        "Yes. Free Drive, Time Trial with a ghost, and Road Race are all free."
-      ],
-      [
-        "Does it work on phones?",
-        "Yes, on-screen touch buttons appear on touch devices. A recent phone gives the best result."
-      ],
-      [
-        "It runs slowly. What can I do?",
-        "Open Graphics in the menu and pick Low or Medium."
-      ]
-    ],
-    "thumb": "assets/games/dusk-pass-thumb.jpg",
-    "hero": "assets/games/dusk-pass-hero.jpg",
-    "embed": "embed/dusk-pass/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "landscape"
-  }
+ {
+  "slug": "hue-sort",
+  "title": "Hue Sort",
+  "short": "Color sorting puzzle",
+  "tagline": "Pour and sort colored balls until every tube holds a single color. Hundreds of levels, a built-in hint, and no timers.",
+  "category": "puzzle",
+  "badges": [
+   "Puzzle",
+   "Relaxing",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Pick a tube, then a target tube",
+    "Click / Tap"
+   ],
+   [
+    "Undo last move",
+    "Undo button"
+   ],
+   [
+    "Get a hint",
+    "Hint button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a level?",
+    "Move balls between tubes until each tube contains only one color. You can only place a ball on an empty tube or on a ball of the same color, and only if there is space."
+   ],
+   [
+    "I am stuck. What now?",
+    "Use Undo, press Hint to see a safe next move, or add one extra empty tube once per level."
+   ],
+   [
+    "Is there a color-blind mode?",
+    "Yes. Tap the eye button to show a symbol on every ball."
+   ],
+   [
+    "Is Hue Sort free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/hue-sort-thumb.jpg",
+  "hero": "assets/games/hue-sort-hero.jpg",
+  "embed": "embed/hue-sort/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "merge-orbit",
+  "title": "Merge Orbit",
+  "short": "Merge puzzle",
+  "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
+  "category": "puzzle",
+  "badges": [
+   "Puzzle",
+   "Brain teaser",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Slide all orbs",
+    "Arrow keys or W A S D"
+   ],
+   [
+    "Slide on a phone",
+    "Swipe"
+   ],
+   [
+    "Undo",
+    "Z or the undo button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Slide the board in any direction. Orbs with the same number merge into one with double the value. A new orb appears after every move."
+   ],
+   [
+    "How do I win?",
+    "Make the 2048 Sun orb. You can keep playing afterwards to chase a higher score."
+   ],
+   [
+    "When does the game end?",
+    "When the board is full and no two neighbouring orbs match."
+   ],
+   [
+    "Can I undo a move?",
+    "Yes. Use Undo (or press Z) to take back recent moves."
+   ]
+  ],
+  "thumb": "assets/games/merge-orbit-thumb.jpg",
+  "hero": "assets/games/merge-orbit-hero.jpg",
+  "embed": "embed/merge-orbit/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "orb-pop",
+  "title": "Orb Pop",
+  "short": "Bubble shooter",
+  "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
+  "category": "casual",
+  "badges": [
+   "Casual",
+   "Arcade",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Aim",
+    "Move mouse or drag finger"
+   ],
+   [
+    "Shoot",
+    "Click or release"
+   ],
+   [
+    "Swap orb",
+    "Tap the NEXT orb, or press X"
+   ],
+   [
+    "Keyboard",
+    "Left / Right to aim, Space to shoot"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I clear orbs?",
+    "Shoot an orb so it touches two or more of the same color. Groups of three or more pop."
+   ],
+   [
+    "What are combos?",
+    "Pop a cluster that holds other orbs up and everything hanging from it falls for bonus points."
+   ],
+   [
+    "What is the ROW IN meter?",
+    "Every few shots without a pop, a new row of orbs is added at the top. Pop orbs to reset it."
+   ],
+   [
+    "How does the game end?",
+    "If orbs reach the dashed line at the bottom, the round is over."
+   ]
+  ],
+  "thumb": "assets/games/orb-pop-thumb.jpg",
+  "hero": "assets/games/orb-pop-hero.jpg",
+  "embed": "embed/orb-pop/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "hoop-rush",
+  "title": "Hoop Rush",
+  "short": "Basketball arcade",
+  "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
+  "category": "sports",
+  "badges": [
+   "Sports",
+   "Arcade",
+   "60 seconds"
+  ],
+  "controls": [
+   [
+    "Aim and power",
+    "Drag back from anywhere"
+   ],
+   [
+    "Shoot",
+    "Release"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I aim?",
+    "Press and drag away from the direction you want to shoot, like a slingshot. A dotted line previews the path."
+   ],
+   [
+    "What is a swish?",
+    "A shot that goes in without touching the rim or backboard. It scores bonus points and adds 2 seconds to the clock."
+   ],
+   [
+    "Do streaks matter?",
+    "Yes. Scoring several shots in a row increases the points for each basket."
+   ],
+   [
+    "Does it work on a phone?",
+    "Yes. Drag with your finger anywhere on the screen."
+   ]
+  ],
+  "thumb": "assets/games/hoop-rush-thumb.jpg",
+  "hero": "assets/games/hoop-rush-hero.jpg",
+  "embed": "embed/hoop-rush/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "classic-solitaire",
+  "title": "Classic Solitaire",
+  "short": "Klondike card game",
+  "tagline": "The timeless card game, polished for your browser. Draw one or three cards, drag and drop or just tap, with hints, unlimited undo and automatic finish.",
+  "category": "casual",
+  "badges": [
+   "Card game",
+   "Classic",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Move cards",
+    "Drag and drop, or tap a card to auto-move it"
+   ],
+   [
+    "Draw from stock",
+    "Click the stock pile"
+   ],
+   [
+    "Undo",
+    "Undo button"
+   ],
+   [
+    "Get a hint",
+    "Hint button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win?",
+    "Build all four suits from Ace to King in the foundation piles at the top right."
+   ],
+   [
+    "How do tableau piles work?",
+    "Stack cards in descending order and alternate colors. Only a King can fill an empty column."
+   ],
+   [
+    "What is Draw 1 and Draw 3?",
+    "It is how many cards turn over from the stock at a time. Draw 3 is harder."
+   ],
+   [
+    "Can I undo?",
+    "Yes, as many moves as you like."
+   ],
+   [
+    "Is every deal winnable?",
+    "Not always, as in the real card game. Use Hint and Undo to explore different lines."
+   ]
+  ],
+  "thumb": "assets/games/classic-solitaire-thumb.jpg",
+  "hero": "assets/games/classic-solitaire-hero.jpg",
+  "embed": "embed/classic-solitaire/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "night-highway",
+  "title": "Night Highway",
+  "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
+  "tagline": "Endless highway racer at dusk",
+  "category": "car",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Arrow keys / A D",
+    "Steer"
+   ],
+   [
+    "Space",
+    "Nitro boost"
+   ],
+   [
+    "Down / S",
+    "Brake"
+   ],
+   [
+    "Touch",
+    "Hold left or right side; tap NITRO"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I score more?",
+    "Pass close to traffic without touching it to build a near-miss combo and refill nitro."
+   ],
+   [
+    "How many lives do I get?",
+    "Three. Each crash costs one life."
+   ]
+  ],
+  "thumb": "assets/games/night-highway-thumb.jpg",
+  "hero": "assets/games/night-highway-hero.jpg",
+  "embed": "embed/night-highway/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "daily-grid",
+  "title": "Daily Grid",
+  "short": "A fresh number-logic puzzle every time, with notes, hints and three difficulty levels.",
+  "tagline": "Classic 9x9 number logic puzzle",
+  "category": "puzzle",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap / click",
+    "Select a cell"
+   ],
+   [
+    "1-9",
+    "Place a number"
+   ],
+   [
+    "N",
+    "Toggle pencil notes"
+   ],
+   [
+    "Backspace",
+    "Erase"
+   ],
+   [
+    "Arrow keys",
+    "Move selection"
+   ]
+  ],
+  "faq": [
+   [
+    "Does every puzzle have one answer?",
+    "Yes. Each puzzle is checked so it has exactly one solution."
+   ],
+   [
+    "What happens after 3 mistakes?",
+    "The round ends and you can start a new puzzle."
+   ],
+   [
+    "Do hints affect my best time?",
+    "Yes, best times only count when you finish without hints."
+   ]
+  ],
+  "thumb": "assets/games/daily-grid-thumb.jpg",
+  "hero": "assets/games/daily-grid-hero.jpg",
+  "embed": "embed/daily-grid/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "neon-breaker",
+  "title": "Neon Breaker",
+  "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
+  "tagline": "Neon brick breaker with power-ups",
+  "category": "action",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Mouse / drag",
+    "Move paddle"
+   ],
+   [
+    "Arrow keys / A D",
+    "Move paddle"
+   ],
+   [
+    "Click / Space / tap",
+    "Launch ball, fire laser"
+   ]
+  ],
+  "faq": [
+   [
+    "What do the power-ups do?",
+    "W widens the paddle, M splits into multi-ball, S slows the ball and L gives you a laser."
+   ],
+   [
+    "How many levels are there?",
+    "Ten levels, each with a different brick pattern."
+   ]
+  ],
+  "thumb": "assets/games/neon-breaker-thumb.jpg",
+  "hero": "assets/games/neon-breaker-hero.jpg",
+  "embed": "embed/neon-breaker/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "sky-stack",
+  "title": "Sky Stack",
+  "short": "Time your taps to stack colorful blocks into the sky.",
+  "tagline": "One-tap stacking challenge",
+  "category": "casual",
+  "badges": [
+   "Free",
+   "Mobile friendly",
+   "One-tap"
+  ],
+  "controls": [
+   [
+    "Tap / click",
+    "Drop the block"
+   ],
+   [
+    "Space",
+    "Drop the block"
+   ]
+  ],
+  "faq": [
+   [
+    "What is a perfect drop?",
+    "Landing a block almost exactly on the one below keeps its full size, and a streak of perfects makes the tower wider again."
+   ],
+   [
+    "Why does the tower get thinner?",
+    "Any overhang is sliced off, so sloppy drops shrink the next block."
+   ]
+  ],
+  "thumb": "assets/games/sky-stack-thumb.jpg",
+  "hero": "assets/games/sky-stack-hero.jpg",
+  "embed": "embed/sky-stack/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "tiny-defense",
+  "title": "Tiny Defense",
+  "short": "Build towers, upgrade them and stop 20 waves of critters.",
+  "tagline": "Compact tower defense strategy",
+  "category": "strategy",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap / click a tile",
+    "Build the selected tower"
+   ],
+   [
+    "Tap a tower",
+    "Upgrade or sell"
+   ],
+   [
+    "1 / 2 / 3",
+    "Pick Blaster, Frost or Cannon"
+   ],
+   [
+    "Space",
+    "Call next wave early"
+   ]
+  ],
+  "faq": [
+   [
+    "How many waves are there?",
+    "Twenty. Every fifth wave brings a boss."
+   ],
+   [
+    "What does each tower do?",
+    "Blaster is fast and cheap, Frost slows enemies, and Cannon deals splash damage."
+   ],
+   [
+    "Can I speed the game up?",
+    "Yes, use the speed button next to the tower list."
+   ]
+  ],
+  "thumb": "assets/games/tiny-defense-thumb.jpg",
+  "hero": "assets/games/tiny-defense-hero.jpg",
+  "embed": "embed/tiny-defense/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "spot-kick",
+  "title": "Spot Kick",
+  "short": "Drag, aim and release to beat the keeper in five-kick rounds.",
+  "tagline": "Penalty shootout challenge",
+  "category": "sports",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Drag back from the ball",
+    "Aim and set power"
+   ],
+   [
+    "Release",
+    "Take the shot"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a round?",
+    "Score at least 3 of your 5 kicks."
+   ],
+   [
+    "Does the keeper get better?",
+    "Yes, each round won makes the keeper react faster and guess better."
+   ],
+   [
+    "Which shots are hardest to save?",
+    "Powerful shots into the corners."
+   ]
+  ],
+  "thumb": "assets/games/spot-kick-thumb.jpg",
+  "hero": "assets/games/spot-kick-hero.jpg",
+  "embed": "embed/spot-kick/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "mine-field",
+  "title": "Mine Field",
+  "short": "The classic mine-clearing logic puzzle with three board sizes.",
+  "tagline": "Classic mine-clearing logic puzzle",
+  "category": "puzzle",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Click / tap",
+    "Open a tile"
+   ],
+   [
+    "Right-click / long-press",
+    "Place a flag"
+   ],
+   [
+    "Click a number",
+    "Open its neighbors once flagged"
+   ],
+   [
+    "Flag mode button",
+    "Tap to flag instead of open"
+   ]
+  ],
+  "faq": [
+   [
+    "Is the first click safe?",
+    "Yes. The first tile and its neighbors never hold a mine."
+   ],
+   [
+    "Does every number have meaning?",
+    "Each number counts the mines in the eight tiles around it."
+   ]
+  ],
+  "thumb": "assets/games/mine-field-thumb.jpg",
+  "hero": "assets/games/mine-field-hero.jpg",
+  "embed": "embed/mine-field/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "campau-corner",
+  "title": "Campau Corner",
+  "short": "Run your own corner store on Joseph Campau Avenue in Hamtramck, Michigan. Stock shelves, set prices, serve customers and grow from a tiny shop to a neighborhood favorite, with real Hamtramck landmarks outside your window.",
+  "tagline": "3D store manager set in Hamtramck, Michigan",
+  "category": "simulator",
+  "badges": [
+   "Free",
+   "3D",
+   "Simulator",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "W A S D / Arrows",
+    "Walk"
+   ],
+   [
+    "Walk to the stockroom",
+    "Pick up stock automatically"
+   ],
+   [
+    "Walk to a shelf",
+    "Stock it automatically"
+   ],
+   [
+    "Stand at the checkout glow",
+    "Ring up customers"
+   ],
+   [
+    "O",
+    "Order stock"
+   ],
+   [
+    "P",
+    "Set prices"
+   ],
+   [
+    "U",
+    "Upgrades"
+   ],
+   [
+    "G",
+    "Daily goals and achievements"
+   ],
+   [
+    "Space / SCAN button",
+    "Speed up scanning at the register"
+   ],
+   [
+    "F / CATCH button",
+    "Catch a shoplifter"
+   ],
+   [
+    "At the register (cash sale)",
+    "Tap bills and coins to give exact change for tips"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I make money?",
+    "Order stock (truck tomorrow is 10% cheaper, rush now costs 25% more), carry it to the shelves, then ring up customers at the checkout glow. Price near the market rate, give exact change for tips, and watch out for spoilage and daily rent and wages."
+   ],
+   [
+    "What are the Hamtramck landmarks?",
+    "Outside your window you can see St. Florian Church, the Polish Art Center and Historical Museum on Joseph Campau, Hamtramck Disneyland and City Hall. Store names in the game are fictional."
+   ],
+   [
+    "Is my progress saved?",
+    "Yes. The game saves automatically in your browser."
+   ],
+   [
+    "How do I get more customers?",
+    "Keep shelves full, price fairly, upgrade marketing, and plan around daily events: Pączki Day, parade, Pohela Boishakh, rainy days and health inspections."
+   ],
+   [
+    "Does it work on phones?",
+    "Yes. Use the on-screen stick to walk and tap the buttons on the right."
+   ],
+   [
+    "What are shoplifters and goals?",
+    "Some shoppers steal. Run close and press F or CATCH, or buy the camera upgrade. Each day has 3 goals for cash and XP, and there are 12 achievements."
+   ]
+  ],
+  "thumb": "assets/games/campau-corner-thumb.jpg",
+  "hero": "assets/games/campau-corner-hero.jpg",
+  "embed": "embed/campau-corner/index.html",
+  "credits": "Created by Duskway. All shop names and characters are fictional; landmarks are inspired by real places in Hamtramck, Michigan.",
+  "orient": "landscape"
+ },
+ {
+  "slug": "dusk-pass",
+  "title": "Dusk Pass",
+  "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
+  "tagline": "6 cars, 5 stages, online duo race",
+  "category": "car",
+  "badges": [
+   "Free",
+   "3D",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "W / Up",
+    "Accelerate"
+   ],
+   [
+    "S / Down",
+    "Brake / reverse"
+   ],
+   [
+    "A D / Left Right",
+    "Steer"
+   ],
+   [
+    "Space",
+    "Handbrake drift"
+   ],
+   [
+    "Shift",
+    "Boost"
+   ],
+   [
+    "C",
+    "Change camera"
+   ],
+   [
+    "R",
+    "Recover to road"
+   ],
+   [
+    "Esc",
+    "Pause"
+   ]
+  ],
+  "faq": [
+   [
+    "Which cars are in the game?",
+    "Six original cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
+   ],
+   [
+    "Is it free?",
+    "Yes. Free Drive, Time Trial with a ghost, and Road Race are all free."
+   ],
+   [
+    "Does it work on phones?",
+    "Yes, on-screen touch buttons appear on touch devices. A recent phone gives the best result."
+   ],
+   [
+    "It runs slowly. What can I do?",
+    "Open Graphics in the menu and pick Low or Medium."
+   ]
+  ],
+  "thumb": "assets/games/dusk-pass-thumb.jpg",
+  "hero": "assets/games/dusk-pass-hero.jpg",
+  "embed": "embed/dusk-pass/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "landscape"
+ }
 ]
