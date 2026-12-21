@@ -21,12 +21,12 @@ def ver(f):
     try: return hashlib.md5(open(f,"rb").read()).hexdigest()[:8]
     except Exception: return "0"
 
-def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False):
+def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False, man="/manifest.webmanifest"):
     url = SITE["url"] + path
     rb = '<meta name="robots" content="noindex,follow">' if noindex else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">{rb}
-<meta name="theme-color" content="#0e1120"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<meta name="theme-color" content="#0e1120"><link rel="manifest" href="{man}"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE['url']}/{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
 <link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''
@@ -55,6 +55,19 @@ def foot():
 <p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer></div>
 <div id="consent" role="dialog" aria-label="Privacy notice"><p>We use cookies and similar technology to run the site and show ads. You can opt out of ad personalization and ad tracking at any time. See our <a href="/privacy/">Privacy Policy</a>.</p><button data-out>Do not sell or share my info</button><button class="pri" data-ok>OK</button></div>
 <script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script></body></html>'''
+
+
+ICO={"up":'<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7"/>',
+"down":'<path d="M7 13V4H4v9zM7 13l4 8c1.5 0 2.5-1 2.5-2.5V15H19a2 2 0 0 0 2-2.3l-1.3-7A2 2 0 0 0 17.7 4H7"/>',
+"dl":'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+"share":'<path d="M13 4l7 6-7 6v-4c-5 0-8 1.5-10 6 .5-6 3.5-10 10-10z"/>',
+"full":'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}
+def gi(n): return f'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICO[n]}</svg>'
+def gbar(g):
+    r=g.get("rating","Everyone")
+    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages"><b>{E(r[:1])}</b></span><span class="rt"><b>{E(r.upper())}</b></span><span class="gb-sep"></span><span class="by">{E(g.get('by','Duskway'))}</span></div>
+<div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
+<div class="gpill"><button type="button" class="gb-dl" aria-label="Download / install app" title="Install app">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
 
 def ad(kind):
     return f'<aside class="ad" data-ad="{kind}" aria-label="Advertisement"><small>Advertisement</small></aside>'
@@ -97,8 +110,8 @@ def hero_block():
     rail_items.insert(min(4,len(rail_items)),ad('rectangle'))
     rail=''.join(rail_items)
     return f'''<section class="hero2"><div class="wrap"><h1>{E(CFG["site"]["hero_title"])}</h1><p class="sub">{E(CFG["site"]["hero_text"])}</p>
-<div class="h2grid"><div class="hmain"><div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}" data-orient="{m.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{m['hero']})"></div><div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · plays right here in your browser</small></div></div></div>
-<div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in m.get('badges',[]))}</div><span><a class="btn ghost" href="/play/{m['slug']}/" style="margin-right:8px">Game page</a><button class="btn ghost" data-full>⛶ Fullscreen</button></span></div></div>
+<div class="h2grid"><div class="hmain">{gbar(m)}<div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}" data-orient="{m.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{m['hero']})"></div><div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · plays right here in your browser</small></div></div></div>
+<div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in m.get('badges',[]))}</div><span><a class="btn ghost" href="/play/{m['slug']}/" style="margin-right:8px">Game page</a></span></div></div>
 <div class="rail" aria-label="More popular games">{rail}</div></div>
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>'''
 
@@ -144,14 +157,18 @@ for g in GAMES:
     faq = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q,a in g.get("faq",[]))
     others = [x for x in GAMES if x["slug"] != g["slug"]][:6]
     rel = f'<section class="block"><h2>More games</h2><div class="cards">{"".join(gcard(x) for x in others)}</div></section>' if others else ""
-    write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx) + nav("games") + f'''
+    write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx, man=f"/play/{g['slug']}/manifest.webmanifest") + nav("games") + f'''
 <div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div>
 <h1 style="font-size:clamp(30px,4vw,44px)">{E(g['title'])}</h1><p class="lead" style="margin-bottom:16px">{E(g['tagline'])}</p>
 <div class="layout"><div>
-<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}" data-orient="{g.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{g['hero']})"></div><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
-<div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div><button class="btn ghost" data-full>⛶ Fullscreen</button></div>
+{gbar(g)}<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}" data-orient="{g.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{g['hero']})"></div><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
+<div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div></div>
 <div class="prose"><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
 <aside class="side"><div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div><div class="box"><h3>People also played</h3><div class="prail">{side_rail(g)}</div></div></aside></div>{rel}</div>''' + foot())
+
+for g in GAMES:
+    json.dump({"name":g["title"]+" – Duskway","short_name":g["title"],"description":g["tagline"],"start_url":f"/play/{g['slug']}/","scope":f"/play/{g['slug']}/","display":"standalone","background_color":"#0e1120","theme_color":"#0e1120","icons":[{"src":"/assets/icon-180.png","sizes":"180x180","type":"image/png"},{"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png"}]},open(f"play/{g['slug']}/manifest.webmanifest","w"))
+json.dump({"name":"Duskway","short_name":"Duskway","description":SITE["tagline"],"start_url":"/","scope":"/","display":"standalone","background_color":"#0e1120","theme_color":"#0e1120","icons":[{"src":"/assets/icon-180.png","sizes":"180x180","type":"image/png"},{"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png"}]},open("manifest.webmanifest","w"))
 
 # ---------- info pages ----------
 def simple(path, title, desc, body, cur=""):

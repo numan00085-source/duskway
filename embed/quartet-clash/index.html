@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0a18;color:#fff;font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:manipulation}
-:root{--t1:#1b2a6b;--t2:#0b1033;--t3:#3a4fd0;--red1:#ff6a73;--red2:#d1243a;--amb1:#ffd04a;--amb2:#ee8a00;--grn1:#46e08c;--grn2:#119a58;--blu1:#59a3ff;--blu2:#1f56d6}
+:root{--t1:#1b2a6b;--t2:#0b1033;--t3:#3a4fd0;--red1:#e8333a;--red2:#e8333a;--amb1:#f7c515;--amb2:#f7c515;--grn1:#2fa84f;--grn2:#2fa84f;--blu1:#1f6fd8;--blu2:#1f6fd8}
 body.th1{--t1:#0f5a43;--t2:#04201a;--t3:#26b27f}
 body.th2{--t1:#8a2a5a;--t2:#240a22;--t3:#ff7b5c}
 #stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--t1) 0%,var(--t2) 78%);--cw:90px}
@@ -161,6 +161,17 @@ table.rs td:last-child,table.rs th:last-child{text-align:right;font-weight:900}
 @media (max-width:560px){.qm .btn{font-size:11px;padding:11px 6px;gap:4px;white-space:nowrap;min-width:0}.qm .btn svg{width:13px;height:13px}.sc{max-width:calc(100vw - 110px)}.chip{white-space:nowrap;min-width:0}.chip small{max-width:64px;overflow:hidden;text-overflow:ellipsis}}
 @media (max-height:520px){.rooms{max-height:calc(100vh - 250px)}#lobby .card2{padding:10px}#lobby .note{display:none}.qm{margin:6px 0 6px}}
 @media (max-height:420px){.card2{padding:12px}.tag{margin-bottom:8px}.btn{padding:9px 14px}}
+
+/* classic look: flat colors, white slanted oval, plain corner numbers */
+.frame{background:var(--c1)}.frame::after{background:linear-gradient(120deg,#ffffff30 0%,transparent 40%)}
+.frame::before{display:none}
+.oval{width:7.4em;height:10.6em;margin:-5.3em 0 0 -3.7em;border-radius:50%;transform:rotate(28deg);box-shadow:none;background:#fff}
+.oval .g{transform:rotate(-28deg);font-size:4.6em;color:var(--c1);text-shadow:.03em .04em 0 #0003;font-family:"Arial Black",Impact,system-ui,sans-serif}
+.oval .g.sp svg{width:1em;height:1em}
+.c-w .frame{background:#15151c}.c-w .oval{background:conic-gradient(#e8333a 0 25%,#1f6fd8 25% 50%,#2fa84f 50% 75%,#f7c515 75% 100%)}
+.c-w .oval .g{color:#fff;font-size:3.6em;text-shadow:0 .04em .1em #000b}
+.cor{font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:1.7em}
+.c-w .cor{color:#fff}
 </style></head><body>
 <div id="stage">
   <div id="ring"></div><div id="dir"></div>
@@ -206,10 +217,10 @@ table.rs td:last-child,table.rs th:last-child{text-align:right;font-weight:900}
 <div class="ov" id="howov"><div class="card2"><h1 style="text-align:center;font-size:30px">How to play</h1><ul class="how">
 <li><b>Goal:</b> empty your hand first. Match the top card by <b>color</b>, <b>number</b> or <b>symbol</b>.</li>
 <li><b>No match?</b> Tap the draw pile. If the new card fits, you may play it.</li>
-<li><b>⛔ Block</b> skips the next player. <b>⇄ Flip</b> reverses direction. <b>+2</b> makes the next player draw 2 and miss a turn.</li>
-<li><b>Prism</b> (wild) lets you pick the color. <b>Prism +4</b> also makes the next player draw 4.</li>
+<li><b>Skip</b> skips the next player. <b>Reverse</b> reverses direction. <b>+2</b> makes the next player draw 2 and miss a turn.</li>
+<li><b>Wild</b> lets you pick the color. <b>Wild +4</b> also makes the next player draw 4.</li>
 <li><b>LAST!</b> When you are down to one card, tap LAST! fast or you draw 2. Catch rivals who forget!</li>
-<li><b>Score:</b> the round winner's side collects points from the cards left in rival hands: numbers = face value, Block/Flip/+2 = 20, Prism = 50. First side to the target wins the match.</li>
+<li><b>Score:</b> the round winner's side collects points from the cards left in rival hands: numbers = face value, Skip/Reverse/+2 = 20, Wild = 50. First side to the target wins the match.</li>
 <li><b>Team 2v2:</b> you and the player across the table are partners. Your partner's wins count for you.</li>
 </ul><div class="row2"><button class="btn g" id="bHowX">Got it</button></div></div></div>
 <div class="ov" id="pause"><div class="card2"><div class="big">Paused</div><div class="row2" style="flex-direction:column;align-items:stretch"><button class="btn g" id="pRes">Resume</button><button class="btn y" id="pRst">Restart match</button><button class="btn gh" id="pMenu">Main menu</button></div></div></div>
@@ -227,7 +238,7 @@ var ICON={
 var SP={
  skip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M6.2 6.2l11.6 11.6"/></svg>',
  rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h14M13.5 3.5 18 8l-4.5 4.5M20.5 16h-14M10.5 11.5 6 16l4.5 4.5"/></svg>'};
-var COLS=['r','a','g','b'],CN={r:'Ember',a:'Volt',g:'Leaf',b:'Tide'},HEX={r:'#ff4d5e',a:'#ffb62e',g:'#2fd27a',b:'#3d8bff'};
+var COLS=['r','a','g','b'],CN={r:'Red',a:'Yellow',g:'Green',b:'Blue'},HEX={r:'#e8333a',a:'#f7c515',g:'#2fa84f',b:'#1f6fd8'};
 var S={n:4,target:250,team:0,level:'normal',stack:0,theme:0,avatar:0,name:'Player',sound:1,tables:[]};
 var C={n:4,target:250,team:0,stack:0,level:'normal',room:'',opp:{}};
 var ST={w:0,m:0,s:0,b:0,xp:0};
@@ -254,10 +265,10 @@ function lab(cd){return cd.v==='skip'?'':cd.v==='rev'?'':cd.v==='d2'?'+2':cd.v==
 function el(cd){
  if(cd.el)return cd.el;var e=document.createElement('div');e.className='card';
  var big,corner,col=cd.c;
- if(/^\d$/.test(cd.v)){big='<div class="g">'+cd.v+'<small>'+ICON[col]+'</small></div>';corner='<div class="cor tl">'+cd.v+ICON[col]+'</div><div class="cor br">'+cd.v+ICON[col]+'</div>'}
- else if(cd.v==='skip'||cd.v==='rev'){big='<div class="g sp">'+SP[cd.v]+'<small>'+ICON[col]+'</small></div>';corner='<div class="cor tl sm">'+SP[cd.v].replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:3.4"')+'</div><div class="cor br sm">'+SP[cd.v].replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:3.4"')+'</div>'}
- else if(cd.v==='d2'){big='<div class="g">+2<small>'+ICON[col]+'</small></div>';corner='<div class="cor tl">+2'+ICON[col]+'</div><div class="cor br">+2'+ICON[col]+'</div>'}
- else{var w4=cd.v==='w4';big='<div class="g">'+(w4?'+4':'')+'</div>';corner='<div class="cor tl sm">'+(w4?'+4':'✦')+'</div><div class="cor br sm">'+(w4?'+4':'✦')+'</div>'}
+ if(/^\d$/.test(cd.v)){big='<div class="g">'+cd.v+'</div>';corner='<div class="cor tl">'+cd.v+'</div><div class="cor br">'+cd.v+'</div>'}
+ else if(cd.v==='skip'||cd.v==='rev'){big='<div class="g sp">'+SP[cd.v]+'</div>';corner='<div class="cor tl sm">'+SP[cd.v].replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:3.4"')+'</div><div class="cor br sm">'+SP[cd.v].replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:3.4"')+'</div>'}
+ else if(cd.v==='d2'){big='<div class="g">+2</div>';corner='<div class="cor tl">+2'+'</div><div class="cor br">+2'+'</div>'}
+ else{var w4=cd.v==='w4';big='<div class="g">'+(w4?'+4':'')+'</div>';corner='<div class="cor tl sm">'+(w4?'+4':'')+'</div><div class="cor br sm">'+(w4?'+4':'')+'</div>'}
  e.innerHTML='<div class="inner down"><div class="face c-'+col+'"><div class="frame"><div class="oval">'+big+'</div>'+corner+'</div></div><div class="back"><div class="bk"><i><b></b><b></b><b></b><b></b></i></div></div></div>';
  stage.appendChild(e);cd.el=e;e.__cd=cd;e.onclick=function(){onCard(cd)};return e}
 function place(cd,x,y,r,s,z,up,dur){
@@ -497,11 +508,11 @@ async function endRound(tk){
  var sc='';
  if(C.team)sc='<tr><th>Your team</th><th></th><th>'+G.score[0]+'</th></tr><tr><th>Rivals</th><th></th><th>'+G.score[1]+'</th></tr>';
  else seats().forEach(function(s){sc+='<tr><th>'+esc(nameOf(s))+'</th><th></th><th>'+G.score[s]+'</th></tr>'});
- if(!matchEnd){c.innerHTML='<div class="big '+(won?'win':'lose')+'">'+title+'</div><div style="opacity:.8">'+who+' · +'+total+' pts</div><table class="rs"><tr><th>Cards left</th><th></th><th>Pts</th></tr>'+rows+'</table><table class="rs">'+sc+'</table><div style="font-size:12px;opacity:.6;margin-bottom:6px">First to '+C.target+' wins the match</div><div class="row2"><button class="btn g" id="bNext" style="font-size:18px">Next round ▶</button></div>';
+ if(!matchEnd){c.innerHTML='<div class="big '+(won?'win':'lose')+'">'+title+'</div><div style="opacity:.8">'+who+' · +'+total+' pts</div><table class="rs"><tr><th>Cards left</th><th></th><th>Pts</th></tr>'+rows+'</table><table class="rs">'+sc+'</table><div style="font-size:12px;opacity:.6;margin-bottom:6px">First to '+C.target+' wins the match</div><div class="row2"><button class="btn g" id="bNext" style="font-size:18px">Next round</button></div>';
   await wait(1100);if(tk!==token)return;$('rnd').classList.add('on');$('bNext').onclick=function(){sfx('click');$('rnd').classList.remove('on');startRound(tk)}}
  else{
   ST.m++;ST.xp=(ST.xp||0)+(won?60:20);if(won){ST.w++;ST.s++;ST.b=Math.max(ST.b,ST.s)}else ST.s=0;save();
-  c.innerHTML='<div class="big '+(won?'win':'lose')+'">'+title+'</div><div style="opacity:.8">'+(won?'Your side reached '+C.target+' points':'Rivals reached '+C.target+' points')+'</div><table class="rs">'+sc+'</table><div class="stats" style="margin-bottom:6px"><span><b>'+ST.w+'</b>wins</span><span><b>'+ST.m+'</b>matches</span><span><b>'+ST.s+'</b>streak</span></div><div class="row2"><button class="btn g" id="bAgain" style="font-size:18px">Play again ▶</button><button class="btn gh" id="bHome">Menu</button></div><div style="font-size:11px;opacity:.5;margin-top:8px">A short ad plays between matches</div>';
+  c.innerHTML='<div class="big '+(won?'win':'lose')+'">'+title+'</div><div style="opacity:.8">'+(won?'Your side reached '+C.target+' points':'Rivals reached '+C.target+' points')+'</div><table class="rs">'+sc+'</table><div class="stats" style="margin-bottom:6px"><span><b>'+ST.w+'</b>wins</span><span><b>'+ST.m+'</b>matches</span><span><b>'+ST.s+'</b>streak</span></div><div class="row2"><button class="btn g" id="bAgain" style="font-size:18px">Play again</button><button class="btn gh" id="bHome">Menu</button></div><div style="font-size:11px;opacity:.5;margin-top:8px">A short ad plays between matches</div>';
   await wait(1100);if(tk!==token)return;$('rnd').classList.add('on');if(won)confetti();
   $('bAgain').onclick=function(){sfx('click');adBreak(function(){$('rnd').classList.remove('on');newMatch()})};
   $('bHome').onclick=function(){sfx('click');adBreak(function(){$('rnd').classList.remove('on');openMenu()})}}

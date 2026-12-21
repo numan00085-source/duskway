@@ -1,0 +1,1 @@
+{"name": "Duskway", "short_name": "Duskway", "description": "Free games for your browser", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#0e1120", "theme_color": "#0e1120", "icons": [{"src": "/assets/icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

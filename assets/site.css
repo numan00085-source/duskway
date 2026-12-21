@@ -214,3 +214,24 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 @keyframes dwsp{to{transform:rotate(360deg)}}
 .gcard img,.rtile img{transition:transform .5s}.gcard:hover img,.rtile:hover img{transform:scale(1.06)}
 @media (prefers-reduced-motion:reduce){.poster .pbg,.poster .ldr{animation:none}}
+
+/* game bar: rating, publisher, like / dislike, install, share, fullscreen */
+.gbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.gb-l{display:flex;align-items:center;gap:10px;min-width:0}
+.rate{display:grid;place-items:center;width:40px;height:50px;border:2.5px solid currentColor;border-radius:4px;color:var(--txt);flex:none;position:relative}
+.rate b{font-size:30px;font-weight:900;line-height:1;font-family:Georgia,serif}
+.rt{font-size:15px;font-weight:800;letter-spacing:.12em;opacity:.85;color:var(--txt)}
+.gb-sep{width:1px;height:26px;background:var(--line)}
+.by{font-size:17px;color:var(--mut);font-weight:600;white-space:nowrap}
+.gb-r{display:flex;gap:10px;flex-wrap:wrap}
+.gpill{display:flex;align-items:center;background:var(--bg2);border:1.5px solid var(--line);border-radius:18px;padding:3px}
+.gpill button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--txt);cursor:pointer;padding:10px 14px;border-radius:14px;font:800 17px/1 inherit;font-family:inherit}
+.gpill button:hover{background:var(--tint)}
+.gpill button[aria-pressed=true]{color:var(--b)}.gpill button[aria-pressed=true] svg{fill:currentColor;fill-opacity:.25}
+.gdiv{width:1.5px;height:26px;background:var(--line)}
+.gb-like .n:empty{display:none}
+.gtoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;z-index:999;box-shadow:0 10px 30px #0006;max-width:90vw;text-align:center}
+.gmodal{position:fixed;inset:0;background:#000a;z-index:998;display:grid;place-items:center;padding:20px}
+.gmodal>div{background:var(--bg2);color:var(--txt);border:1.5px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%}
+.gmodal h3{margin:0 0 8px;font-size:20px}.gmodal p{margin:8px 0;color:var(--mut)}.gmodal .btn{margin-top:12px;padding:11px 20px;font-size:15px}
+@media (max-width:560px){.rt{display:none}.gb-sep{display:none}.by{font-size:15px}.gpill button{padding:9px 11px}.gbar{gap:8px}}
