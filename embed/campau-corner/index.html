@@ -49,14 +49,21 @@ body.touch #joy{display:block}
 body:not(.touch) #guide{bottom:max(10px,env(safe-area-inset-bottom))}
 #guide b{color:#ffb35a;display:block;font-size:10px;letter-spacing:1.5px}
 @media (max-height:430px){#guide{display:none}#top .pill{padding:3px 9px;border-radius:12px}#money{font-size:18px}#xpbar{width:80px}.fab{width:52px;height:52px;font-size:20px;border-radius:14px}#dock{gap:5px}#joy{width:112px;height:112px}#tip{top:56px;font-size:12px;padding:5px 12px}}
+#chg{display:none;position:absolute;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 54px);transform:translateX(-50%);z-index:5;width:min(390px,94vw);background:#1b1426ee;border:1px solid #ffd24a88;border-radius:18px;padding:10px 12px;font-size:13px;box-shadow:0 10px 30px #000a;text-align:center}
+#chg .ct{font-weight:900;letter-spacing:1px;color:#ffd24a;font-size:12px}#chg .cl{margin-top:2px}#chg .cd{font-size:16px;margin:2px 0}#chg .cd b{color:#7dffa8;font-size:20px}#chg .cs{margin:2px 0 6px;color:#cfe6ff}
+#chg .cb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#chg button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:9px 0;background:#ffffff1f;color:#fff;cursor:pointer}#chg button:active{transform:translateY(2px)}#chg .ok{grid-column:span 2;background:linear-gradient(180deg,#7dffa8,#2fbf6a);color:#06301a}#chg .clr{background:#ff6a6a55}
+body.touch #chg{bottom:auto;top:max(58px,env(safe-area-inset-top) + 50px)}
+.act{display:none;position:absolute;right:max(10px,env(safe-area-inset-right));z-index:4}
+@media (max-height:430px){#catchB{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 3*52px + 40px)!important}#scanB{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 3*52px + 12px)!important}}
 </style></head><body>
 <div id="app"><canvas id="c"></canvas>
-<div id="top"><div class="pill"><span class="lbl">CASH</span><span id="money">$0</span></div><div class="pill" id="lvl"><span class="lbl">LEVEL <b id="lv">1</b></span><div id="xpbar"><i id="xp"></i></div></div><div class="pill"><span class="lbl">DAY <b id="day">1</b></span><span id="clock">8:00 AM</span></div><div class="pill"><span class="lbl">RATING</span><span id="stars">★★★★★</span></div></div>
+<div id="top"><div class="pill"><span class="lbl">CASH</span><span id="money">$0</span></div><div class="pill" id="lvl"><span class="lbl">LEVEL <b id="lv">1</b></span><div id="xpbar"><i id="xp"></i></div></div><div class="pill"><span class="lbl">DAY <b id="day">1</b></span><span id="clock">8:00 AM</span></div><div class="pill"><span class="lbl">RATING</span><span id="stars">★★★★★</span></div><div class="pill" id="goalsB" style="pointer-events:auto;cursor:pointer"><span class="lbl">GOALS</span><span style="font-weight:800;font-size:15px">🎯 <b id="gl">0/3</b></span></div></div>
 <div id="sm"></div><div id="sv" title="Switch view (V)">👁</div><div id="tip" class="pill"></div><div id="toast" class="pill"></div><div id="carry" class="pill"></div><div id="guide" class="pill"></div>
 <div id="dock"><div class="fab b3" id="bUp">⭐<small>UPGRADES</small></div><div class="fab b2" id="bPr">🏷️<small>PRICES</small></div><div class="fab" id="bOr">📦<small>ORDER</small></div></div>
+<div id="chg"></div><div class="fab act" id="catchB" style="bottom:calc(max(10px,env(safe-area-inset-bottom)) + 3*clamp(54px,9vh,68px) + 92px)">🤫<small>CATCH</small></div><div class="fab act b2" id="scanB" style="bottom:calc(max(10px,env(safe-area-inset-bottom)) + 3*clamp(54px,9vh,68px) + 26px)">📡<small>SCAN</small></div>
 <div id="joy"><i id="stick"></i></div>
 <div class="ov on" id="ovS"><div class="card"><div class="title">CAMPAU<br>CORNER</div><div class="sub">HAMTRAMCK, MICHIGAN</div><p>Run your own corner store on Joseph Campau Avenue.<br>Order stock, fill the shelves, set fair prices and ring up your neighbors.<br><b>Move</b> WASD / arrows or the stick &nbsp;·&nbsp; Everything else is automatic when you walk up to it.</p><button class="go" id="bGo">Open the store</button><button class="go alt" id="bNew" style="display:none">New game</button><p style="font-size:10px;opacity:.55;margin-top:10px">Emoji: Twemoji, CC-BY 4.0</p></div></div>
 <div class="ov" id="ovP"><div class="card" style="width:min(520px,94vw)"><h2 id="pT"></h2><div id="pB"></div><button class="go" id="pX">Close</button></div></div>
 <div class="ov" id="ovD"><div class="card"><h2 id="dT">Day 1 complete</h2><div id="dB"></div><button class="go" id="dGo">Open next day</button></div></div>
 </div>
-<script src="game.js?v=3"></script></body></html>
+<script src="game.js?v=4"></script></body></html>
