@@ -52,5 +52,17 @@
     }
   ],
   "buildCommand": "python3 build.py",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/play/campau-corner/",
+      "destination": "/games/",
+      "permanent": false
+    },
+    {
+      "source": "/play/campau-corner",
+      "destination": "/games/",
+      "permanent": false
+    }
+  ]
 }
