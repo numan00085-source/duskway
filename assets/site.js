@@ -13,11 +13,15 @@
     var narrow=matchMedia('(max-width:760px)').matches;
     if(name==='leaderboard'&&narrow)name='mobile';
     var s=cfg.slots[name];if(!s||!((s.key&&s.src)||s.html))return;
+    // two networks in one slot (Adsterra key + Monetag/other html): take turns, one per page view, so each gets an equal share
+    var both=!!(s.key&&s.src&&s.html),useHtml=!!s.html;
+    if(both){var n=0;try{n=(+localStorage.getItem('dw_rot')||0)}catch(e){}useHtml=(n%2===1)}
     var f=document.createElement('iframe');f.width=s.w;f.height=s.h;f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');f.setAttribute('loading','lazy');
-    if(s.html){f.srcdoc='<!doctype html><body style="margin:0">'+s.html+'</body>'}else f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
+    if(useHtml){f.srcdoc='<!doctype html><body style="margin:0">'+s.html+'</body>'}else f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
     el.appendChild(f);el.classList.add('on');markSeen();
   }
   function initAds(){
+    try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
