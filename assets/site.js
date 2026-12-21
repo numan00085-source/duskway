@@ -156,9 +156,17 @@
   bars.forEach(function(b){
     var slug=b.getAttribute('data-slug'),title=b.getAttribute('data-title'),k='dw_vote_'+slug;
     var like=b.querySelector('.gb-like'),dis=b.querySelector('.gb-dis'),n=b.querySelector('[data-n]');
-    function paint(){var v=+get(k)||0;like.setAttribute('aria-pressed',v===1);dis.setAttribute('aria-pressed',v===-1);n.textContent=v===1?'1':''}
-    like.onclick=function(){set(k,(+get(k)||0)===1?'0':'1');paint()};
-    dis.onclick=function(){set(k,(+get(k)||0)===-1?'0':'-1');paint()};paint();
+    var uid=get('dw_uid');if(!uid){uid=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,28);set('dw_uid',uid)}
+    var total=null,api=false;
+    function fmt(x){return x>=1000?(x/1000).toFixed(x>=10000?0:1).replace(/\.0$/,'')+'K':String(x)}
+    function paint(){var v=+get(k)||0;like.setAttribute('aria-pressed',v===1);dis.setAttribute('aria-pressed',v===-1);
+      var c=api?total:(v===1?1:0);n.textContent=c>0?fmt(c):''}
+    function send(v){fetch('/api/votes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:slug,uid:uid,v:v})})
+      .then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){if(typeof d[slug]==='number'){api=true;total=d[slug];paint()}}).catch(function(){})}
+    function vote(nv){var old=+get(k)||0;set(k,String(nv));if(api){total=Math.max(0,total+(nv===1?1:0)-(old===1?1:0))}paint();send(nv)}
+    like.onclick=function(){vote((+get(k)||0)===1?0:1)};
+    dis.onclick=function(){vote((+get(k)||0)===-1?0:-1)};paint();
+    fetch('/api/votes?slug='+encodeURIComponent(slug)).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){if(typeof d[slug]==='number'){api=true;total=d[slug];paint()}}).catch(function(){});
     b.querySelector('.gb-sh').onclick=function(){var u=location.origin+'/play/'+slug+'/';
       if(navigator.share){navigator.share({title:title+' - Duskway',text:'Play '+title+' free on Duskway',url:u}).catch(function(){})}
       else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast('Link copied')},function(){modal('Share',u)})}else modal('Share',u)};

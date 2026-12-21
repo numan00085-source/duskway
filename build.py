@@ -206,6 +206,7 @@ for _f in glob.glob("embed/*/index.html"):
     open(_f,"w").write(_h2)
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
 open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
+os.makedirs("api",exist_ok=True); json.dump([g["slug"] for g in GAMES],open("api/_slugs.json","w"))
 # ---- AD RULES ENFORCER: every game (current and future) must follow the site ad rules ----
 OWN_PAUSE={"dusk-pass"}   # games with their own ad-pause handler (reply to {dw:'ask'})
 _ads=CFG["ads"]; _v=_ads.setdefault("video",{}); _eb=_v.setdefault("every_by",{}); _dflt=int(_v.get("every_min",8) or 8)
