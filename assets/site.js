@@ -24,13 +24,20 @@
   function monetag(){var m=cfg.monetag_inpage;if(!m||!m.enabled||!m.zone||!m.src)return;
     if(!document.querySelector('.player')||matchMedia('(pointer:coarse)').matches||innerWidth<760)return;
     var s=document.createElement('script');s.dataset.zone=m.zone;s.src=m.src;s.async=true;document.body.appendChild(s);
-    // make Monetag's corner banners smaller: scale any fixed-position element they add (30 s window)
-    var seenN=new WeakSet(),t0=Date.now();
-    function shrink(){Array.prototype.forEach.call(document.body.children,function(n){
-      if(seenN.has(n)||n===s||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.id==='consent'||/gtoast|gmodal|side-nav|shell/.test(n.className||''))return;
-      var cs=getComputedStyle(n);if(cs.position!=='fixed')return;var r=n.getBoundingClientRect();
-      if(r.width>0&&r.width<560&&r.left>innerWidth*0.4){seenN.add(n);n.style.transformOrigin='top right';n.style.transform='scale(.68)';n.style.top=(Math.max(r.top,96))+'px'}})}
-    var iv=setInterval(function(){shrink();if(Date.now()-t0>30000)clearInterval(iv)},500)}
+    // make Monetag's corner banners smaller (CSS zoom on whatever fixed/shadow element it adds; 40 s window)
+    var seenN=new WeakSet(),t0=Date.now(),skip=/gtoast|gmodal|side-nav|shell|top|gbar|player|prose|layout|wrap|sticky-col|ad\b/;
+    function zoomIt(n){seenN.add(n);n.style.zoom='0.66'}
+    function shrink(){
+      Array.prototype.forEach.call(document.body.children,function(n){
+        if(seenN.has(n)||n===s||/^(SCRIPT|STYLE|MAIN|HEADER|ASIDE|FOOTER|NOSCRIPT)$/.test(n.tagName)||n.id==='consent'||skip.test(n.className||''))return;
+        if(n.shadowRoot){zoomIt(n);return}
+        var cs=getComputedStyle(n);if(cs.position==='fixed'){var r=n.getBoundingClientRect();if(r.width>0&&r.width<560&&r.left>innerWidth*0.4)zoomIt(n)}});
+      var els=document.querySelectorAll('body div,body aside,body section');
+      for(var i=0;i<els.length;i++){var n=els[i];if(seenN.has(n)||n.closest('.shell,.side-nav,#consent,.gtoast,.gmodal,.player'))continue;
+        if(n.parentElement!==document.body&&!(n.parentElement&&n.parentElement.parentElement===document.body))continue;
+        var cs2=getComputedStyle(n);if(cs2.position!=='fixed')continue;var r2=n.getBoundingClientRect();
+        if(r2.width>150&&r2.width<560&&r2.right>innerWidth*0.6&&r2.top<400)zoomIt(n)}}
+    var iv=setInterval(function(){shrink();if(Date.now()-t0>40000)clearInterval(iv)},600)}
   function initAds(){
     try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;

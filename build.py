@@ -128,15 +128,15 @@ def hero_block():
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>'''
 
 
-def side_rail(cur):
+def side_rail(cur,ads=True):
     items=[]
     for x in [y for y in GAMES if y["slug"]!=cur["slug"]][:8]:
         items.append(f'<a class="rtile" href="/play/{x["slug"]}/"><img src="/{x["thumb"]}" alt="{E(x["title"])}" width="320" height="180" loading="lazy"><span><b>{E(x["title"])}</b><small>{E(x["short"])}</small></span></a>')
     out=[]
     for i,it in enumerate(items):
         out.append(it)
-        if (i+1)%4==0: out.append(ad("rectangle" if (i+1)==4 else "rectangle2"))
-    if len(items)<4: out.append(ad("rectangle"))
+        if ads and (i+1)%4==0: out.append(ad("rectangle" if (i+1)==4 else "rectangle2"))
+    if ads and len(items)<4: out.append(ad("rectangle"))
     return "".join(out)
 
 # ---------- home ----------
@@ -175,7 +175,7 @@ for g in GAMES:
 {gbar(g,True)}<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}" data-orient="{g.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{g['hero']})"></div><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div></div>
 {ad("leaderboard")}<div class="crumbs" style="margin:8px 0 0"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div><div class="prose"><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
-<aside class="side"><div class="sticky-ad">{ad("rectangle")}</div></aside></div>{ad("leaderboard")}{rel}</div>''' + foot())
+<aside class="side sticky-col">{ad("rectangle")}<div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div><div class="box prail-box"><h3>People also played</h3><div class="prail">{side_rail(g,False)}</div></div></aside></div>{ad("leaderboard")}{rel}</div>''' + foot())
 
 for g in GAMES:
     json.dump({"name":g["title"]+" – Duskway","short_name":g["title"],"description":g["tagline"],"start_url":f"/play/{g['slug']}/","scope":f"/play/{g['slug']}/","display":"standalone","background_color":"#0e1120","theme_color":"#0e1120","icons":[{"src":"/assets/icon-180.png","sizes":"180x180","type":"image/png"},{"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png"}]},open(f"play/{g['slug']}/manifest.webmanifest","w"))

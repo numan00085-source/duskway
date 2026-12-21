@@ -243,8 +243,9 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 .gt .by{font-size:13px}
 .gpage .gbar{margin-bottom:10px}
 .gpage .layout .player{width:min(100%,calc((100vh - 190px)*1.7778));min-width:min(100%,560px)}
-.gpage .side{align-self:stretch}
-.sticky-ad{position:sticky;top:96px;z-index:3;margin-bottom:18px}
-.sticky-ad .ad{margin:0 auto 12px}
-.sticky-ad .ad.on{margin:0 auto 12px}
-@media(max-width:1000px){.sticky-ad{position:static}.gpage .layout .player{width:100%;min-width:0}}
+.sticky-col{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 108px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.sticky-col::-webkit-scrollbar{display:none}
+.sticky-col>*{margin:0!important}
+.sticky-col .ad.on{margin:0 auto!important}
+.sticky-col .prail-box{flex:1 1 auto;min-height:150px;overflow-y:auto}
+@media(max-width:1000px){.sticky-col{position:static;max-height:none;overflow:visible}.gpage .layout .player{width:100%;min-width:0}}

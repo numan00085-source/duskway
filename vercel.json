@@ -20,7 +20,7 @@
       ]
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/assets/(.*)\\.(png|jpg|jpeg|svg|webp|woff2|ico|mp3)",
       "headers": [
         {
           "key": "Cache-Control",
