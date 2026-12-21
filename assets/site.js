@@ -2,7 +2,7 @@
   var cfg=window.DUSKWAY_ADS||{enabled:false,slots:{}};
   function optedOut(){try{return localStorage.getItem('dw_optout')==='1'}catch(e){return false}}
   // owner device: visit /?noads=1 once to never load ads (or count views) on this browser; /?noads=0 undoes it
-  try{var q=location.search.match(/[?&]noads=([01])/);if(q){if(q[1]==='1')localStorage.setItem('dw_me','1');else localStorage.removeItem('dw_me')}}catch(e){}
+  try{var q=location.search.match(/[?&]noads=([01])/);if(q){if(q[1]==='1')localStorage.setItem('dw_me','1');else{['dw_me','dw_optout','dw_adseen','dw_notice'].forEach(function(k){localStorage.removeItem(k)})}}}catch(e){}
   function isOwner(){try{return localStorage.getItem('dw_me')==='1'}catch(e){return false}}
   // frequency cap: one ad session per visitor per N hours (cfg.freq_hours, 0 = off). Refreshing does not bring ads back.
   var FREQ=(+cfg.freq_hours||0)*3600000,allowed=true;
