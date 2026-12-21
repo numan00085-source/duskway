@@ -2,7 +2,7 @@
 """Duskway static site generator. Run: python3 build.py  (no dependencies)
 Add a game: put its files in embed/<slug>/ (entry index.html), add an entry to games.json, run this script.
 games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],controls[[a,b]],faq[[q,a]],credits}"""
-import json, os, html, datetime, shutil
+import json, os, html, datetime, shutil, sys
 CFG = json.load(open("site-config.json"))
 SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskway.vercel.app").rstrip("/"),
             tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
@@ -206,5 +206,29 @@ for _f in glob.glob("embed/*/index.html"):
     open(_f,"w").write(_h2)
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
 open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
+# ---- AD RULES ENFORCER: every game (current and future) must follow the site ad rules ----
+OWN_PAUSE={"dusk-pass"}   # games with their own ad-pause handler (reply to {dw:'ask'})
+_ads=CFG["ads"]; _v=_ads.setdefault("video",{}); _eb=_v.setdefault("every_by",{}); _dflt=int(_v.get("every_min",8) or 8)
+_sl=_v.get("slugs") or []
+_problems=[]; _rows=[]
+for _g in GAMES:
+    _s=_g["slug"]
+    if "ad_every" in _g: _eb[_s]=int(_g["ad_every"])      # optional per-game override in games.json (minutes)
+    _eb.setdefault(_s,_dflt)                                # new game with no setting -> site default, automatically
+    if _sl and "*" not in _sl and _s not in _sl: _sl.append(_s)
+    _ef=_g["embed"] if _g["embed"].endswith(".html") else _g["embed"].rstrip("/")+"/index.html"
+    _ef=_ef.lstrip("/")
+    try: _eh=open(_ef).read()
+    except Exception: _problems.append(f"{_s}: embed file {_ef} missing"); continue
+    _shim=("/assets/dwgame.js" in _eh) or (_s in OWN_PAUSE and "dw" in _eh+open(os.path.join(os.path.dirname(_ef),"game.js")).read() if os.path.exists(os.path.join(os.path.dirname(_ef),"game.js")) else False)
+    if not _shim: _problems.append(f"{_s}: no ad-pause handler (dwgame.js missing)")
+    _pp=open(f"play/{_s}/index.html").read() if os.path.exists(f"play/{_s}/index.html") else ""
+    if 'data-ad' not in _pp: _problems.append(f"{_s}: play page has no banner ad slot")
+    if 'class="gbar"' not in _pp: _problems.append(f"{_s}: play page has no game bar (like/share/install/fullscreen)")
+    if f'/play/{_s}/manifest.webmanifest' not in _pp: _problems.append(f"{_s}: no install manifest")
+    _rows.append(f"  ok {_s}: video ad every {_eb[_s]} min")
+print("AD CHECK (banner + video ad + pause shim + game bar + install):"); print("\n".join(_rows))
+if _problems:
+    print("AD RULE VIOLATIONS:"); print("\n".join("  X "+p for p in _problems)); sys.exit(1)
 open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in /admin/) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")
 print("built", len(urls), "indexed pages;", len(GAMES), "games")
