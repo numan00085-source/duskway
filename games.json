@@ -630,7 +630,7 @@
     "slug": "quartet-clash",
     "title": "Quartet Clash",
     "short": "Card tables for 2-4 players",
-    "tagline": "Play 2v2 team matches or solo against smart rivals. Match colors, chain Block, Flip and +2 cards, play Prisms and shout LAST! before anyone else goes out.",
+    "tagline": "Play 2v2 team matches or solo against smart rivals. Match colors, chain Skip, Reverse and +2 cards, play Wild cards and shout LAST! before anyone else goes out.",
     "category": "casual",
     "badges": [
       "Card game",
@@ -678,7 +678,7 @@
       ],
       [
         "What do the special cards do?",
-        "Block skips the next player. Flip reverses the direction. +2 makes the next player draw two. Prism lets you choose a color, and Prism +4 also makes the next player draw four. You can turn on stacking in the menu."
+        "Skip skips the next player. Reverse reverses the direction. +2 makes the next player draw two. Wild lets you choose a color, and Wild +4 also makes the next player draw four. You can turn on stacking in the menu."
       ],
       [
         "Do I have to call LAST!?",
