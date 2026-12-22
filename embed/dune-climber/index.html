@@ -38,15 +38,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ovEnd h2{margin:0 0 6px;font-size:clamp(34px,8vw,56px);font-style:italic;text-shadow:0 5px 0 #4a1c08;color:#ffd23a}
 .st{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0 14px}
 .st div{background:#ffffff18;border:2px solid #fff3;border-radius:14px;padding:8px 16px;min-width:104px}.st small{display:block;font-size:11px;letter-spacing:.14em;opacity:.8}.st b{font-size:26px}
-#boot{position:fixed;inset:0;z-index:50;background:linear-gradient(#3a5fb8 0%,#8aaae0 40%,#f2b8a0 70%,#ffe0b0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#boot{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 45%,rgba(20,12,40,.35),rgba(10,6,24,.82));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
 #boot.hide{opacity:0;pointer-events:none}
 #boot svg.sk{position:absolute;left:0;right:0;bottom:0;width:100%;height:42%}
-.bar{width:min(70vw,420px);height:18px;border-radius:10px;background:#3a1a0c88;border:3px solid #4a1c08;overflow:hidden;margin-top:18px;position:relative;z-index:2}
+.bar{width:min(70vw,420px);height:20px;border-radius:12px;background:#0006;border:3px solid #fff8;box-shadow:0 4px 14px #0008;overflow:hidden;margin-top:18px;position:relative;z-index:2}
 #bF{height:100%;width:0;background:linear-gradient(#ffe27a,#ff9a1a);transition:width .35s}
 #bL{font-weight:900;letter-spacing:.2em;margin-top:14px;z-index:2;text-shadow:0 2px 4px #0008}
 #tip{margin-top:10px;font-size:14px;max-width:80vw;z-index:2;text-shadow:0 2px 4px #0008;min-height:2.4em;text-align:center}
 .cr{position:relative;z-index:2;width:130px;margin-bottom:4px;animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-8px) rotate(-2deg)}}
+#boot .chc{margin-top:14px;display:flex;align-items:center;gap:14px;background:#ffffff1a;border:2px solid #ffffff40;border-radius:20px;padding:8px 18px 8px 8px;box-shadow:0 8px 24px #0008;animation:bob .9s ease-in-out infinite alternate}#boot .chc img{height:150px;width:auto;border-radius:14px;display:block}#boot .chn{font-weight:900;letter-spacing:.12em;font-size:15px;max-width:140px;text-align:left;text-shadow:0 2px 6px #000}
 body.banner .go,body.banner .wal,body.banner .how,body.banner .shop,body.banner #mute{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -55,10 +56,9 @@ body.banner .go,body.banner .wal,body.banner .how,body.banner .shop,body.banner 
 <div class="ped" id="pB">BRAKE</div><div class="ped" id="pG">GAS</div>
 <div class="ov" id="ovS"><div class="logo"><span class="a">Dune</span><span class="b">Climber</span></div><button class="go" id="bGo">Click to start!</button><div class="wal">Coins: <b id="wC">0</b> &nbsp;·&nbsp; Best: <b id="wB">0</b> m</div><div class="shop" id="shop"></div><div class="how">→ / D / ↑ gas &nbsp; ← / A / ↓ brake &nbsp;·&nbsp; in the air, gas and brake tilt the car</div></div>
 <div class="ov" id="ovEnd"><h2 id="eT">Wipeout!</h2><div class="st"><div><small>DISTANCE</small><b id="eD">0</b></div><div><small>COINS</small><b id="eC">0</b></div><div><small>BEST</small><b id="eB">0</b></div></div><div><button class="btn" id="bAg">Drive again</button></div><div id="eN" style="font-weight:900;color:#ffd23a;min-height:1.4em"></div></div>
-<div id="boot"><div class="logo" style="transform:rotate(-3deg) scale(.8)"><span class="a">Dune</span><span class="b">Climber</span></div>
-<svg class="cr" viewBox="0 0 130 70"><path d="M14 40 L22 24 L60 22 L72 8 L96 8 L100 30 L118 36 L120 46 L12 46Z" fill="#ff7a1a" stroke="#4a1c08" stroke-width="3" stroke-linejoin="round"/><path d="M60 22 L72 8 L80 8 L80 22Z" fill="#8fd4ff"/><circle cx="32" cy="52" r="15" fill="#2a1a12" stroke="#4a1c08" stroke-width="3"/><circle cx="32" cy="52" r="7" fill="#d8d0c8"/><circle cx="98" cy="52" r="15" fill="#2a1a12" stroke="#4a1c08" stroke-width="3"/><circle cx="98" cy="52" r="7" fill="#d8d0c8"/></svg>
-<div class="bar"><div id="bF"></div></div><div id="bL">LOADING...</div><div id="tip"></div>
-<svg class="sk" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice"><path d="M0 110 L90 40 L130 80 L200 20 L300 100 L380 60 L470 110 L560 30 L660 90 L720 50 L800 100 V200 H0Z" fill="#7a82b8"/><path d="M0 140 Q160 90 320 135 T640 120 T800 130 V200 H0Z" fill="#3f7a46"/><path d="M0 180 Q200 150 400 175 T800 170 V200 H0Z" fill="#6a4426"/><path d="M0 172 Q200 142 400 167 T800 162 V172 Q600 180 400 178 T0 180Z" fill="#58a840"/><g fill="#1f4a2c"><path d="M120 60 l-22 70 h44z"/><path d="M120 85 l-28 55 h56z"/><path d="M640 75 l-20 60 h40z"/><path d="M640 98 l-25 45 h50z"/><path d="M330 100 l-16 40 h32z"/></g></svg></div>
+<div id="boot"><div class="logo" style="transform:rotate(-3deg) scale(.9)"><span class="a">Dune</span><span class="b">Climber</span></div>
+<div class="chc"><img src="char.jpg" alt=""><div class="chn">Your driver is ready</div></div>
+<div class="bar"><div id="bF"></div></div><div id="bL">LOADING...</div><div id="tip"></div></div>
 <script>
 (function(){
 'use strict';
@@ -226,10 +226,10 @@ function drawWheel(cx,cy,r,spin){ctx.save();ctx.translate(cx,cy);var sg=ctx.crea
 function tube(x1,y1,x2,y2,w){ctx.strokeStyle='#15151a';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=w*.28;ctx.beginPath();ctx.moveTo(x1-w*.14,y1-w*.14);ctx.lineTo(x2-w*.14,y2-w*.14);ctx.stroke()}
 function drawDriverArm(){ctx.save();ctx.translate(-.3,.12);
  // arm
- var ag=ctx.createLinearGradient(-.3,-.8,.4,-.5);ag.addColorStop(0,'#3a52f0');ag.addColorStop(1,'#1f2fb0');ctx.fillStyle=ag;ctx.strokeStyle='#121a66';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(-.28,-.84);ctx.quadraticCurveTo(.05,-.62,.34,-.7);ctx.lineTo(.3,-.52);ctx.quadraticCurveTo(0,-.46,-.32,-.64);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#d89466';ctx.beginPath();ctx.ellipse(.36,-.62,.1,.09,0,0,TAU);ctx.fill();
+ var ag=ctx.createLinearGradient(-.3,-.8,.4,-.5);ag.addColorStop(0,'#3a52f0');ag.addColorStop(1,'#1f2fb0');ctx.fillStyle=ag;ctx.strokeStyle='#121a66';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(-.28,-.84);ctx.quadraticCurveTo(0,-.9,.26,-.98);ctx.lineTo(.24,-.82);ctx.quadraticCurveTo(-.02,-.74,-.32,-.66);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#d89466';ctx.beginPath();ctx.ellipse(.28,-.92,.09,.085,0,0,TAU);ctx.fill();
  // wheel
- ctx.strokeStyle='#15151a';ctx.lineWidth=.07;ctx.beginPath();ctx.ellipse(.42,-.62,.08,.3,.5,0,TAU);ctx.stroke();
+ ctx.strokeStyle='#15151a';ctx.lineWidth=.07;ctx.beginPath();ctx.ellipse(.32,-.9,.07,.27,.45,0,TAU);ctx.stroke();
  ctx.restore()}
 function drawDriver(){ctx.save();ctx.translate(-.3,.12);
  // seat
@@ -278,10 +278,8 @@ function drawCar(camx,camy,t){var p=w2s(car.x,car.y,camx,camy);ctx.save();ctx.tr
  [PTS[0],PTS[1]].forEach(function(pt,ii){var wy=-pt.y+(pt.L-car.comp[ii]-pt.r);ctx.save();ctx.translate(pt.x,wy);ctx.scale(1/U,1/U);drawWheel(0,0,pt.r*U*1.06,-car.spin[ii]);ctx.restore();ctx.strokeStyle='#17171c';ctx.lineWidth=.12;ctx.beginPath();ctx.arc(pt.x,wy,.66,Math.PI*1.05,TAU*.996);ctx.stroke()});
  // hood highlight + panel lines
  var hl=ctx.createLinearGradient(0,-.6,0,-.1);hl.addColorStop(0,'rgba(255,230,190,.55)');hl.addColorStop(1,'rgba(255,230,190,0)');ctx.fillStyle=hl;ctx.beginPath();ctx.moveTo(.5,-.58);ctx.lineTo(1.38,-.52);ctx.quadraticCurveTo(1.6,-.46,1.66,-.3);ctx.lineTo(.5,-.3);ctx.fill();
- ctx.strokeStyle='rgba(30,10,4,.7)';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(.45,-.58);ctx.lineTo(.5,.2);ctx.moveTo(-.55,-.6);ctx.lineTo(-.5,.18);ctx.moveTo(-1.0,-.1);ctx.lineTo(1.5,-.1);ctx.stroke();
- ctx.fillStyle='#e8e8ee';ctx.font='900 .28px Trebuchet MS';ctx.textAlign='center';ctx.fillText('4x4',-1.2,-.22);
- ctx.fillStyle='#17171c';ctx.fillRect(-.25,-.38,.2,.06);ctx.fillStyle='#d8d8e0';ctx.fillRect(-.25,-.4,.2,.025);
- ctx.fillStyle='#f4f0e6';ctx.beginPath();ctx.moveTo(-1.55,-.2);ctx.lineTo(1.5,-.02);ctx.lineTo(1.5,.04);ctx.lineTo(-1.55,-.13);ctx.fill();
+ ctx.strokeStyle='rgba(30,10,4,.7)';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(.45,-.58);ctx.lineTo(.5,.2);ctx.moveTo(-.55,-.6);ctx.lineTo(-.5,.18);ctx.stroke();
+  ctx.fillStyle='#17171c';ctx.fillRect(-.25,-.38,.2,.06);ctx.fillStyle='#d8d8e0';ctx.fillRect(-.25,-.4,.2,.025);
  // mud
  ctx.fillStyle='rgba(90,56,28,.5)';for(var i=0;i<22;i++){var mx=-1.5+hash(i*3.3)*3.1,my=.0+hash(i*1.7)*.22;ctx.beginPath();ctx.ellipse(mx,my,.04+hash(i)*.07,.03+hash(i*2)*.03,0,0,TAU);ctx.fill()}
  // bumpers
