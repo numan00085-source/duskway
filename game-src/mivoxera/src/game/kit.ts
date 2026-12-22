@@ -4,7 +4,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 /* Art kit: merges many vertex-coloured props into one mesh per material so scenes stay cheap on Chromebooks and phones. */
 const gc = new Map<string, THREE.BufferGeometry>();
 const cg = (k: string, f: () => THREE.BufferGeometry) => { let g = gc.get(k); if (!g) { g = f(); gc.set(k, g); } return g; };
-export const rbox = (w: number, h: number, d: number, r = 0.06, s = 2) => cg(`rb${w},${h},${d},${r},${s}`, () => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)));
+/* colour grade used by every world: a filmic curve that keeps colours clean and bright */
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 ACESFilmicToneMapping( vec3 color ) {', `vec3 ACESFilmicToneMapping( vec3 color ) {
+	vec3 x = max( vec3( 0. ), color * toneMappingExposure * .72 ); x = ( x * ( 2.51 * x + .03 ) ) / ( x * ( 2.43 * x + .59 ) + .14 );
+	float l = dot( x, vec3( .2126, .7152, .0722 ) ); return clamp( mix( vec3( l ), x, 1.05 ), 0., 1. );
+}
+vec3 ACESFilmicOriginal( vec3 color ) {`);
+export const rbox = (w: number, h: number, d: number, r = 0.06, s = r > 0.16 ? 2 : 1) => cg(`rb${w},${h},${d},${r},${s}`, () => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)));
 export const box = (w: number, h: number, d: number) => cg(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d));
 export const cyl = (a: number, b: number, h: number, n = 16, open = false) => cg(`c${a},${b},${h},${n},${open}`, () => new THREE.CylinderGeometry(a, b, h, n, 1, open));
 export const cone = (r: number, h: number, n = 10) => cg(`k${r},${h},${n}`, () => new THREE.ConeGeometry(r, h, n));
@@ -33,8 +39,11 @@ export class Batch {
     const s = o.s ?? 1; typeof s === 'number' ? _s.set(s, s, s) : _s.set(...s); _e.set(...(o.r ?? [0, 0, 0])); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _s); if (o.m) _m.premultiply(o.m); g.applyMatrix4(_m);
     (this.g[o.glow ? 'glow' : mat] ||= []).push(g); return this;
   }
-  build(parent: THREE.Object3D, shadow = true, over: Partial<Record<MatKey, THREE.Material>> = {}) {
-    const out: THREE.Mesh[] = []; for (const k of Object.keys(this.g) as MatKey[]) { const m = new THREE.Mesh(mergeGeometries(this.g[k]!, false)!, over[k] ?? MAT[k]); this.g[k]!.forEach(x => x.dispose()); if (k !== 'glow') { m.castShadow = shadow; m.receiveShadow = shadow; } parent.add(m); out.push(m); } this.g = {}; return out;
+  /* big static batches are cut into tiles so whatever is behind the camera costs nothing */
+  build(parent: THREE.Object3D, shadow = true, over: Partial<Record<MatKey, THREE.Material>> = {}, tile = 22) {
+    const out: THREE.Mesh[] = []; for (const k of Object.keys(this.g) as MatKey[]) { const all = this.g[k]!, n = all.reduce((a, x) => a + x.attributes.position.count, 0), sets = new Map<string, THREE.BufferGeometry[]>();
+      if (n < 45000) sets.set('', all); else for (const x of all) { x.computeBoundingBox(); const c = x.boundingBox!.getCenter(_p), key = Math.round(c.x / tile) + ',' + Math.round(c.z / tile); let l = sets.get(key); if (!l) sets.set(key, l = []); l.push(x); }
+      for (const l of sets.values()) { const m = new THREE.Mesh(mergeGeometries(l, false)!, over[k] ?? MAT[k]); if (k !== 'glow') { m.castShadow = shadow; m.receiveShadow = shadow; } parent.add(m); out.push(m); } all.forEach(x => x.dispose()); } this.g = {}; return out;
   }
 }
 export function rng(seed: number) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + (s / 2147483647) * (b - a); }; }
@@ -88,9 +97,12 @@ export function plantTrees(parent: THREE.Object3D, spots: TreeSpot[], shadow = t
     const leaf = new THREE.InstancedMesh(g.leaf, leafM, l.length), tr = g.trunk && new THREE.InstancedMesh(g.trunk, barkM, l.length); l.forEach((s, i) => { _m.compose(_p.set(s.x, s.y, s.z), _q.setFromEuler(_e.set(0, r(0, 6.28), 0)), _s.set(s.s, s.s * r(0.92, 1.12), s.s)); leaf.setMatrixAt(i, _m); tr?.setMatrixAt(i, _m); leaf.setColorAt(i, _c.setHSL(0, 0, r(0.82, 1)).multiply(_c2.setRGB(r(0.92, 1.08), 1, r(0.88, 1)))); });
     leaf.castShadow = shadow; leaf.receiveShadow = shadow; leaf.computeBoundingSphere(); parent.add(leaf); if (tr) { tr.castShadow = shadow; tr.receiveShadow = shadow; tr.computeBoundingSphere(); parent.add(tr); } });
 }
+/* the quality ladder thins the grass out before it ever touches sharpness */
+const lawns: THREE.InstancedMesh[] = []; let lawnK = 1; export function grassLevel(k: number) { lawnK = k; for (const m of lawns) m.count = Math.floor(m.userData.full * k); }
+export function clearLawns() { lawns.length = 0; }
 export function plantGrass(parent: THREE.Object3D, n: number, spot: (r: ReturnType<typeof rng>) => [number, number, number] | null, lo = 0x5f8a3c, hi = 0xa9c766) {
   if (!n) return; const b: THREE.BufferGeometry[] = []; for (let i = 0; i < 4; i++) { const g = new THREE.BufferGeometry(); const a = i * 1.7, w = 0.028, h = 0.13 + i * 0.035, dx = Math.cos(a), dz = Math.sin(a), ox = dx * 0.05, oz = dz * 0.05; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([ox - dz * w, 0, oz + dx * w, ox + dz * w, 0, oz - dx * w, ox * 2.4, h, oz * 2.4]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); b.push(g); }
-  const g = colorize(mergeGeometries(b)!, lo, hi), m = new THREE.InstancedMesh(g, grassM, n), r = rng(4242); let c = 0; for (let i = 0; i < n * 2 && c < n; i++) { const p = spot(r); if (!p) continue; _m.compose(_p.set(...p), _q.setFromEuler(_e.set(0, r(0, 6.28), 0)), _s.setScalar(r(0.7, 1.5))); m.setMatrixAt(c, _m); m.setColorAt(c, _c.setHSL(0, 0, r(0.8, 1))); c++; } m.count = c; m.receiveShadow = true; m.computeBoundingSphere(); parent.add(m); return m;
+  const g = colorize(mergeGeometries(b)!, lo, hi), m = new THREE.InstancedMesh(g, grassM, n), r = rng(4242); let c = 0; for (let i = 0; i < n * 2 && c < n; i++) { const p = spot(r); if (!p) continue; _m.compose(_p.set(...p), _q.setFromEuler(_e.set(0, r(0, 6.28), 0)), _s.setScalar(r(0.7, 1.5))); m.setMatrixAt(c, _m); m.setColorAt(c, _c.setHSL(0, 0, r(0.8, 1))); c++; } m.userData.full = c; m.count = Math.floor(c * lawnK); lawns.push(m); m.receiveShadow = true; m.computeBoundingSphere(); parent.add(m); return m;
 }
 /* water + waterfall shaders */
 const NOISE = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;

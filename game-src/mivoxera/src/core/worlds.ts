@@ -1,6 +1,6 @@
 export interface WorldInfo { id: string; name: string; cat: string; desc: string; live: boolean; c: [string, string, string] }
 export const WORLDS: WorldInfo[] = [
-  { id: 'petopia', name: 'Petopia', cat: 'Pet Games', desc: 'Original companions to collect and habitats to explore.', live: false, c: ['#5f8f5a', '#a9c98a', '#e8c27a'] },
+  { id: 'petopia', name: 'Petopia', cat: 'Pet Games', desc: 'Gather treats with your pet, level it up and open new zones on a floating pet island.', live: true, c: ['#5f8f5a', '#a9c98a', '#e8c27a'] },
   { id: 'star', name: 'Starquest', cat: 'Adventure', desc: 'Fantasy islands, quests and co-op puzzles.', live: false, c: ['#4a4f86', '#8f8fc8', '#e8c27a'] },
   { id: 'city', name: 'Nova City Life', cat: 'Roleplay', desc: 'A seaside city with day and night. Drive cars, deliver parcels and find every landmark.', live: true, c: ['#c46a4a', '#f2b98c', '#7fb0c0'] },
   { id: 'obby', name: 'Skybound Obby', cat: 'Obby', desc: 'Leap across sky islands, dodge spinning bars, ride lifts and race the clock or other players.', live: true, c: ['#2f6fae', '#9fd8ee', '#e8c27a'] },

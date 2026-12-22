@@ -20,7 +20,7 @@ export class Sky {
   }
 }
 /* image-based ambient light rendered from the sky itself */
-export function envFrom(renderer: THREE.WebGLRenderer, c: SkyCfg, ground = 0x6a7a55) {
+export function envFrom(renderer: THREE.WebGLRenderer, c: SkyCfg, ground = 0x9a8a72) {
   const s = new THREE.Scene(); s.add(new Sky({ ...c, cloud: 0.3 }).mesh); const g = new THREE.Mesh(new THREE.CircleGeometry(400, 24), new THREE.MeshBasicMaterial({ color: ground })); g.rotation.x = -Math.PI / 2; g.position.y = -40; s.add(g);
   const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0.03, 0.1, 2000); pm.dispose(); return rt.texture;
 }

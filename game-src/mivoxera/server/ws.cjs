@@ -1,14 +1,16 @@
 /* MIVOXERA realtime server. Bundled to /api/mvx.js and served by Vercel Functions (Fluid compute WebSockets).
    Holds rooms in memory of one function instance. No chat, no message text, no personal data: only display name, avatar numbers, position and emote. */
 const http = require('http'); const { WebSocketServer, WebSocket } = require('ws');
-const ROOMS = { hub: 24, 'obby-easy': 16, 'obby-medium': 16, 'obby-hard': 16, city: 24, test: 4 };
-const VMAX = { hub: 20, 'obby-easy': 20, 'obby-medium': 20, 'obby-hard': 20, city: 45, test: 20 };
+const ROOMS = { hub: 24, petopia: 20, 'obby-easy': 16, 'obby-medium': 16, 'obby-hard': 16, city: 24, test: 4 };
+const VMAX = { hub: 24, petopia: 24, 'obby-easy': 20, 'obby-medium': 20, 'obby-hard': 20, city: 45, test: 20 };
 const MINRUN = { 'obby-easy': 20000, 'obby-medium': 35000, 'obby-hard': 50000 };
-const LIMS = [8, 7, 10, 5, 7, 12, 4, 12, 3, 12, 2, 12, 12, 3]; // avatar field ranges
+const LIMS = [8, 15, 10, 11, 13, 12, 7, 12, 8, 12, 5, 12, 12, 3, 8, 12, 3, 5, 6, 9]; // avatar field ranges, same order as AV_KEYS
+const SAYS = 16; // quick phrases are numbers, never free text
 const BAD = /(f+u+c+k|s+h+i+t|b+i+t+c+h|n+i+g+g|c+u+n+t|f+a+g|r+a+p+e|p+o+r+n|s+e+x|d+i+c+k|p+u+s+s+y|w+h+o+r+e|n+a+z+i|h+i+t+l+e+r|k+k+k)/i;
 const rooms = new Map(), BASE = Math.floor(Math.random() * 2 ** 30) * 65536; let nid = 1;
 const cleanName = (n, id) => { n = String(n || '').replace(/[^A-Za-z0-9_ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18); const leet = n.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[_ ]/g, ''); return n.length < 2 || BAD.test(leet) || /\d{6,}/.test(n) ? 'Explorer ' + (100 + id % 899) : n; };
-const cleanAv = a => Array.isArray(a) && a.length === LIMS.length && a.every((v, i) => Number.isInteger(v) && v >= 0 && v < LIMS[i]) ? a : null;
+const cleanAv = a => { if (Array.isArray(a) && a.length === 14) a = a.concat([0, 0, 0, 0, 0, 0]); return cleanAv2(a); };
+const cleanAv2 = a => Array.isArray(a) && a.length === LIMS.length && a.every((v, i) => Number.isInteger(v) && v >= 0 && v < LIMS[i]) ? a : null;
 const num = (v, m) => typeof v === 'number' && isFinite(v) && Math.abs(v) < m;
 const send = (ws, o) => { if (ws.readyState === 1 && ws.bufferedAmount < 65536) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cast = (r, o, not) => { const s = JSON.stringify(o); for (const c of r.c.values()) if (c !== not) send(c.ws, s); };
@@ -27,6 +29,7 @@ function hear(txt) {
   let o; try { o = JSON.parse(txt); } catch { return; } if (o.i === ME) return; const fresh = !seen.has(o.i); seen.set(o.i, Date.now());
   if (o.k === 'hello') { if (rooms.size) say({ k: 'ros', l: roster() }); } else if (o.k === 'ros') { const ids = new Set(o.l.map(x => x.id)); for (const q of [...far.values()]) if (q.i === o.i && !ids.has(q.id)) farDel(q.id); o.l.forEach(x => farAdd(o.i, x)); }
   else if (o.k === 'in') farAdd(o.i, o); else if (o.k === 'out') farDel(o.id); else if (o.k === 'av') { const q = far.get(o.id); if (q) { q.av = o.av; const r = here(q.key); if (r) cast(r, { t: 'av', id: o.id, av: o.av }); } }
+  else if (o.k === 'say') { const r = here(o.key); if (r) cast(r, { t: 'say', id: o.id, i: o.n }); }
   else if (o.k === 'mv') for (const [key, l] of o.m) { const r = here(key); for (const w of l) { const q = far.get(w[0]); if (q) q.s = w.slice(1); } if (r) cast(r, { t: 'w', w: l }); }
   else if (o.k === 'race') { const r = here(o.key); if (r) { r.race = Date.now(); for (const x of r.c.values()) x.run = o.at; cast(r, { t: 'race', at: o.at, by: o.by }); } } else if (o.k === 'fin') { const r = here(o.key); if (r) cast(r, { t: 'fin', id: o.id, n: o.n, ms: o.ms }); }
   if (fresh && o.k !== 'ros' && o.k !== 'hello' && o.k !== 'bye') say({ k: 'hello' }); if (o.k === 'bye') { seen.delete(o.i); for (const q of [...far.values()]) if (q.i === o.i) farDel(q.id); }
@@ -63,10 +66,11 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'ping') return send(ws, { t: 'pong', n: counts() });
     const r = c.room; if (!r) return;
     if (m.t === 's') { // [x,y,z,face,anim,vehicle,teleport]
-      const s = m.s; if (!Array.isArray(s) || s.length !== 7 || !num(s[0], 2000) || !num(s[1], 500) || !num(s[2], 2000) || !num(s[3], 1000) || !Number.isInteger(s[4]) || s[4] < 0 || s[4] > 10 || !Number.isInteger(s[5]) || s[5] < 0 || s[5] > 12) return;
+      const s = m.s; if (!Array.isArray(s) || s.length !== 7 || !num(s[0], 2000) || !num(s[1], 500) || !num(s[2], 2000) || !num(s[3], 1000) || !Number.isInteger(s[4]) || s[4] < 0 || s[4] > 19 || !Number.isInteger(s[5]) || s[5] < 0 || s[5] > 12) return;
       if (c.s) { const dt = Math.min(2, (now - c.at) / 1000), dist = Math.hypot(s[0] - c.s[0], s[2] - c.s[2]); if (dist > VMAX[r.type] * dt + 3) { if (s[6] === 1 && now - c.tp > 400) { c.tp = now; } else return send(ws, { t: 'fix', s: c.s }); } }
       c.s = [+s[0].toFixed(2), +s[1].toFixed(2), +s[2].toFixed(2), +s[3].toFixed(2), s[4], s[5]]; c.at = now; c.dirty = c.rd = true;
     } else if (m.t === 'av') { const av = cleanAv(m.av); if (av) { c.av = av; cast(r, { t: 'av', id: c.id, av }, c); say({ k: 'av', id: c.id, av }); } }
+    else if (m.t === 'say') { if (!Number.isInteger(m.i) || m.i < 0 || m.i >= SAYS || now - (c.sayAt || 0) < 1200) return; c.sayAt = now; cast(r, { t: 'say', id: c.id, i: m.i }, c); say({ k: 'say', key: r.key, id: c.id, n: m.i }); }
     else if (m.t === 'race' && MINRUN[r.type]) { if (now - r.race < 25000) return; r.race = now; for (const x of r.c.values()) x.run = now + 5000; cast(r, { t: 'race', at: now + 5000, by: c.name }); say({ k: 'race', key: r.key, at: now + 5000, by: c.name }); }
     else if (m.t === 'go' && MINRUN[r.type]) { if (c.run < now) c.run = now; }
     else if (m.t === 'fin' && MINRUN[r.type] && c.run) { const ms = now - c.run; c.run = 0; if (ms >= MINRUN[r.type]) { cast(r, { t: 'fin', id: c.id, n: c.name, ms }); say({ k: 'fin', key: r.key, id: c.id, n: c.name, ms }); } }

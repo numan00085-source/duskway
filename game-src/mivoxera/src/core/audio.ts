@@ -13,6 +13,7 @@ export const sfx = {
   intro: () => { tone(110, 1.6, 'sine', 0.12, 220); tone(440, 1.2, 'triangle', 0.05, 880, 0.5); }
 };
 export const sfx2 = {
+  gift: () => [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.16, 'triangle', 0.14, undefined, i * 0.07)), pop: () => tone(700, 0.07, 'sine', 0.13, 1100), snap: () => { tone(1500, 0.03, 'square', 0.08); tone(900, 0.05, 'square', 0.06, undefined, 0.06); }, pet: () => { tone(720, 0.09, 'triangle', 0.12, 980); tone(980, 0.1, 'triangle', 0.1, 1240, 0.09); },
   bounce: () => { tone(240, 0.22, 'sine', 0.2, 760); }, hit: () => { tone(160, 0.18, 'square', 0.12, 60); }, crumble: () => { tone(190, 0.2, 'sawtooth', 0.05, 80); }, place: () => tone(420, 0.06, 'triangle', 0.16, 300), erase: () => tone(260, 0.09, 'triangle', 0.14, 120), count: () => tone(520, 0.14, 'triangle', 0.18), go: () => tone(1040, 0.4, 'triangle', 0.18), door: () => { tone(180, 0.09, 'triangle', 0.16); tone(120, 0.12, 'triangle', 0.14, undefined, 0.07); }, cash: () => { tone(980, 0.08, 'triangle', 0.14); tone(1470, 0.2, 'triangle', 0.12, undefined, 0.08); }
 };
 /* continuous engine note for driving */

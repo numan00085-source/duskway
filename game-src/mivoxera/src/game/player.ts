@@ -4,7 +4,7 @@ import { sfx } from '../core/audio';
 export interface Solid { min: THREE.Vector3; max: THREE.Vector3; delta: THREE.Vector3; off?: boolean; id?: number }
 export const mkSolid = (x: number, y0: number, z: number, w: number, h: number, d: number, id?: number): Solid => ({ min: new THREE.Vector3(x - w / 2, y0, z - d / 2), max: new THREE.Vector3(x + w / 2, y0 + h, z + d / 2), delta: new THREE.Vector3(), id });
 export class Player {
-  pos = new THREE.Vector3(); vel = new THREE.Vector3(); knock = new THREE.Vector3(); grounded = false; face = 0; standing: Solid | null = null; coyote = 0; buffer = 0; hs = 0; locked = false; emote: AState | null = null; state: AState = 'idle'; teleported = false; quiet = false;
+  pos = new THREE.Vector3(); vel = new THREE.Vector3(); knock = new THREE.Vector3(); grounded = false; face = 0; standing: Solid | null = null; coyote = 0; buffer = 0; hs = 0; locked = false; emote: AState | null = null; state: AState = 'idle'; teleported = false; quiet = false; pose: AState | null = null; lift = 0;
   readonly R = 0.3; readonly H = 1.75; speed = 7; jumpV = 9.6; grav = 27;
   constructor(public avatar: Avatar | null) {}
   teleport(p: THREE.Vector3) { this.pos.copy(p); this.vel.set(0, 0, 0); this.knock.set(0, 0, 0); this.standing = null; this.grounded = false; this.teleported = true; }
@@ -12,8 +12,8 @@ export class Player {
     dt = Math.min(dt, 0.1); if (this.locked) { ax = az = 0; jump = false; } if (jump) this.buffer = 0.14; if (this.standing) this.pos.add(this.standing.delta);
     const n = Math.max(1, Math.ceil(dt * 60 - 0.01)), h = dt / n; for (let i = 0; i < n; i++) this.sub(h, ax, az, camYaw, solids, groundFn);
     const hv = this.hs, moving = hv > 0.8 && (ax !== 0 || az !== 0); if (moving || !this.grounded) this.emote = null;
-    this.state = !this.grounded && this.coyote <= 0 ? (this.vel.y > 0.5 ? 'jump' : 'fall') : moving ? (hv > 4.6 ? 'run' : 'walk') : this.emote ?? 'idle';
-    if (this.avatar) { this.avatar.root.position.copy(this.pos); this.avatar.root.rotation.y = this.face; this.avatar.update(dt, this.state, hv); }
+    this.state = this.pose ? this.pose : !this.grounded && this.coyote <= 0 ? (this.vel.y > 0.5 ? 'jump' : 'fall') : moving ? (hv > 4.6 ? 'run' : 'walk') : this.emote ?? 'idle';
+    if (this.avatar) { this.avatar.root.position.copy(this.pos); this.avatar.root.position.y += this.lift; this.avatar.root.rotation.y = this.face; this.avatar.update(dt, this.state, hv); }
   }
   private sub(dt: number, ax: number, az: number, camYaw: number, solids: Solid[], groundFn?: (x: number, z: number) => number | null) {
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), tx = (rx * ax - fx * az) * this.speed, tz = (rz * ax - fz * az) * this.speed, ac = this.grounded ? 14 : 6.5;

@@ -127,9 +127,9 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
     for (let i = 0; i < N; i++) { const q = sd[i], k = (q[1] + t * q[3]) % 1, e = (1 - k) * (1 - k) * q[2] + 0.3, a = q[0] + k * 5 + t * 0.1; sp[i * 3] = Math.cos(a) * e; sp[i * 3 + 1] = 5.4 + Math.sin(a) * e * 0.72; sp[i * 3 + 2] = -2.7 + (1 - k) * (1 - k) * 9 * Math.sin(q[0] * 3); } pg.attributes.position.needsUpdate = true;
     { const k = (t * 0.28 + 0.35) % 1, e = Math.min(1, k / 0.3); shoot.position.set(-70 + e * 150, 78 - e * 34, -200); shoot.rotation.z = -0.22; (shoot.material as THREE.MeshBasicMaterial).opacity = k < 0.3 ? Math.sin(k / 0.3 * Math.PI) : 0; }
     const tgt = Math.min(goal, skip ? 100 : t / DUR * 100); sm2 += (tgt - sm2) * Math.min(1, dt * 5); pr = goal >= 100 && (skip || t >= DUR) ? 100 : sm2; bar.style.width = knob.style.left = pr.toFixed(1) + '%';
-    renderer.render(scene, cam);
+    renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam);
   };
-  const draw = () => { raf = requestAnimationFrame(draw); const n = performance.now(), raw = (n - last) / 1000; last = n; frame(Math.min(0.12, raw)); if (raw < 0.5 && t > 0.6) { slow += raw; if (++fr === 45) { if (45 / slow < 32 && renderer.getPixelRatio() > 0.7) { renderer.setPixelRatio(Math.max(0.7, renderer.getPixelRatio() * 0.78)); } slow = fr = 0; } } };
+  const draw = () => { raf = requestAnimationFrame(draw); const n = performance.now(), raw = (n - last) / 1000; last = n; frame(Math.min(0.12, raw)); if (raw < 0.5 && t > 0.6) { slow += raw; if (++fr === 45) { if (45 / slow < 30 && renderer.getPixelRatio() > 1) renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() * 0.78)); slow = fr = 0; } } };
   renderer.compile(scene, cam); (window as unknown as { __ld: unknown }).__ld = { frame, pause: () => cancelAnimationFrame(raf), get t() { return t; }, set t(v: number) { t = v; } }; last = performance.now(); draw();
   const fast = /[?&]fast=1/.test(location.search) && !/[?&]film=1/.test(location.search);
   const doSkip = () => { if (ready && t > 0.4) { skip = true; } }; skipB.onclick = doSkip; addEventListener('keydown', doSkip);

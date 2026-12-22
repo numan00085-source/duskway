@@ -54,7 +54,7 @@
   if(!want&&get(key))return;
   var t0=Date.now();
   (function tick(){
-    if(card)return;var w=Date.now()-t0;
+    if(card){if(D.querySelector('.player iframe'))closeCard();else setTimeout(tick,400);return}var w=Date.now()-t0;
     if(!busy()){
       if(want&&(can()||w>5000)){offer();return}
       if(!want&&w>2500&&can()){offer();return}
