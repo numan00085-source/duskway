@@ -224,7 +224,14 @@ function drawTerrain(camx,camy,t){var x0=camx-W/2/U-1,x1=camx+W/2/U+1;
 function w2s(x,y,camx,camy){return[W/2+(x-camx)*U,H*.6+(camy-y)*U]}
 function drawWheel(cx,cy,r,spin){ctx.save();ctx.translate(cx,cy);var sg=ctx.createRadialGradient(0,0,r*.6,0,0,r*1.05);sg.addColorStop(0,'#1a1816');sg.addColorStop(1,'#050505');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.save();ctx.rotate(spin);ctx.fillStyle='#2a2623';var n=18;for(var i=0;i<n;i++){var a=i*TAU/n;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(r*.78,-r*.1);ctx.lineTo(r*1.02,-r*.14);ctx.lineTo(r*1.02,r*.14);ctx.lineTo(r*.78,r*.1);ctx.fill();ctx.restore()}ctx.restore();ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=r*.07;ctx.beginPath();ctx.arc(0,0,r*.88,-2.6,-.7);ctx.stroke();ctx.fillStyle='#14110f';ctx.beginPath();ctx.arc(0,0,r*.74,0,TAU);ctx.fill();ctx.save();ctx.rotate(spin);var rg=ctx.createRadialGradient(-r*.2,-r*.2,0,0,0,r*.6);rg.addColorStop(0,'#f4f4f8');rg.addColorStop(.5,'#b0b4c0');rg.addColorStop(1,'#5a5e6c');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,r*.6,0,TAU);ctx.fill();ctx.fillStyle='#2a2e3a';for(var j=0;j<6;j++){var b=j*TAU/6;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r*.56,b+.18,b+.9);ctx.closePath();ctx.fill()}ctx.fillStyle='#c8ccd6';ctx.beginPath();ctx.arc(0,0,r*.2,0,TAU);ctx.fill();ctx.fillStyle='#e8531c';ctx.beginPath();ctx.arc(0,0,r*.09,0,TAU);ctx.fill();ctx.fillStyle='#e8e8f0';for(var k=0;k<8;k++){var q=k*TAU/8;ctx.beginPath();ctx.arc(Math.cos(q)*r*.6,Math.sin(q)*r*.6,r*.035,0,TAU);ctx.fill()}ctx.restore();ctx.fillStyle='rgba(120,80,40,.35)';ctx.beginPath();ctx.arc(0,0,r,0.2,2.4);ctx.arc(0,0,r*.82,2.4,.2,true);ctx.fill();ctx.restore()}
 function tube(x1,y1,x2,y2,w){ctx.strokeStyle='#15151a';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=w*.28;ctx.beginPath();ctx.moveTo(x1-w*.14,y1-w*.14);ctx.lineTo(x2-w*.14,y2-w*.14);ctx.stroke()}
-function drawDriver(){ctx.save();ctx.translate(-.3,-.15);
+function drawDriverArm(){ctx.save();ctx.translate(-.3,.12);
+ // arm
+ var ag=ctx.createLinearGradient(-.3,-.8,.4,-.5);ag.addColorStop(0,'#3a52f0');ag.addColorStop(1,'#1f2fb0');ctx.fillStyle=ag;ctx.strokeStyle='#121a66';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(-.28,-.84);ctx.quadraticCurveTo(.05,-.62,.34,-.7);ctx.lineTo(.3,-.52);ctx.quadraticCurveTo(0,-.46,-.32,-.64);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#d89466';ctx.beginPath();ctx.ellipse(.36,-.62,.1,.09,0,0,TAU);ctx.fill();
+ // wheel
+ ctx.strokeStyle='#15151a';ctx.lineWidth=.07;ctx.beginPath();ctx.ellipse(.42,-.62,.08,.3,.5,0,TAU);ctx.stroke();
+ ctx.restore()}
+function drawDriver(){ctx.save();ctx.translate(-.3,.12);
  // seat
  var sg=ctx.createLinearGradient(-.4,-.7,.1,0);sg.addColorStop(0,'#2a2a30');sg.addColorStop(1,'#0e0e12');ctx.fillStyle=sg;ctx.beginPath();ctx.roundRect(-.72,-.72,.34,.8,.1);ctx.fill();
  // torso hoodie
@@ -232,16 +239,12 @@ function drawDriver(){ctx.save();ctx.translate(-.3,-.15);
  ctx.fillStyle='#2a3cc8';ctx.beginPath();ctx.ellipse(-.48,-.88,.2,.14,.3,0,TAU);ctx.fill();ctx.stroke();
  ctx.strokeStyle='#cfe84a';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(-.1,-.78);ctx.lineTo(-.08,-.55);ctx.stroke();
  ctx.fillStyle='#b8f23a';ctx.font='900 .15px Arial';ctx.fillText('cyber!',-.4,-.4);
- // arm
- var ag=ctx.createLinearGradient(-.3,-.8,.4,-.5);ag.addColorStop(0,'#3a52f0');ag.addColorStop(1,'#1f2fb0');ctx.fillStyle=ag;ctx.strokeStyle='#121a66';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(-.28,-.84);ctx.quadraticCurveTo(.05,-.62,.34,-.7);ctx.lineTo(.3,-.52);ctx.quadraticCurveTo(0,-.46,-.32,-.64);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#d89466';ctx.beginPath();ctx.ellipse(.36,-.62,.1,.09,0,0,TAU);ctx.fill();
- // wheel
- ctx.strokeStyle='#15151a';ctx.lineWidth=.07;ctx.beginPath();ctx.ellipse(.42,-.62,.08,.3,.5,0,TAU);ctx.stroke();
  // neck + head
  ctx.fillStyle='#c08458';ctx.fillRect(-.3,-1.02,.14,.16);
  var fg=ctx.createRadialGradient(-.1,-1.2,0,-.2,-1.14,.34);fg.addColorStop(0,'#e8a874');fg.addColorStop(1,'#c58458');ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(-.2,-1.16,.27,.3,0,0,TAU);ctx.fill();
  // curly hair back
- ctx.fillStyle='#24160f';for(var i=0;i<9;i++){var a=Math.PI*.5+i*.32;ctx.beginPath();ctx.arc(-.2+Math.cos(a)*.27,-1.18+Math.sin(a)*.27*1.05,.1,0,TAU);ctx.fill()}
+ ctx.fillStyle='#24160f';for(var i=0;i<8;i++){var a=Math.PI*(.62+i*.095);ctx.beginPath();ctx.arc(-.2+Math.cos(a)*.3,-1.2+Math.sin(a)*.3*-1,.1,0,TAU);ctx.fill()}
+ ctx.beginPath();ctx.arc(-.42,-1.12,.09,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(-.4,-1.0,.08,0,TAU);ctx.fill();
  // ear
  ctx.fillStyle='#b87a50';ctx.beginPath();ctx.ellipse(-.3,-1.12,.06,.08,0,0,TAU);ctx.fill();
  // cap dome + brim + strap
@@ -266,6 +269,7 @@ function drawCar(camx,camy,t){var p=w2s(car.x,car.y,camx,camy);ctx.save();ctx.tr
  ctx.fillStyle='#17171c';ctx.beginPath();ctx.roundRect(-1.55,.02,3.2,.26,.06);ctx.fill();
  // wheel arches
  [PTS[0],PTS[1]].forEach(function(pt){var wy=-pt.y+(pt.L-car.comp[PTS.indexOf(pt)]-pt.r);ctx.fillStyle='#0a0a0e';ctx.beginPath();ctx.arc(pt.x,wy,.66,Math.PI,TAU);ctx.lineTo(pt.x+.66,.1);ctx.lineTo(pt.x-.66,.1);ctx.fill()});
+ drawDriver();
  // body
  var bg=ctx.createLinearGradient(0,-.85,0,.3);bg.addColorStop(0,'#ff8a4a');bg.addColorStop(.35,'#ec5a1e');bg.addColorStop(.75,'#b73a10');bg.addColorStop(1,'#7a2408');
  ctx.fillStyle=bg;ctx.strokeStyle='#2a0e04';ctx.lineWidth=.045;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-1.62,.14);ctx.lineTo(-1.64,-.5);ctx.lineTo(-1.1,-.62);ctx.lineTo(-.62,-.6);ctx.lineTo(.4,-.6);ctx.lineTo(.5,-.58);ctx.lineTo(1.38,-.52);ctx.quadraticCurveTo(1.66,-.46,1.72,-.2);ctx.lineTo(1.72,.12);ctx.lineTo(1.5,.24);ctx.lineTo(-1.4,.24);ctx.closePath();ctx.fill();ctx.stroke();
@@ -285,8 +289,7 @@ function drawCar(camx,camy,t){var p=w2s(car.x,car.y,camx,camy);ctx.save();ctx.tr
  ctx.strokeStyle='#17171c';ctx.lineWidth=.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(1.72,-.38);ctx.quadraticCurveTo(1.98,-.2,1.9,.1);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(1.74,-.4);ctx.quadraticCurveTo(1.99,-.22,1.91,.04);ctx.stroke();
  // spare tire
  ctx.save();ctx.translate(-1.86,-.34);ctx.scale(1/U,1/U);drawWheel(0,0,.34*U,0);ctx.restore();
- // driver
- drawDriver();
+ drawDriverArm();
  // windshield & cage
  ctx.fillStyle='rgba(150,205,240,.4)';ctx.strokeStyle='#15151a';ctx.lineWidth=.07;ctx.beginPath();ctx.moveTo(.42,-.6);ctx.lineTo(.2,-1.38);ctx.lineTo(.3,-1.4);ctx.lineTo(.62,-.58);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(.4,-.7);ctx.lineTo(.3,-1.1);ctx.lineTo(.36,-1.1);ctx.lineTo(.48,-.7);ctx.fill();
  tube(-1.0,-.6,-.9,-1.6,.09);tube(-.9,-1.6,.2,-1.62,.09);tube(.2,-1.62,.3,-1.4,.07);tube(-.4,-1.61,-.4,-.62,.07);tube(-.9,-1.2,-.4,-1.24,.05);
