@@ -1,1 +1,0 @@
-export const SKIN = {"opF": [492, 1364], "opB": [511, 1366], "enF": [537, 1369], "enB": [594, 1368], "blF": [753, 1333], "blB": [783, 1303], "sdF": [613, 1371], "sdB": [589, 1366]} as Record<string, [number, number]>;
