@@ -266,3 +266,4 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 
 .vfb .vfbox{margin:10px 0;line-height:0;background:#0b0f1d;border-radius:10px;overflow:hidden}
 .vfb button{margin-top:4px}
+.pbar .pfs{margin-left:auto;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
