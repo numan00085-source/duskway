@@ -877,5 +877,58 @@
   "embed": "embed/dune-climber/index.html",
   "credits": "Created by Duskway.",
   "orient": "any"
+ },
+ {
+  "slug": "starfall-survivors",
+  "title": "Starfall Survivors",
+  "short": "Arena survivor shooter",
+  "tagline": "Survive the alien night until dawn. Your blaster fires on its own, so move, dodge meteors, grab gems, level up and unlock star blades, lightning and nova bursts.",
+  "category": "action",
+  "badges": [
+   "Survivor",
+   "Auto-fire",
+   "Sound"
+  ],
+  "controls": [
+   [
+    "Move",
+    "WASD or Arrow keys"
+   ],
+   [
+    "Pick an upgrade",
+    "Click a card or press 1, 2 or 3"
+   ],
+   [
+    "Phones and tablets",
+    "Touch and drag anywhere to move"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Move around while your blaster fires automatically at the nearest enemy. Collect glowing gems to level up and choose an upgrade each time."
+   ],
+   [
+    "What are the red circles?",
+    "They warn that a meteor is about to land. Step out of the circle before it hits. Meteors also damage enemies."
+   ],
+   [
+    "How do I win?",
+    "Survive until the 10:00 mark when dawn breaks. A Meteor Titan boss arrives every 3 minutes."
+   ],
+   [
+    "Is the music a recording?",
+    "No. The beat, bass and melody are played live by a built-in synthesizer. Use the speaker button to mute."
+   ],
+   [
+    "Is Starfall Survivors free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/starfall-survivors-thumb.jpg",
+  "hero": "assets/games/starfall-survivors-hero.jpg",
+  "embed": "embed/starfall-survivors/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
  }
 ]
