@@ -707,12 +707,12 @@
   "slug": "frostline",
   "title": "Frostline",
   "short": "Downhill fox sled rush",
-  "tagline": "Ride a fox on a sled down a glowing dusk mountain. Dodge pines, rocks and snowmen, grab gifts, launch off ramps and hit ice for a speed rush. How far can you slide?",
+  "tagline": "Ride a fox in a Santa hat down a glowing Christmas mountain. Dodge pines, rocks and snowmen, grab gifts to earn in-game dollars, launch off ramps and hit ice for a speed rush, all to a festive soundtrack.",
   "category": "action",
   "badges": [
    "3D",
-   "Endless runner",
-   "Mobile friendly"
+   "Christmas",
+   "Endless runner"
   ],
   "controls": [
    [
@@ -730,16 +730,20 @@
   ],
   "faq": [
    [
-    "How do I get a high score?",
-    "Distance counts, and every gift is worth 25 m. Ramps make gifts in the air easy to grab, and ice patches boost your speed."
+    "How do I earn dollars?",
+    "Grab gifts on the slope: red gifts are worth $5, blue $10 and gold $25. Your in-game wallet is saved in your browser. It is game money only, not real money."
    ],
    [
     "What ends a run?",
-    "Hitting a tree, rock or snowman. Jump over low rocks with a ramp."
+    "Hitting a tree, rock or snowman. Ramps let you jump over low rocks."
    ],
    [
     "Does it work on phones?",
     "Yes. Drag anywhere on the screen to steer."
+   ],
+   [
+    "Is the music a recording?",
+    "No. The carols are public-domain tunes played by a built-in synthesizer. Use the speaker button to mute."
    ],
    [
     "Is Frostline free?",
