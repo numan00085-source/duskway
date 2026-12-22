@@ -254,3 +254,7 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 .ad-sky .ad.on{margin:0}
 @media(max-width:1000px){.ad-sky{display:none}}
 @media(min-width:1001px){.prose:has(.ad-sky) table{width:calc(100% - 184px)}}
+
+.ad-468{clear:both;margin:18px 0;text-align:center}
+.ad-468 .ad.on{margin:0 auto}
+@media(max-width:540px){.ad-468{display:none}}
