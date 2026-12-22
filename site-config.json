@@ -83,7 +83,8 @@
     "tiny-defense": 10,
     "quartet-clash": 30,
     "frostline": 6,
-    "rooftop-rush": 6
+    "rooftop-rush": 6,
+      "dune-climber": 6
    },
    "rounds_by": {
     "hoop-rush": 2,
@@ -101,7 +102,8 @@
     "quartet-clash": 1,
     "dusk-pass": 1,
     "frostline": 2,
-    "rooftop-rush": 2
+    "rooftop-rush": 2,
+      "dune-climber": 2
    }
   },
   "monetag_inpage": {

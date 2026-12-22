@@ -820,5 +820,62 @@
   "embed": "embed/rooftop-rush/index.html",
   "credits": "Created by Duskway.",
   "orient": "any"
+ },
+ {
+  "slug": "dune-climber",
+  "title": "Dune Climber",
+  "short": "Desert hill-climb driving",
+  "tagline": "Drive a rugged buggy over sunset desert dunes. Hold the gas, grab coins and fuel cans, land flips for bonus coins and upgrade your engine, tank and tires.",
+  "category": "action",
+  "badges": [
+   "Physics",
+   "Hill climb",
+   "Sound"
+  ],
+  "controls": [
+   [
+    "Gas",
+    "Arrow Right, D or Arrow Up"
+   ],
+   [
+    "Brake / reverse",
+    "Arrow Left, A or Arrow Down"
+   ],
+   [
+    "Tilt in the air",
+    "Gas tilts back, brake tilts forward"
+   ],
+   [
+    "Phones and tablets",
+    "Hold the GAS and BRAKE pedals on screen"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Hold gas to climb and brake to slow down. Keep an eye on the fuel bar and grab red fuel cans. You crash if you land on your roof."
+   ],
+   [
+    "How do flips work?",
+    "In the air, gas spins the car backward and brake spins it forward. Land on your wheels after a full rotation to earn bonus coins."
+   ],
+   [
+    "What do the upgrades do?",
+    "Engine adds power, Fuel Tank makes your fuel last longer and Tires give more grip. Buy them on the title screen with the coins you collect."
+   ],
+   [
+    "Is the music a recording?",
+    "No. The beat, bass and melody are played live by a built-in synthesizer. Use the speaker button to mute."
+   ],
+   [
+    "Is Dune Climber free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/dune-climber-thumb.jpg",
+  "hero": "assets/games/dune-climber-hero.jpg",
+  "embed": "embed/dune-climber/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
  }
 ]
