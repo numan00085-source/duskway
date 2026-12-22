@@ -30,6 +30,7 @@ wss.on('connection', (ws, req) => {
     const now = Date.now(); c.tok = Math.min(40, c.tok + (now - c.last) * 0.025); c.last = now; if (--c.tok < 0) { if (c.tok < -80) ws.close(1008, 'rate'); return; }
     let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return; c.seen = now;
     if (m.t === 'join') { if (!Object.prototype.hasOwnProperty.call(ROOMS, m.room)) return; const av = cleanAv(m.av); if (!av) return; c.av = av; c.name = cleanName(m.n, c.id); return join(c, m.room); }
+    if (m.t === 'ping') return send(ws, { t: 'pong', n: counts() });
     const r = c.room; if (!r) return;
     if (m.t === 's') { // [x,y,z,face,anim,vehicle,teleport]
       const s = m.s; if (!Array.isArray(s) || s.length !== 7 || !num(s[0], 2000) || !num(s[1], 500) || !num(s[2], 2000) || !num(s[3], 1000) || !Number.isInteger(s[4]) || s[4] < 0 || s[4] > 10 || !Number.isInteger(s[5]) || s[5] < 0 || s[5] > 12) return;
@@ -39,7 +40,6 @@ wss.on('connection', (ws, req) => {
     else if (m.t === 'race' && MINRUN[r.type]) { if (now - r.race < 25000) return; r.race = now; for (const x of r.c.values()) x.run = now + 5000; cast(r, { t: 'race', at: now + 5000, by: c.name }); }
     else if (m.t === 'go' && MINRUN[r.type]) { if (c.run < now) c.run = now; }
     else if (m.t === 'fin' && MINRUN[r.type] && c.run) { const ms = now - c.run; c.run = 0; if (ms >= MINRUN[r.type]) cast(r, { t: 'fin', id: c.id, n: c.name, ms }); }
-    else if (m.t === 'ping') send(ws, { t: 'pong', n: counts() });
   });
   ws.on('close', () => leave(c)); ws.on('error', () => leave(c));
 });
