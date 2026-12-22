@@ -64,7 +64,7 @@ export function startLobby(): Promise<'training'> {
     const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffe0b0, size: 0.03, transparent: true, opacity: 0.6 })); scene.add(dust);
     // ---- character ----
     const ch = new Character(p.loadout); scene.add(ch.root); let yaw = 0.25, targetYaw = 0.25, dragging = false, lastX = 0, idleSpin = 0, anim: 'idle' | 'victory' = 'idle';
-    function equip(i: number) { weaponIdx = i; ch.setWeapon(buildWeapon(W_ORDER[i])); }
+    function equip(i: number) { weaponIdx = i; ch.setWeapon(p.loadout.outfit >= 5 ? null : buildWeapon(W_ORDER[i])); }
     equip(2);
     // ---- UI ----
     const ui = el(`<div class="scr" id="lobby"></div>`); app().appendChild(ui);
