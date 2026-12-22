@@ -146,6 +146,19 @@ export class Character {
       pm(new THREE.BoxGeometry(0.14, 0.14, 0.14), kn, 0, -0.41, -0.01);
     };
     leg(-1); leg(1);
+    // extra relief so armour, hood, hair and boots have real depth
+    if (op) {
+      pm(new THREE.SphereGeometry(0.112, 14, 10), this.head, 0, 0.035, -0.012).scale.set(1.0, 0.8, 1.04);
+      pm(new THREE.TorusGeometry(0.1, 0.05, 10, 20), this.torso, 0, 0.56, -0.01).rotation.x = Math.PI / 2 - 0.3;
+      const hz = pm(new THREE.BoxGeometry(0.075, 0.46, 0.03), this.torso, 0.02, 0.34, 0.145); hz.rotation.z = 0.6;
+      pm(new THREE.BoxGeometry(0.16, 0.12, 0.03), this.torso, 0.13, 0.46, 0.125).rotation.z = -0.25;
+      for (const sx of [-1, 1]) { pm(new THREE.BoxGeometry(0.065, 0.15, 0.1), this.hips, sx * 0.215, -0.2, 0.02) }
+    } else {
+      pm(new THREE.BoxGeometry(0.16, 0.34, 0.04), this.torso, 0, 0.36, 0.13);
+      pm(new THREE.BoxGeometry(0.5, 0.06, 0.28), this.torso, 0, 0.02, 0.0);
+      for (const sx of [-1, 1]) { pm(new THREE.BoxGeometry(0.07, 0.11, 0.07), this.hips, sx * 0.23, 0.0, 0.0); pm(new THREE.BoxGeometry(0.075, 0.12, 0.08), this.hips, sx * 0.215, -0.12, 0.06); }
+    }
+    for (const side of [-1, 1]) { const kn = side < 0 ? this.knL : this.knR; pm(new THREE.BoxGeometry(op ? 0.12 : 0.115, 0.3, 0.05), kn, 0, -0.22, 0.062); pm(new THREE.BoxGeometry(op ? 0.15 : 0.145, 0.07, 0.19), kn, 0, -0.5, 0.06); }
     // rest-pose projection data: every vertex remembers where it sits in the standing photo pose
     this.shL.rotation.set(0, 0, this.rz); this.shR.rotation.set(0, 0, -this.rz); this.root.updateMatrixWorld(true);
     const meshes: THREE.Mesh[] = []; this.root.traverse(o => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material !== undefined) meshes.push(o as THREE.Mesh); });
