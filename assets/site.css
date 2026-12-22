@@ -263,3 +263,6 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 .nat.on{margin:6px 0;height:auto;overflow:visible;visibility:visible}
 .nat small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b78b95;margin-bottom:4px;text-align:center}
 .block .nat{margin-top:16px}
+
+.vfb .vfbox{margin:10px 0;line-height:0;background:#0b0f1d;border-radius:10px;overflow:hidden}
+.vfb button{margin-top:4px}

@@ -82,6 +82,22 @@
         "classic-solitaire": 8,
         "tiny-defense": 10,
         "quartet-clash": 30
+      },
+      "rounds_by": {
+        "hoop-rush": 2,
+        "sky-stack": 3,
+        "orb-pop": 2,
+        "spot-kick": 3,
+        "neon-breaker": 2,
+        "hue-sort": 3,
+        "merge-orbit": 2,
+        "daily-grid": 2,
+        "mine-field": 2,
+        "classic-solitaire": 1,
+        "tiny-defense": 1,
+        "night-highway": 2,
+        "quartet-clash": 1,
+        "dusk-pass": 1
       }
     },
     "monetag_inpage": {

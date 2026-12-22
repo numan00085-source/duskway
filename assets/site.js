@@ -144,11 +144,22 @@
       function end(noad){if(done)return;done=true;p.__adwait=false;p.classList.remove('adhold');box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
       if(PG){
         var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;p.__adwait=true;p.classList.add('adhold');
-        function run(){pgShow(function(noad){
+        function fallback(cb){
+          var s=cfg.slots&&cfg.slots.rectangle;if(!s||!s.key||!s.src){cb();return}
+          var fb=document.createElement('div');fb.className='vbreak vfb';fb.style.zIndex=31;
+          fb.innerHTML='<div class="vl">AD &middot; your game is paused</div><div class="vfbox"></div><button disabled>Continue in 5</button>';
+          var fr=document.createElement('iframe');fr.width=s.w;fr.height=s.h;fr.setAttribute('scrolling','no');fr.title='Advertisement';
+          fr.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
+          fb.querySelector('.vfbox').appendChild(fr);p.appendChild(fb);
+          var btn=fb.querySelector('button'),sec=5,t=setInterval(function(){sec--;if(sec>0)btn.textContent='Continue in '+sec;else{clearInterval(t);btn.disabled=false;btn.textContent='Continue'}},1000);
+          btn.onclick=function(){if(btn.disabled)return;fb.remove();cb()}}
+        function run(){pgShow(function(noad0){
+          if(noad0===true)fallback(function(){after(noad0)});else after(noad0)});
+          function after(noad){
           if(!wasFs){end(noad);return}
           var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;
           r.innerHTML='<div class="vl">'+(noad===true?'BACK TO THE GAME':'AD FINISHED')+'</div><button>Continue in fullscreen</button>';
-          p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}})}
+          p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}}}
         if(wasFs){
           var L2=function(m){try{console.log('[Duskway ads]',m)}catch(e){}},tries=0,fsOf=function(){return document.fullscreenElement||document.webkitFullscreenElement};
           (function tryExit(){
@@ -172,9 +183,11 @@
       }
     }
     function pick_(u){return xml(u).then(function(d){return pick(d,0)})}
-    // match-end ad break: games post {dw:'match'} when a match ends and the player starts the next one
-    var lastM=0;addEventListener('message',function(e){var d=e.data;if(!d||d.dw!=='match')return;var p=document.querySelector('.player');if(!p||!p.querySelector('iframe')||e.source!==p.querySelector('iframe').contentWindow)return;
-      var now=Date.now();if(now-lastM<45000||busy)return;lastM=now;showBreak(p)});
+    // round-end ad break: games post {dw:'round'} (or {dw:'match'}) when a round ends; every Nth finished round gets an ad (N per game in rounds_by)
+    var lastM=0,rcount={};
+    addEventListener('message',function(e){var d=e.data;if(!d||(d.dw!=='round'&&d.dw!=='match'))return;var p=document.querySelector('.player');if(!p||!p.querySelector('iframe')||e.source!==p.querySelector('iframe').contentWindow)return;
+      var sl=p.getAttribute('data-slug'),n=Math.max(1,+((V.rounds_by||{})[sl])||2);rcount[sl]=(rcount[sl]||0)+1;
+      if(rcount[sl]<n||busy)return;var now=Date.now();if(now-lastM<45000)return;rcount[sl]=0;lastM=now;showBreak(p)});
     setInterval(function(){
       var p=document.querySelector('.player');if(!p||document.hidden||busy)return;
       var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0&&ok.indexOf('*')<0)return;

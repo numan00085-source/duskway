@@ -224,6 +224,12 @@ for _f in glob.glob("embed/*/index.html"):
     _h2=_re.sub(r"(<head[^>]*>)",r'\1<script src="/assets/dwgame.js"></script>',_h,count=1,flags=_re.I)
     if _h2==_h: _h2='<script src="/assets/dwgame.js"></script>'+_h
     open(_f,"w").write(_h2)
+for _f in glob.glob("embed/*/index.html"):
+    _h=open(_f).read()
+    if "/assets/dwround.js" in _h or "quartet-clash" in _f: continue
+    _h2=_re.sub(r"(<head[^>]*>)",r'\1<script src="/assets/dwround.js"></script>',_h,count=1,flags=_re.I)
+    if _h2==_h: _h2='<script src="/assets/dwround.js"></script>'+_h
+    open(_f,"w").write(_h2)
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
 open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
 os.makedirs("api",exist_ok=True); json.dump([g["slug"] for g in GAMES],open("api/_slugs.json","w"))
@@ -235,6 +241,9 @@ _problems=[]; _rows=[]
 for _g in GAMES:
     _s=_g["slug"]
     if "ad_every" in _g: _eb[_s]=int(_g["ad_every"])      # optional per-game override in games.json (minutes)
+    _rb=_v.setdefault("rounds_by",{})
+    if "ad_rounds" in _g: _rb[_s]=int(_g["ad_rounds"])      # optional per-game override: show an ad every N finished rounds
+    _rb.setdefault(_s,2)
     _eb.setdefault(_s,_dflt)                                # new game with no setting -> site default, automatically
     if _sl and "*" not in _sl and _s not in _sl: _sl.append(_s)
     _ef=_g["embed"] if _g["embed"].endswith(".html") else _g["embed"].rstrip("/")+"/index.html"
@@ -242,6 +251,7 @@ for _g in GAMES:
     try: _eh=open(_ef).read()
     except Exception: _problems.append(f"{_s}: embed file {_ef} missing"); continue
     _shim=("/assets/dwgame.js" in _eh) or (_s in OWN_PAUSE and "dw" in _eh+open(os.path.join(os.path.dirname(_ef),"game.js")).read() if os.path.exists(os.path.join(os.path.dirname(_ef),"game.js")) else False)
+    if "/assets/dwround.js" not in _eh and _s!="quartet-clash": _problems.append(f"{_s}: round-end detector missing (dwround.js)")
     if not _shim: _problems.append(f"{_s}: no ad-pause handler (dwgame.js missing)")
     _pp=open(f"play/{_s}/index.html").read() if os.path.exists(f"play/{_s}/index.html") else ""
     if _pp.count('data-ad')<3: _problems.append(f"{_s}: play page needs >=3 banner slots (sticky, under player, before More games)")
