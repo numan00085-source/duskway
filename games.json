@@ -707,12 +707,12 @@
   "slug": "frostline",
   "title": "Frostline",
   "short": "Downhill fox sled rush",
-  "tagline": "Ride a fox in a Santa hat down a glowing Christmas mountain. Dodge pines, rocks and snowmen, grab gifts to earn in-game dollars, launch off ramps and hit ice for a speed rush, all to a festive soundtrack.",
+  "tagline": "Ride a fox in a Santa hat through 100 Christmas levels, each in a brand-new snowy place. Dodge pines, rocks and snowmen, grab gifts to earn in-game dollars, and from level 51 take off and fly like Santa with reindeer.",
   "category": "action",
   "badges": [
    "3D",
-   "Christmas",
-   "Endless runner"
+   "100 levels",
+   "Christmas"
   ],
   "controls": [
    [
@@ -720,22 +720,30 @@
     "Arrow keys or A / D"
    ],
    [
-    "Steer on touch screens",
-    "Drag your finger left or right"
+    "Climb / dive (flying levels 51+)",
+    "Arrow Up / Down or W / S"
    ],
    [
-    "Start / slide again",
+    "Steer on touch screens",
+    "Drag your finger (up and down too when flying)"
+   ],
+   [
+    "Start / next level",
     "Space or Enter"
    ]
   ],
   "faq": [
    [
-    "How do I earn dollars?",
-    "Grab gifts on the slope: red gifts are worth $5, blue $10 and gold $25. Your in-game wallet is saved in your browser. It is game money only, not real money."
+    "How many levels are there?",
+    "100. Every level is a different Christmas place, and each gets harder after level 10. Finish a level to unlock the next."
    ],
    [
-    "What ends a run?",
-    "Hitting a tree, rock or snowman. Ramps let you jump over low rocks."
+    "How do I earn dollars?",
+    "Grab gifts: red gifts are worth $5, blue $10 and gold $25. You also get a bonus for finishing a level. The wallet is saved in your browser and is game money only, not real money."
+   ],
+   [
+    "What happens at level 51?",
+    "You take off! From level 51 your sled flies with reindeer and you steer up and down to dodge storm clouds, icicles and giant baubles."
    ],
    [
     "Does it work on phones?",
