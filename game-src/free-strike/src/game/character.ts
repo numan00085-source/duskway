@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { tx } from '../core/textures';
 import type { Loadout } from '../core/store';
 import jacketUrl from '../img/jacket.jpg';
+import coatUrl from '../img/coat.jpg';
 export const OUTFITS = [
   { name: 'Midnight Ops', main: 0x2f4a82, sec: 0x1b2a4c, accent: 0x22e4ff },
   { name: 'Desert Fox', main: 0x8a6c3c, sec: 0x5a4624, accent: 0xffb02e },
   { name: 'Forest Ranger', main: 0x3a5a36, sec: 0x26391f, accent: 0xb8ff6a },
   { name: 'Crimson Edge', main: 0x4a1a22, sec: 0x1c0a0e, accent: 0xff4a5a },
   { name: 'Arctic Wolf', main: 0xcfd8e4, sec: 0x8a96a8, accent: 0x5ab0ff },
-  { name: 'Vortex Operative', main: 0xb02a2a, sec: 0x1a1c22, accent: 0x3aff7a }
+  { name: 'Vortex Operative', main: 0xb02a2a, sec: 0x1a1c22, accent: 0x3aff7a },
+  { name: 'Shadow Enforcer', main: 0x2b3140, sec: 0x14161b, accent: 0xa05aff }
 ];
 export const HELMETS = ['Tactical Visor', 'Headset Beanie', 'Field Cap', 'Hooded Mask'];
 export const BACKS = ['Assault Pack', 'Radio Pack', 'Jet Frame', 'None'];
@@ -31,6 +33,7 @@ export class Character {
     const keepW = this.weapon; if (keepW) keepW.parent?.remove(keepW);
     while (this.hips.children.length) this.hips.remove(this.hips.children[0]);
     this.accentMats = [];
+    if (lo.outfit === 6) { this.buildEnforcer(lo); if (keepW) this.hand.add(keepW); return; }
     if (lo.outfit === 5) { this.buildOperative(lo); if (keepW) this.hand.add(keepW); return; }
     const O = OUTFITS[lo.outfit % OUTFITS.length], acc = ACCENTS[lo.accent % ACCENTS.length];
     const main = this.mat(O.main), sec = this.mat(O.sec), glove = this.mat(GLOVES[lo.gloves % 4], 'fabric', 0.6), boot = this.mat(BOOTS[lo.boots % 4], 'fabric', 0.55);
@@ -169,13 +172,81 @@ export class Character {
     this.add(T, new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), green, 0, 0.42, -0.28).rotation.x = Math.PI / 2;
     for (const sx of [-1, 1]) { this.add(T, new THREE.CylinderGeometry(0.004, 0.004, 0.34, 5), black, sx * 0.13, 0.7, -0.2); this.add(T, new THREE.BoxGeometry(0.09, 0.07, 0.1), black, sx * 0.14, 0.3, -0.2); }
     // companion drone
-    while (this.drone.children.length) this.drone.remove(this.drone.children[0]);
+    this.root.add(this.drone); while (this.drone.children.length) this.drone.remove(this.drone.children[0]);
     const grey = new THREE.MeshStandardMaterial({ color: 0x59636b, roughness: 0.4, metalness: 0.7 });
     this.add(this.drone, new THREE.SphereGeometry(0.11, 14, 10), grey, 0, 0, 0).scale.set(1.2, 0.8, 1.1);
     this.add(this.drone, new THREE.SphereGeometry(0.05, 12, 10), green, 0, 0, 0.1);
     for (const sx of [-1, 1]) { this.add(this.drone, new THREE.CylinderGeometry(0.03, 0.035, 0.1, 10), black, sx * 0.16, 0.02, 0).rotation.z = Math.PI / 2; const w = this.add(this.drone, new THREE.BoxGeometry(0.1, 0.01, 0.07), grey, sx * 0.09, 0.07, -0.02); w.rotation.z = sx * 0.4; }
     this.add(this.drone, new THREE.BoxGeometry(0.02, 0.07, 0.03), black, 0, 0.1, -0.07);
     this.drone.position.set(-0.6, 1.95, 0.1); if (!this.root.children.includes(this.drone)) this.root.add(this.drone);
+    this.root.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  }
+  private buildEnforcer(lo: Loadout) {
+    void lo; if (this.drone.parent) this.drone.parent.remove(this.drone);
+    const ct = new THREE.TextureLoader().load(coatUrl); ct.colorSpace = THREE.SRGBColorSpace; ct.wrapS = ct.wrapT = THREE.MirroredRepeatWrapping; ct.repeat.set(1.2, 1.5);
+    const coat = new THREE.MeshStandardMaterial({ map: ct, color: 0xffffff, roughness: 0.55, metalness: 0.05, emissive: 0x1a2030, emissiveIntensity: 1 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6, metalness: 0.2, map: tx('metal', 1) }), knit = this.mat(0x23262d, 'fabric', 0.85, 3), pants = this.mat(0x1d1f24, 'fabric', 0.85, 3), strap = this.mat(0x0e0f12, 'fabric', 0.6, 1);
+    const glow = new THREE.MeshStandardMaterial({ color: 0x8a4aff, emissive: 0x7a3aff, emissiveIntensity: 2.2, roughness: 0.3 }); this.glow = [glow];
+    const pad = new THREE.MeshStandardMaterial({ color: 0x2a2c36, roughness: 0.4, metalness: 0.6 });
+    const skin2 = new THREE.MeshStandardMaterial({ color: 0xd2a07e, roughness: 0.6 });
+    this.hips.position.y = 0.96; this.hips.rotation.set(0, 0, 0);
+    this.add(this.hips, new THREE.CapsuleGeometry(0.17, 0.1, 6, 14), pants, 0, 0, 0).scale.set(1.2, 0.9, 0.88);
+    this.add(this.hips, new THREE.CylinderGeometry(0.2, 0.2, 0.05, 18), strap, 0, 0.07, 0).scale.set(1.2, 1, 0.9);
+    for (const sx of [-1, 1]) this.add(this.hips, new THREE.BoxGeometry(0.07, 0.11, 0.07), black, sx * 0.22, 0.0, 0.0);
+    this.torso = new THREE.Group(); this.torso.position.y = 0.1; this.hips.add(this.torso);
+    // broad chest: black turtleneck + open coat + chest rig
+    this.add(this.torso, new THREE.CapsuleGeometry(0.2, 0.3, 8, 18), knit, 0, 0.3, 0).scale.set(1.25, 1, 0.82);
+    for (const sx of [-1, 1]) { this.add(this.torso, new THREE.BoxGeometry(0.15, 0.5, 0.06), coat, sx * 0.17, 0.3, 0.14); }
+    this.add(this.torso, new THREE.BoxGeometry(0.4, 0.42, 0.08), coat, 0, 0.3, -0.13);
+    this.add(this.torso, new THREE.BoxGeometry(0.17, 0.32, 0.03), black, 0, 0.36, 0.17);
+    for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) this.add(this.torso, new THREE.BoxGeometry(0.075, 0.02, 0.03), strap, sx * 0.125, 0.36 + i * 0.045, 0.17);
+    this.add(this.torso, new THREE.BoxGeometry(0.34, 0.025, 0.04), strap, 0, 0.5, 0.17); this.add(this.torso, new THREE.BoxGeometry(0.05, 0.04, 0.045), black, 0, 0.5, 0.185);
+    this.add(this.torso, new THREE.BoxGeometry(0.54, 0.055, 0.31), strap, 0, 0.04, 0).scale.set(1, 1, 0.97);
+    for (const sx of [-1, 1]) { this.add(this.torso, new THREE.BoxGeometry(0.075, 0.1, 0.07), black, sx * 0.25, 0.02, 0.05); this.add(this.torso, new THREE.BoxGeometry(0.03, 0.46, 0.08), strap, sx * 0.1, 0.38, -0.13); }
+    this.add(this.torso, new THREE.BoxGeometry(0.3, 0.3, 0.05), black, 0, 0.4, -0.2);
+    for (let i = 0; i < 4; i++) this.add(this.torso, new THREE.BoxGeometry(0.28, 0.02, 0.03), strap, 0, 0.28 + i * 0.07, -0.23);
+    // high collar + neck + bald head
+    this.add(this.torso, new THREE.CylinderGeometry(0.095, 0.105, 0.12, 14, 1, true), coat, 0, 0.64, 0).material.side = THREE.DoubleSide;
+    this.add(this.torso, new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), knit, 0, 0.62, 0);
+    this.head = new THREE.Group(); this.head.position.set(0, 0.78, 0.01); this.torso.add(this.head);
+    this.add(this.head, new THREE.SphereGeometry(0.115, 22, 16), skin2, 0, 0, 0).scale.set(0.92, 1.13, 1.02);
+    this.add(this.head, new THREE.BoxGeometry(0.1, 0.07, 0.07), skin2, 0, -0.07, 0.07);
+    for (const sx of [-1, 1]) { this.add(this.head, new THREE.SphereGeometry(0.03, 8, 6), skin2, sx * 0.108, -0.005, 0).scale.set(0.5, 1, 0.8); this.add(this.head, new THREE.SphereGeometry(0.012, 8, 6), new THREE.MeshBasicMaterial({ color: 0x1b1b1b }), sx * 0.038, 0.012, 0.107); const br = this.add(this.head, new THREE.BoxGeometry(0.05, 0.01, 0.012), new THREE.MeshBasicMaterial({ color: 0x3a2a20 }), sx * 0.04, 0.04, 0.108); br.rotation.z = sx * 0.2; }
+    this.add(this.head, new THREE.BoxGeometry(0.05, 0.009, 0.008), new THREE.MeshBasicMaterial({ color: 0x7a4034 }), 0, -0.055, 0.108);
+    // arms: tight dark sleeves, glowing purple shoulder armour, wrist straps, black fingerless gloves
+    const arm = (side: number) => {
+      const sh = side < 0 ? this.shL : this.shR, el = side < 0 ? this.elL : this.elR;
+      while (sh.children.length) sh.remove(sh.children[0]); while (el.children.length) el.remove(el.children[0]);
+      sh.position.set(side * 0.3, 0.5, 0); this.torso.add(sh);
+      this.add(sh, new THREE.SphereGeometry(0.075, 12, 10), coat, 0, 0, 0);
+      const pd = this.add(sh, new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), pad, side * 0.02, 0.025, 0); pd.scale.set(1.05, 0.85, 1.1); pd.rotation.z = side * 0.35;
+      this.add(sh, new THREE.BoxGeometry(0.03, 0.1, 0.1), glow, side * 0.09, 0.03, 0.0).rotation.z = side * 0.4; this.add(sh, new THREE.SphereGeometry(0.03, 8, 6), glow, 0, 0.1, side * 0 - 0.06);
+      this.add(sh, new THREE.CapsuleGeometry(0.058, 0.2, 6, 10), knit, 0, -0.14, 0);
+      el.position.set(0, -0.29, 0); sh.add(el);
+      this.add(el, new THREE.CapsuleGeometry(0.052, 0.19, 6, 10), knit, 0, -0.12, 0);
+      this.add(el, new THREE.CylinderGeometry(0.056, 0.054, 0.04, 12), strap, 0, -0.24, 0);
+      this.add(el, new THREE.SphereGeometry(0.06, 10, 8), black, 0, -0.31, 0).scale.set(1, 1.1, 1);
+      return el;
+    };
+    arm(-1); const er = arm(1); this.hand = new THREE.Group(); this.hand.position.set(0, -0.32, 0); er.add(this.hand);
+    // legs: black cargo + long coat skirts that swing with each leg + knee pads + laced combat boots
+    const leg = (side: number) => {
+      const hp2 = side < 0 ? this.hipL : this.hipR, kn = side < 0 ? this.knL : this.knR;
+      while (hp2.children.length) hp2.remove(hp2.children[0]); while (kn.children.length) kn.remove(kn.children[0]);
+      hp2.position.set(side * 0.1, -0.05, 0); this.hips.add(hp2);
+      this.add(hp2, new THREE.CapsuleGeometry(0.085, 0.3, 6, 12), pants, 0, -0.2, 0);
+      this.add(hp2, new THREE.BoxGeometry(0.2, 0.46, 0.21), coat, side * 0.015, -0.17, 0.0);
+      this.add(hp2, new THREE.BoxGeometry(0.19, 0.03, 0.22), strap, 0, -0.2, 0);
+      kn.position.set(0, -0.44, 0); hp2.add(kn);
+      this.add(kn, new THREE.CapsuleGeometry(0.068, 0.3, 6, 12), pants, 0, -0.2, 0);
+      this.add(kn, new THREE.BoxGeometry(0.15, 0.15, 0.07), black, 0, 0.0, 0.07);
+      this.add(kn, new THREE.BoxGeometry(0.15, 0.26, 0.04), pants, 0, -0.2, 0.06);
+      this.add(kn, new THREE.BoxGeometry(0.15, 0.1, 0.22), black, 0, -0.43, 0.04);
+      this.add(kn, new THREE.BoxGeometry(0.15, 0.2, 0.15), black, 0, -0.33, -0.005);
+      for (let i = 0; i < 3; i++) this.add(kn, new THREE.BoxGeometry(0.152, 0.012, 0.152), strap, 0, -0.27 - i * 0.05, -0.005);
+      this.add(kn, new THREE.BoxGeometry(0.164, 0.02, 0.23), strap, 0, -0.485, 0.04);
+    };
+    leg(-1); leg(1);
     this.root.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
   }
   private buildHelmet(k: number, main: THREE.Material, sec: THREE.Material, am: THREE.Material) {

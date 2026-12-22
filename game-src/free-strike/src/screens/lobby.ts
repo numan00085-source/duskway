@@ -8,7 +8,7 @@ import { tx } from '../core/textures';
 import { Character, OUTFITS, HELMETS, BACKS, GLOVES, BOOTS, ACCENTS } from '../game/character';
 import { WEAPONS, W_ORDER, buildWeapon } from '../game/weapons';
 
-const COSTS = { outfit: [0, 300, 300, 350, 400, 0], helmet: [0, 200, 150, 250], back: [0, 150, 300, 0], gloves: [0, 80, 80, 80], boots: [0, 80, 80, 80], accent: [0, 60, 60, 60, 60] } as Record<string, number[]>;
+const COSTS = { outfit: [0, 300, 300, 350, 400, 0, 0], helmet: [0, 200, 150, 250], back: [0, 150, 300, 0], gloves: [0, 80, 80, 80], boots: [0, 80, 80, 80], accent: [0, 60, 60, 60, 60] } as Record<string, number[]>;
 export type Mode = 'training' | 'solo' | 'duo' | 'squad' | 'ranked';
 export function startLobby(): Promise<'training'> {
   return new Promise(resolve => {
