@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { tx } from '../core/textures';
 import type { Loadout } from '../core/store';
+import jacketUrl from '../img/jacket.jpg';
 export const OUTFITS = [
   { name: 'Midnight Ops', main: 0x2f4a82, sec: 0x1b2a4c, accent: 0x22e4ff },
   { name: 'Desert Fox', main: 0x8a6c3c, sec: 0x5a4624, accent: 0xffb02e },
   { name: 'Forest Ranger', main: 0x3a5a36, sec: 0x26391f, accent: 0xb8ff6a },
   { name: 'Crimson Edge', main: 0x4a1a22, sec: 0x1c0a0e, accent: 0xff4a5a },
-  { name: 'Arctic Wolf', main: 0xcfd8e4, sec: 0x8a96a8, accent: 0x5ab0ff }
+  { name: 'Arctic Wolf', main: 0xcfd8e4, sec: 0x8a96a8, accent: 0x5ab0ff },
+  { name: 'Vortex Operative', main: 0xb02a2a, sec: 0x1a1c22, accent: 0x3aff7a }
 ];
 export const HELMETS = ['Tactical Visor', 'Headset Beanie', 'Field Cap', 'Hooded Mask'];
 export const BACKS = ['Assault Pack', 'Radio Pack', 'Jet Frame', 'None'];
@@ -20,7 +22,7 @@ export class Character {
   shL = new THREE.Group(); shR = new THREE.Group(); elL = new THREE.Group(); elR = new THREE.Group();
   hipL = new THREE.Group(); hipR = new THREE.Group(); knL = new THREE.Group(); knR = new THREE.Group();
   hand = new THREE.Group(); gear = new THREE.Group(); weapon: THREE.Object3D | null = null; accentMats: THREE.MeshStandardMaterial[] = [];
-  time = 0; recoil = 0; aiming = false; moveSpeed = 0;
+  time = 0; recoil = 0; aiming = false; moveSpeed = 0; drone = new THREE.Group(); glow: THREE.MeshStandardMaterial[] = [];
   constructor(public lo: Loadout) { this.root.add(this.hips); this.build(lo); }
   private mat(c: number, tex = 'fabric', rough = 0.78, repeat = 1) { const m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, map: tx(tex, repeat) }); return m; }
   private add(p: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; }
@@ -29,6 +31,7 @@ export class Character {
     const keepW = this.weapon; if (keepW) keepW.parent?.remove(keepW);
     while (this.hips.children.length) this.hips.remove(this.hips.children[0]);
     this.accentMats = [];
+    if (lo.outfit === 5) { this.buildOperative(lo); if (keepW) this.hand.add(keepW); return; }
     const O = OUTFITS[lo.outfit % OUTFITS.length], acc = ACCENTS[lo.accent % ACCENTS.length];
     const main = this.mat(O.main), sec = this.mat(O.sec), glove = this.mat(GLOVES[lo.gloves % 4], 'fabric', 0.6), boot = this.mat(BOOTS[lo.boots % 4], 'fabric', 0.55);
     const am = new THREE.MeshStandardMaterial({ color: acc, emissive: acc, emissiveIntensity: 1.1, roughness: 0.35 }); this.accentMats.push(am);
@@ -87,6 +90,94 @@ export class Character {
     this.root.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; } });
     if (keepW) this.hand.add(keepW);
   }
+  private buildOperative(lo: Loadout) {
+    const jt = new THREE.TextureLoader().load(jacketUrl); jt.colorSpace = THREE.SRGBColorSpace; jt.wrapS = jt.wrapT = THREE.MirroredRepeatWrapping; jt.repeat.set(1.3, 1.3);
+    const red = new THREE.MeshStandardMaterial({ map: jt, color: 0xffffff, roughness: 0.42, metalness: 0.08 });
+    const dark = this.mat(0x1c1e24, 'fabric', 0.7, 2), black = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.55, metalness: 0.25, map: tx('metal', 1) });
+    const pants = this.mat(0x23262c, 'fabric', 0.85, 3), strap = this.mat(0x101216, 'fabric', 0.6, 1), redA = new THREE.MeshStandardMaterial({ color: 0xb8262a, roughness: 0.5 });
+    const green = new THREE.MeshStandardMaterial({ color: 0x3aff7a, emissive: 0x16c850, emissiveIntensity: 0.9, roughness: 0.3 }); this.glow = [green];
+    const skin2 = new THREE.MeshStandardMaterial({ color: 0xd9a47e, roughness: 0.65 }), hair = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.9 });
+    this.hips.position.y = 0.96; this.hips.rotation.set(0, 0, 0);
+    this.add(this.hips, new THREE.CapsuleGeometry(0.17, 0.1, 6, 14), pants, 0, 0, 0).scale.set(1.15, 0.9, 0.85);
+    // torso: red leather bomber with ribbed hem
+    this.torso = new THREE.Group(); this.torso.position.y = 0.1; this.hips.add(this.torso);
+    this.add(this.torso, new THREE.CapsuleGeometry(0.19, 0.3, 8, 18), red, 0, 0.3, 0).scale.set(1.18, 1, 0.8);
+    this.add(this.torso, new THREE.CylinderGeometry(0.205, 0.2, 0.07, 18), dark, 0, 0.04, 0).scale.set(1.18, 1, 0.82);
+    // black diagonal harness with ring
+    const hs = this.add(this.torso, new THREE.BoxGeometry(0.055, 0.5, 0.03), black, 0.02, 0.34, 0.152); hs.rotation.z = 0.62;
+    const hp = this.add(this.torso, new THREE.BoxGeometry(0.14, 0.1, 0.04), black, 0.14, 0.5, 0.12); hp.rotation.z = -0.2;
+    this.add(this.torso, new THREE.TorusGeometry(0.025, 0.006, 6, 12), black, -0.04, 0.24, 0.17);
+    for (const sx of [-1, 1]) { this.add(this.torso, new THREE.BoxGeometry(0.035, 0.34, 0.03), strap, sx * 0.1, 0.0, 0.15); }
+    // hood bunched at the neck
+    this.add(this.torso, new THREE.TorusGeometry(0.1, 0.045, 10, 18), red, 0, 0.6, -0.03).rotation.x = Math.PI / 2 - 0.35;
+    this.add(this.torso, new THREE.SphereGeometry(0.115, 14, 10), red, 0, 0.58, -0.1).scale.set(1.05, 0.85, 0.9);
+    this.add(this.torso, new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), skin2, 0, 0.64, 0.01);
+    // head, curly hair, glasses
+    this.head = new THREE.Group(); this.head.position.set(0, 0.78, 0.01); this.torso.add(this.head);
+    this.add(this.head, new THREE.SphereGeometry(0.113, 20, 16), skin2, 0, 0, 0).scale.set(0.93, 1.1, 1);
+    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, b = Math.random() * 1.1, r = 0.115; this.add(this.head, new THREE.SphereGeometry(0.036 + Math.random() * 0.016, 8, 6), hair, Math.cos(a) * Math.sin(b) * r, 0.03 + Math.cos(b) * r * 1.05, Math.sin(a) * Math.sin(b) * r - 0.02); }
+    for (let i = 0; i < 9; i++) { const a = -0.5 + i / 8 * 4.1 + Math.PI * 0.5 - 0.2; this.add(this.head, new THREE.SphereGeometry(0.034, 8, 6), hair, Math.cos(a) * 0.1, 0.0 - Math.abs(Math.sin(i)) * 0.0, -Math.abs(Math.sin(a)) * 0.07 - 0.03); }
+    for (let i = 0; i < 16; i++) { const a = Math.PI * 0.55 + i / 15 * Math.PI * 0.9 + Math.PI * 0.0; for (const y of [-0.01, 0.045]) this.add(this.head, new THREE.SphereGeometry(0.04, 8, 6), hair, Math.cos(a) * 0.095, y, Math.sin(a) * 0.1); }
+    this.add(this.head, new THREE.SphereGeometry(0.045, 8, 6), hair, 0.0, 0.1, 0.07);
+    for (const sx of [-1, 1]) this.add(this.head, new THREE.SphereGeometry(0.013, 8, 6), new THREE.MeshBasicMaterial({ color: 0x1a0f0a }), sx * 0.04, 0.012, 0.104);
+    const lens = new THREE.MeshStandardMaterial({ color: 0x9fe6ff, transparent: true, opacity: 0.45, emissive: 0x3ac8ff, emissiveIntensity: 0.55, roughness: 0.1, metalness: 0.4 });
+    for (const sx of [-1, 1]) this.add(this.head, new THREE.BoxGeometry(0.075, 0.045, 0.012), lens, sx * 0.045, 0.014, 0.112);
+    this.add(this.head, new THREE.BoxGeometry(0.03, 0.01, 0.012), black, 0, 0.022, 0.114); for (const sx of [-1, 1]) this.add(this.head, new THREE.BoxGeometry(0.008, 0.01, 0.2), black, sx * 0.1, 0.026, 0.0);
+    this.add(this.head, new THREE.BoxGeometry(0.045, 0.01, 0.008), new THREE.MeshBasicMaterial({ color: 0x8a3f30 }), 0, -0.052, 0.106);
+    // arms: sleeves with black shoulder / elbow patches, ribbed cuffs, fingerless gloves
+    const arm = (side: number) => {
+      const sh = side < 0 ? this.shL : this.shR, el = side < 0 ? this.elL : this.elR;
+      while (sh.children.length) sh.remove(sh.children[0]); while (el.children.length) el.remove(el.children[0]);
+      sh.position.set(side * 0.28, 0.5, 0); this.torso.add(sh);
+      this.add(sh, new THREE.SphereGeometry(0.082, 12, 10), black, 0, 0, 0);
+      this.add(sh, new THREE.CapsuleGeometry(0.058, 0.2, 6, 10), red, 0, -0.14, 0);
+      this.add(sh, new THREE.BoxGeometry(0.03, 0.09, 0.08), black, side * 0.055, -0.08, 0);
+      el.position.set(0, -0.29, 0); sh.add(el);
+      this.add(el, new THREE.CapsuleGeometry(0.052, 0.19, 6, 10), red, 0, -0.12, 0);
+      this.add(el, new THREE.SphereGeometry(0.056, 10, 8), black, 0, 0.0, -0.025);
+      this.add(el, new THREE.CylinderGeometry(0.055, 0.052, 0.045, 12), dark, 0, -0.23, 0);
+      if (side < 0) { this.add(el, new THREE.BoxGeometry(0.075, 0.04, 0.075), black, 0, -0.27, 0); this.add(el, new THREE.BoxGeometry(0.05, 0.01, 0.05), lens, 0, -0.27, 0.04); }
+      this.add(el, new THREE.SphereGeometry(0.06, 10, 8), black, 0, -0.31, 0).scale.set(1, 1.1, 1);
+      return el;
+    };
+    arm(-1); const er = arm(1); this.hand = new THREE.Group(); this.hand.position.set(0, -0.32, 0); er.add(this.hand);
+    // legs: black cargo pants, thigh pouch + straps, knee armour, shin guards, boots with red accents
+    const leg = (side: number) => {
+      const hp2 = side < 0 ? this.hipL : this.hipR, kn = side < 0 ? this.knL : this.knR;
+      while (hp2.children.length) hp2.remove(hp2.children[0]); while (kn.children.length) kn.remove(kn.children[0]);
+      hp2.position.set(side * 0.1, -0.05, 0); this.hips.add(hp2);
+      this.add(hp2, new THREE.CapsuleGeometry(0.082, 0.3, 6, 12), pants, 0, -0.2, 0);
+      this.add(hp2, new THREE.BoxGeometry(0.035, 0.38, 0.19), strap, side * 0.0, -0.2, 0.0).scale.set(1, 1, 1.0);
+      this.add(hp2, new THREE.BoxGeometry(0.06, 0.16, 0.1), dark, side * 0.098, -0.24, 0.0);
+      this.add(hp2, new THREE.BoxGeometry(0.19, 0.03, 0.2), strap, 0, -0.28, 0);
+      kn.position.set(0, -0.44, 0); hp2.add(kn);
+      this.add(kn, new THREE.CapsuleGeometry(0.066, 0.3, 6, 12), pants, 0, -0.2, 0);
+      this.add(kn, new THREE.BoxGeometry(0.15, 0.14, 0.07), black, 0, 0.0, 0.07);
+      this.add(kn, new THREE.BoxGeometry(0.12, 0.02, 0.075), redA, 0, -0.085, 0.072);
+      this.add(kn, new THREE.BoxGeometry(0.13, 0.26, 0.05), black, 0, -0.22, 0.065);
+      this.add(kn, new THREE.BoxGeometry(0.1, 0.02, 0.055), redA, 0, -0.17, 0.068);
+      this.add(kn, new THREE.BoxGeometry(0.16, 0.1, 0.22), black, 0, -0.43, 0.04);
+      this.add(kn, new THREE.BoxGeometry(0.155, 0.2, 0.15), black, 0, -0.34, -0.005);
+      this.add(kn, new THREE.BoxGeometry(0.162, 0.03, 0.16), redA, 0, -0.34, -0.005);
+      this.add(kn, new THREE.BoxGeometry(0.1, 0.03, 0.04), redA, 0, -0.455, 0.145);
+      this.add(kn, new THREE.BoxGeometry(0.164, 0.02, 0.23), strap, 0, -0.485, 0.04);
+    };
+    leg(-1); leg(1);
+    // back: hex tech pack with glowing green core and antennas
+    const T = this.torso, pk = this.add(T, new THREE.CylinderGeometry(0.17, 0.17, 0.09, 6), black, 0, 0.42, -0.2); pk.rotation.x = Math.PI / 2;
+    this.add(T, new THREE.CylinderGeometry(0.1, 0.1, 0.05, 6), dark, 0, 0.42, -0.25).rotation.x = Math.PI / 2;
+    this.add(T, new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), green, 0, 0.42, -0.28).rotation.x = Math.PI / 2;
+    for (const sx of [-1, 1]) { this.add(T, new THREE.CylinderGeometry(0.004, 0.004, 0.34, 5), black, sx * 0.13, 0.7, -0.2); this.add(T, new THREE.BoxGeometry(0.09, 0.07, 0.1), black, sx * 0.14, 0.3, -0.2); }
+    // companion drone
+    while (this.drone.children.length) this.drone.remove(this.drone.children[0]);
+    const grey = new THREE.MeshStandardMaterial({ color: 0x59636b, roughness: 0.4, metalness: 0.7 });
+    this.add(this.drone, new THREE.SphereGeometry(0.11, 14, 10), grey, 0, 0, 0).scale.set(1.2, 0.8, 1.1);
+    this.add(this.drone, new THREE.SphereGeometry(0.05, 12, 10), green, 0, 0, 0.1);
+    for (const sx of [-1, 1]) { this.add(this.drone, new THREE.CylinderGeometry(0.03, 0.035, 0.1, 10), black, sx * 0.16, 0.02, 0).rotation.z = Math.PI / 2; const w = this.add(this.drone, new THREE.BoxGeometry(0.1, 0.01, 0.07), grey, sx * 0.09, 0.07, -0.02); w.rotation.z = sx * 0.4; }
+    this.add(this.drone, new THREE.BoxGeometry(0.02, 0.07, 0.03), black, 0, 0.1, -0.07);
+    this.drone.position.set(-0.6, 1.95, 0.1); if (!this.root.children.includes(this.drone)) this.root.add(this.drone);
+    this.root.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  }
   private buildHelmet(k: number, main: THREE.Material, sec: THREE.Material, am: THREE.Material) {
     const H = this.head, shell = new THREE.MeshStandardMaterial({ color: new THREE.Color(OUTFITS[this.lo.outfit % 5].sec).multiplyScalar(1.3), roughness: 0.4, metalness: 0.3 });
     const visor = new THREE.MeshStandardMaterial({ color: 0x0a1424, roughness: 0.1, metalness: 0.9, emissive: ACCENTS[this.lo.accent % 5], emissiveIntensity: 0.35 });
@@ -110,7 +201,7 @@ export class Character {
   shoot() { this.recoil = 1; }
   // Procedural animation. t = seconds since last call is applied internally.
   update(dt: number, anim: Anim, speed = 1) {
-    this.time += dt * speed; const t = this.time; this.recoil = Math.max(0, this.recoil - dt * 8);
+    this.time += dt * speed; const t = this.time; if (this.drone.parent) { this.drone.position.y = 1.95 + Math.sin(this.time * 2.2) * 0.06; this.drone.rotation.y = Math.sin(this.time * 0.8) * 0.5; this.glow.forEach(g => g.emissiveIntensity = 0.8 + Math.sin(this.time * 3) * 0.25); } this.recoil = Math.max(0, this.recoil - dt * 8);
     const sin = Math.sin, hs = this.hips, hasW = !!this.weapon, aim = (this.aiming || anim === 'shoot' || anim === 'reload') && hasW;
     let by = 0.96, hipsZ = 0, lean = 0, hipL = 0, hipR = 0, knL = 0, knR = 0, shLx = 0, shRx = 0, shLz = 0.08, shRz = -0.08, elLx = -0.3, elRx = -0.3, torsoY = 0;
     if (anim === 'idle') { by += sin(t * 1.6) * 0.006; shLx = sin(t * 1.6) * 0.03; shRx = -sin(t * 1.6) * 0.03; hipL = -0.03; hipR = 0.03; torsoY = sin(t * 0.7) * 0.03; elLx = -0.25; elRx = -0.25; }

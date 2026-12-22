@@ -1,1 +1,1 @@
-declare module '*.png' { const u: string; export default u; }
+declare module '*.jpg' { const u: string; export default u; }
