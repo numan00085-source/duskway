@@ -5,7 +5,8 @@ import { me, settings, saveSettings, xpNeed, MISSION_DEFS } from '../core/store'
 import { audio } from '../core/audio';
 import { renderer, canvas, skyDome, fbm, Q, applyQuality } from '../core/gfx';
 import { tx } from '../core/textures';
-import { Character, OUTFITS, HELMETS, BACKS, GLOVES, BOOTS, ACCENTS } from '../game/character';
+import { SpriteChar } from '../game/sprite';
+import { OUTFITS, HELMETS, BACKS, GLOVES, BOOTS, ACCENTS } from '../game/character';
 import { WEAPONS, W_ORDER, buildWeapon } from '../game/weapons';
 
 const COSTS = { outfit: [0, 300, 300, 350, 400], helmet: [0, 200, 150, 250], back: [0, 150, 300, 0], gloves: [0, 80, 80, 80], boots: [0, 80, 80, 80], accent: [0, 60, 60, 60, 60] } as Record<string, number[]>;
@@ -63,7 +64,7 @@ export function startLobby(): Promise<'training'> {
     const dN = 160, dg = new THREE.BufferGeometry(), dp = new Float32Array(dN * 3); for (let i = 0; i < dN; i++) { dp[i * 3] = (Math.random() - .5) * 14; dp[i * 3 + 1] = Math.random() * 6; dp[i * 3 + 2] = (Math.random() - .5) * 10 - 1; } dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
     const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffe0b0, size: 0.03, transparent: true, opacity: 0.6 })); scene.add(dust);
     // ---- character ----
-    const ch = new Character(p.loadout); scene.add(ch.root); let yaw = 0.25, targetYaw = 0.25, dragging = false, lastX = 0, idleSpin = 0, anim: 'idle' | 'victory' = 'idle';
+    const ch = new SpriteChar(p.loadout); ch.cam = cam; ch.hideWeapon = true; scene.add(ch.root); let yaw = 0.25, targetYaw = 0.25, dragging = false, lastX = 0, idleSpin = 0, anim: 'idle' | 'victory' = 'idle';
     function equip(i: number) { weaponIdx = i; ch.setWeapon(buildWeapon(W_ORDER[i])); }
     equip(2);
     // ---- UI ----
@@ -120,7 +121,7 @@ export function startLobby(): Promise<'training'> {
     }
     function charPanel() {
       const L = p.loadout; const sect = (title: string, key: keyof typeof L, items: string[] | number[], isColor = false) => `<span class="lbl">${title}</span><div class="opts">${(items as (string | number)[]).map((it, i) => { const unlocked = p.unlocked.includes(key + i), cost = COSTS[key][i], lab = isColor ? `<div class="sw ${L[key] === i ? 'sel' : ''}" data-s="${key}:${i}" style="background:#${(it as number).toString(16).padStart(6, '0')}${unlocked ? '' : ';opacity:.45'}" title="${unlocked ? '' : cost + ' credits'}"></div>` : `<div class="op ${L[key] === i ? 'sel' : ''}" data-s="${key}:${i}">${it}${unlocked ? '' : ' - ' + cost}</div>`; return lab; }).join('')}</div>`;
-      return `<h3 class="hd">Character</h3><div class="note" style="margin:0 0 4px">Cosmetics only. They never change damage, speed or health. Locked items show their credit price: tap to buy.</div>${sect('OUTFIT', 'outfit', OUTFITS.map(o => o.name))}${sect('HELMET / HEAD', 'helmet', HELMETS)}${sect('BACK ITEM', 'back', BACKS)}${sect('GLOVES', 'gloves', GLOVES, true)}${sect('BOOTS', 'boots', BOOTS, true)}${sect('ACCENT LIGHTS', 'accent', ACCENTS, true)}`;
+      return `<h3 class="hd">Character</h3><div class="note" style="margin:0 0 4px">The Vortex Operative skin is your character now; extra outfit options are not wired to it yet. Cosmetics never change damage, speed or health. Locked items show their credit price: tap to buy.</div>${sect('OUTFIT', 'outfit', OUTFITS.map(o => o.name))}${sect('HELMET / HEAD', 'helmet', HELMETS)}${sect('BACK ITEM', 'back', BACKS)}${sect('GLOVES', 'gloves', GLOVES, true)}${sect('BOOTS', 'boots', BOOTS, true)}${sect('ACCENT LIGHTS', 'accent', ACCENTS, true)}`;
     }
     function bindPanel(k: string) {
       const m = modal!;

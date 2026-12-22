@@ -5,7 +5,8 @@ import { me, settings, saveSettings } from '../core/store';
 import { audio } from '../core/audio';
 import { renderer, canvas, skyDome, fbm, Q } from '../core/gfx';
 import { tx } from '../core/textures';
-import { Character, Anim } from './character';
+import { SpriteChar } from './sprite';
+import type { Anim } from './character';
 import { WEAPONS, W_ORDER, WId, WDef, buildWeapon } from './weapons';
 
 // ---------- world data ----------
@@ -104,8 +105,8 @@ export function runTraining(): Promise<void> {
     prepareTraining(); const W = built!, p = me!, scene = W.scene; W.tg.forEach(t => { t.alive = true; t.hp = t.max; t.g.visible = true; t.g.position.copy(t.base); t.down = 0; });
     W.picks.forEach(k => { k.taken = 0; k.g.visible = true; });
     const cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 2500); const cs = () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', cs); scene.add(cam);
-    const ch = new Character(p.loadout); scene.add(ch.root);
-    const st = { pos: new THREE.Vector3(0, terrainH(0, 6), 6), vel: new THREE.Vector3(), yaw: 0, pitch: 0.12, face: 0, grounded: true, crouch: false, hp: 100, armor: 0, kills: 0, heads: 0, shots: 0, hits: 0, t: 0, xp: 0, aim: false, fire: false, sprint: false, slot: 2, recoilKick: 0, spread: 0, reloadT: 0, reloadN: 0, swapT: 0, fireCd: 0, step: 0, hurt: 0, dead: 0, loot: 0, visited: new Set<string>(), landT: 0, shootAnim: 0, paused: false, over: false };
+    const ch = new SpriteChar(p.loadout); ch.cam = cam; scene.add(ch.root);
+    const st = { pos: new THREE.Vector3(0, terrainH(0, 6), 6), vel: new THREE.Vector3(), yaw: 0, pitch: 0.12, face: Math.PI, grounded: true, crouch: false, hp: 100, armor: 0, kills: 0, heads: 0, shots: 0, hits: 0, t: 0, xp: 0, aim: false, fire: false, sprint: false, slot: 2, recoilKick: 0, spread: 0, reloadT: 0, reloadN: 0, swapT: 0, fireCd: 0, step: 0, hurt: 0, dead: 0, loot: 0, visited: new Set<string>(), landT: 0, shootAnim: 0, paused: false, over: false };
     const slots: Slot[] = [{ id: null, mag: 0, res: 0 }, { id: null, mag: 0, res: 0 }, { id: 'pistol', mag: 12, res: 36 }, { id: 'knife', mag: 0, res: 0 }];
     const keys: Record<string, boolean> = {}; const touch = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || ('ontouchstart' in window && innerWidth < 1100);
     const hud = el(`<div class="scr" id="hud" style="pointer-events:none">
