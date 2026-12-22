@@ -5,6 +5,10 @@ import opF from '../img/op_front.jpg';
 import opB from '../img/op_back.jpg';
 import enF from '../img/en_front.jpg';
 import enB from '../img/en_back.jpg';
+import blF from '../img/bl_front.jpg';
+import blB from '../img/bl_back.jpg';
+import sdF from '../img/sd_front.jpg';
+import sdB from '../img/sd_back.jpg';
 import { SKIN } from './skinmeta';
 const texCache: Record<string, THREE.Texture> = {};
 function ptex(u: string) { if (!texCache[u]) { const t = new THREE.TextureLoader().load(u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache[u] = t; } return texCache[u]; }
@@ -15,8 +19,12 @@ export const OUTFITS = [
   { name: 'Crimson Edge', main: 0x4a1a22, sec: 0x1c0a0e, accent: 0xff4a5a },
   { name: 'Arctic Wolf', main: 0xcfd8e4, sec: 0x8a96a8, accent: 0x5ab0ff },
   { name: 'Vortex Operative', main: 0xb02a2a, sec: 0x1a1c22, accent: 0x3aff7a },
-  { name: 'Shadow Enforcer', main: 0x2b3140, sec: 0x14161b, accent: 0xa05aff }
+  { name: 'Shadow Enforcer', main: 0x2b3140, sec: 0x14161b, accent: 0xa05aff },
+  { name: 'Blue Striker', main: 0x2a5ad0, sec: 0x14161b, accent: 0x3ad8ff },
+  { name: 'Iron Warden', main: 0x4a5238, sec: 0x1a1c18, accent: 0xffa83a }
 ];
+export const PHOTO_KIND: Record<number, 'op' | 'en' | 'bl' | 'sd'> = { 5: 'op', 6: 'en', 7: 'bl', 8: 'sd' };
+const PK = { op: { F: opF, B: opB, rz: -0.1 }, en: { F: enF, B: enB, rz: -0.17 }, bl: { F: blF, B: blB, rz: -0.2 }, sd: { F: sdF, B: sdB, rz: -0.22 } };
 export const HELMETS = ['Tactical Visor', 'Headset Beanie', 'Field Cap', 'Hooded Mask'];
 export const BACKS = ['Assault Pack', 'Radio Pack', 'Jet Frame', 'None'];
 export const GLOVES = [0x1a1e28, 0xffb02e, 0x22e4ff, 0xe8edf5];
@@ -37,9 +45,8 @@ export class Character {
   build(lo: Loadout) {
     const keepW = this.weapon; if (keepW) keepW.parent?.remove(keepW);
     while (this.hips.children.length) this.hips.remove(this.hips.children[0]);
-    this.accentMats = []; this.rz = lo.outfit === 6 ? -0.17 : lo.outfit === 5 ? -0.1 : 0.08;
-    if (lo.outfit === 6) { this.buildPhoto('en'); if (keepW) this.hand.add(keepW); return; }
-    if (lo.outfit === 5) { this.buildPhoto('op'); if (keepW) this.hand.add(keepW); return; }
+    this.accentMats = []; this.rz = PHOTO_KIND[lo.outfit] ? PK[PHOTO_KIND[lo.outfit]].rz : 0.08;
+    if (PHOTO_KIND[lo.outfit]) { this.buildPhoto(PHOTO_KIND[lo.outfit]); if (keepW) this.hand.add(keepW); return; }
     const O = OUTFITS[lo.outfit % OUTFITS.length], acc = ACCENTS[lo.accent % ACCENTS.length];
     const main = this.mat(O.main), sec = this.mat(O.sec), glove = this.mat(GLOVES[lo.gloves % 4], 'fabric', 0.6), boot = this.mat(BOOTS[lo.boots % 4], 'fabric', 0.55);
     const am = new THREE.MeshStandardMaterial({ color: acc, emissive: acc, emissiveIntensity: 1.1, roughness: 0.35 }); this.accentMats.push(am);
@@ -99,9 +106,9 @@ export class Character {
     if (keepW) this.hand.add(keepW);
   }
   // Photo-projected 3D body: a rigged low-poly body whose surface colours come from the player's own front/back character art.
-  private buildPhoto(kind: 'op' | 'en') {
-    const op = kind === 'op', Fm = SKIN[op ? 'opF' : 'enF'], Bm = SKIN[op ? 'opB' : 'enB'];
-    const tF = ptex(op ? opF : enF), tB = ptex(op ? opB : enB);
+  private buildPhoto(kind: 'op' | 'en' | 'bl' | 'sd') {
+    const Fm = SKIN[kind + 'F'], Bm = SKIN[kind + 'B'], op = kind === 'op', en = kind === 'en', bl = kind === 'bl', sd = kind === 'sd';
+    const tF = ptex(PK[kind].F), tB = ptex(PK[kind].B);
     const uni = { tF: { value: tF }, tB: { value: tB }, uMinY: { value: 0 }, uH: { value: 1 }, uKF: { value: 1 }, uKB: { value: 1 } };
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.04 });
     m.onBeforeCompile = sh => {
@@ -111,55 +118,57 @@ export class Character {
         .replace('#include <map_fragment>', 'float vy = (vRp.y - uMinY) / uH; vec3 cf = texture2D(tF, vec2(0.5 + vRp.x * uKF, vy)).rgb; vec3 cb = texture2D(tB, vec2(0.5 - vRp.x * uKB, vy)).rgb; diffuseColor.rgb *= mix(cb, cf, smoothstep(-0.25, 0.25, vRn.z));');
     };
     const pm = (g: THREE.BufferGeometry, p: THREE.Object3D, x: number, y: number, z: number) => this.add(p, g, m, x, y, z);
+    const tx_ = sd ? 1.38 : en ? 1.3 : 1.2, tz_ = sd ? 0.9 : en ? 0.8 : 0.77, shx = sd ? 0.27 : en ? 0.245 : bl ? 0.235 : 0.225, ar = sd ? 0.075 : en ? 0.06 : 0.056, fr = sd ? 0.068 : en ? 0.054 : 0.05;
     this.hips.position.y = 0.96; this.hips.rotation.set(0, 0, 0);
-    pm(new THREE.CapsuleGeometry(0.165, 0.1, 6, 14), this.hips, 0, 0, 0).scale.set(1.2, 0.9, 0.9);
+    pm(new THREE.CapsuleGeometry(0.165, 0.1, 6, 14), this.hips, 0, 0, 0).scale.set(sd ? 1.3 : 1.2, 0.9, 0.9);
     this.torso = new THREE.Group(); this.torso.position.y = 0.1; this.hips.add(this.torso);
-    pm(new THREE.CapsuleGeometry(0.18, 0.2, 8, 18), this.torso, 0, 0.27, 0).scale.set(op ? 1.2 : 1.3, 1, op ? 0.76 : 0.8);
+    pm(new THREE.CapsuleGeometry(0.18, 0.2, 8, 18), this.torso, 0, 0.27, 0).scale.set(tx_, 1, tz_);
     pm(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 10), this.torso, 0, 0.58, 0);
     this.head = new THREE.Group(); this.head.position.set(0, 0.67, 0.01); this.torso.add(this.head);
     pm(new THREE.SphereGeometry(0.105, 24, 18), this.head, 0, 0, 0).scale.set(0.95, 1.18, 1.05);
     if (op) { pm(new THREE.SphereGeometry(0.11, 12, 10), this.torso, 0, 0.55, -0.09).scale.set(1.1, 0.8, 0.9); pm(new THREE.BoxGeometry(0.3, 0.38, 0.13), this.torso, 0, 0.33, -0.2); }
-    else { pm(new THREE.CylinderGeometry(0.075, 0.095, 0.15, 14), this.torso, 0, 0.6, 0); pm(new THREE.BoxGeometry(0.32, 0.36, 0.06), this.torso, 0, 0.34, -0.17); }
+    if (en) { pm(new THREE.CylinderGeometry(0.075, 0.095, 0.15, 14), this.torso, 0, 0.6, 0); pm(new THREE.BoxGeometry(0.32, 0.36, 0.06), this.torso, 0, 0.34, -0.17); }
+    if (bl) { pm(new THREE.CylinderGeometry(0.075, 0.095, 0.12, 14), this.torso, 0, 0.6, 0); pm(new THREE.BoxGeometry(0.3, 0.34, 0.05), this.torso, 0, 0.34, -0.15); }
+    if (sd) { pm(new THREE.BoxGeometry(0.34, 0.4, 0.17), this.torso, 0, 0.34, -0.22); pm(new THREE.BoxGeometry(0.3, 0.32, 0.06), this.torso, 0, 0.36, 0.16); pm(new THREE.BoxGeometry(0.4, 0.07, 0.3), this.torso, 0, 0.02, 0); }
     const arm = (side: number) => {
       const sh = side < 0 ? this.shL : this.shR, el = side < 0 ? this.elL : this.elR;
       while (sh.children.length) sh.remove(sh.children[0]); while (el.children.length) el.remove(el.children[0]);
-      sh.position.set(side * (op ? 0.225 : 0.245), 0.47, 0); this.torso.add(sh);
-      pm(new THREE.SphereGeometry(op ? 0.052 : 0.07, 12, 10), sh, 0, -0.01, 0);
-      if (!op) pm(new THREE.SphereGeometry(0.1, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), sh, side * 0.03, 0.03, 0).scale.set(1.0, 0.85, 1.05);
-      pm(new THREE.CapsuleGeometry(op ? 0.056 : 0.06, 0.2, 6, 10), sh, 0, -0.14, 0);
+      sh.position.set(side * shx, 0.47, 0); this.torso.add(sh);
+      pm(new THREE.SphereGeometry(sd ? 0.085 : en ? 0.07 : 0.055, 12, 10), sh, 0, -0.01, 0);
+      pm(new THREE.CapsuleGeometry(ar, 0.2, 6, 10), sh, 0, -0.14, 0);
       el.position.set(0, -0.29, 0); sh.add(el);
-      pm(new THREE.CapsuleGeometry(op ? 0.05 : 0.054, 0.2, 6, 10), el, 0, -0.13, 0);
-      pm(new THREE.SphereGeometry(0.058, 10, 8), el, 0, -0.3, 0).scale.set(1, 1.15, 1);
+      pm(new THREE.CapsuleGeometry(fr, 0.2, 6, 10), el, 0, -0.13, 0);
+      if (sd) pm(new THREE.CylinderGeometry(0.082, 0.075, 0.22, 10), el, 0, -0.14, 0);
+      pm(new THREE.SphereGeometry(sd ? 0.066 : 0.058, 10, 8), el, 0, -0.3, 0).scale.set(1, 1.15, 1);
       return el;
     };
     arm(-1); const er = arm(1); this.hand = new THREE.Group(); this.hand.position.set(0, -0.31, 0); er.add(this.hand);
     const leg = (side: number) => {
       const hp2 = side < 0 ? this.hipL : this.hipR, kn = side < 0 ? this.knL : this.knR;
       while (hp2.children.length) hp2.remove(hp2.children[0]); while (kn.children.length) kn.remove(kn.children[0]);
-      hp2.position.set(side * 0.095, -0.05, 0); this.hips.add(hp2);
-      pm(new THREE.CapsuleGeometry(0.085, 0.25, 6, 12), hp2, 0, -0.2, 0);
-      if (!op) pm(new THREE.BoxGeometry(0.2, 0.46, 0.21), hp2, side * 0.01, -0.2, 0);
+      hp2.position.set(side * 0.095, -0.05, 0); this.hips.add(hp2); hp2.rotation.z = side * (bl ? 0.18 : en ? 0.15 : sd ? 0.1 : 0);
+      pm(new THREE.CapsuleGeometry(sd ? 0.092 : 0.085, 0.25, 6, 12), hp2, 0, -0.2, 0);
       kn.position.set(0, -0.4, 0); hp2.add(kn);
-      pm(new THREE.CapsuleGeometry(0.066, 0.34, 6, 12), kn, 0, -0.24, 0);
+      pm(new THREE.CapsuleGeometry(sd ? 0.07 : 0.066, 0.34, 6, 12), kn, 0, -0.24, 0);
       pm(new THREE.BoxGeometry(0.14, 0.13, 0.06), kn, 0, 0.0, 0.07);
       pm(new THREE.BoxGeometry(0.14, 0.1, 0.24), kn, 0, -0.47, 0.05);
       pm(new THREE.BoxGeometry(0.14, 0.14, 0.14), kn, 0, -0.41, -0.01);
     };
     leg(-1); leg(1);
-    // extra relief so armour, hood, hair and boots have real depth
     if (op) {
       pm(new THREE.SphereGeometry(0.112, 14, 10), this.head, 0, 0.035, -0.012).scale.set(1.0, 0.8, 1.04);
       pm(new THREE.TorusGeometry(0.1, 0.05, 10, 20), this.torso, 0, 0.56, -0.01).rotation.x = Math.PI / 2 - 0.3;
-      const hz = pm(new THREE.BoxGeometry(0.075, 0.46, 0.03), this.torso, 0.02, 0.34, 0.145); hz.rotation.z = 0.6;
+      pm(new THREE.BoxGeometry(0.075, 0.46, 0.03), this.torso, 0.02, 0.34, 0.145).rotation.z = 0.6;
       pm(new THREE.BoxGeometry(0.16, 0.12, 0.03), this.torso, 0.13, 0.46, 0.125).rotation.z = -0.25;
-      for (const sx of [-1, 1]) { pm(new THREE.BoxGeometry(0.065, 0.15, 0.1), this.hips, sx * 0.215, -0.2, 0.02) }
+    } else if (en) {
+      pm(new THREE.BoxGeometry(0.16, 0.34, 0.04), this.torso, 0, 0.36, 0.13); pm(new THREE.BoxGeometry(0.5, 0.06, 0.28), this.torso, 0, 0.02, 0);
+    } else if (bl) {
+      pm(new THREE.SphereGeometry(0.11, 12, 10), this.head, 0, 0.05, -0.01).scale.set(1.0, 0.75, 1.05);
+      pm(new THREE.BoxGeometry(0.2, 0.06, 0.2), this.hips, 0, 0.08, 0).scale.set(1.2, 1, 0.85);
     } else {
-      pm(new THREE.BoxGeometry(0.16, 0.34, 0.04), this.torso, 0, 0.36, 0.13);
-      pm(new THREE.BoxGeometry(0.5, 0.06, 0.28), this.torso, 0, 0.02, 0.0);
-      for (const sx of [-1, 1]) { pm(new THREE.BoxGeometry(0.07, 0.11, 0.07), this.hips, sx * 0.23, 0.0, 0.0); pm(new THREE.BoxGeometry(0.075, 0.12, 0.08), this.hips, sx * 0.215, -0.12, 0.06); }
+      pm(new THREE.SphereGeometry(0.108, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), this.head, 0, 0.02, 0).scale.set(1, 0.9, 1.05);
     }
-    for (const side of [-1, 1]) { const kn = side < 0 ? this.knL : this.knR; pm(new THREE.BoxGeometry(op ? 0.12 : 0.115, 0.3, 0.05), kn, 0, -0.22, 0.062); pm(new THREE.BoxGeometry(op ? 0.15 : 0.145, 0.07, 0.19), kn, 0, -0.5, 0.06); }
-    // rest-pose projection data: every vertex remembers where it sits in the standing photo pose
+    for (const side of [-1, 1]) { const kn = side < 0 ? this.knL : this.knR; pm(new THREE.BoxGeometry(0.12, 0.3, 0.05), kn, 0, -0.22, 0.062); pm(new THREE.BoxGeometry(0.15, 0.07, 0.19), kn, 0, -0.5, 0.06); }
     this.shL.rotation.set(0, 0, this.rz); this.shR.rotation.set(0, 0, -this.rz); this.root.updateMatrixWorld(true);
     const meshes: THREE.Mesh[] = []; this.root.traverse(o => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material !== undefined) meshes.push(o as THREE.Mesh); });
     let minY = 1e9, maxY = -1e9; const v = new THREE.Vector3(), n = new THREE.Vector3();
@@ -169,7 +178,7 @@ export class Character {
       for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(me.matrixWorld); n.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); rp.set([v.x, v.y, v.z], i * 3); rn.set([n.x, n.y, n.z], i * 3); }
       g.setAttribute('rp', new THREE.BufferAttribute(rp, 3)); g.setAttribute('rn', new THREE.BufferAttribute(rn, 3));
     }
-    const H = maxY - minY; uni.uMinY.value = minY; uni.uH.value = H; uni.uKF.value = (Fm[1] / H) / Fm[0] / 1; uni.uKB.value = (Bm[1] / H) / Bm[0];
+    const H = maxY - minY; uni.uMinY.value = minY; uni.uH.value = H; uni.uKF.value = (Fm[1] / H) / Fm[0]; uni.uKB.value = (Bm[1] / H) / Bm[0];
     this.glow = [];
     if (op) { // companion drone
       this.root.add(this.drone); while (this.drone.children.length) this.drone.remove(this.drone.children[0]);

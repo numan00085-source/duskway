@@ -24,14 +24,14 @@ export const MISSION_DEFS = [
 function newProfile(name: string, guest: boolean, avatar: number): Profile {
   const id = 'FS-' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
   return { id, name, avatar, created: Date.now(), guest, level: 1, xp: 0, credits: 500, kills: 0, wins: 0, matches: 0, shots: 0, hits: 0, headshots: 0, history: [],
-    loadout: { outfit: 5, helmet: 0, back: 0, gloves: 0, boots: 0, accent: 0 }, unlocked: ['outfit5', 'outfit6', 'outfit0', 'helmet0', 'back0', 'gloves0', 'boots0', 'accent0'], missions: {}, missionDay: today(), claimedDay: '', claimedMissions: [], visited: [] };
+    loadout: { outfit: 5, helmet: 0, back: 0, gloves: 0, boots: 0, accent: 0 }, unlocked: ['outfit5', 'outfit6', 'outfit7', 'outfit8', 'outfit0', 'helmet0', 'back0', 'gloves0', 'boots0', 'accent0'], missions: {}, missionDay: today(), claimedDay: '', claimedMissions: [], visited: [] };
 }
 let all: Profile[] = lg<Profile[]>(K, []);
 export let me: Profile | null = null;
 function persist() { ls(K, all); }
 export function save() { if (me && !me.guest) persist(); else if (me && me.guest) { persist(); } }
 export function currentSaved(): Profile | null { const id = lg<string>(KC, ''); return all.find(p => p.id === id) || null; }
-export function enter(p: Profile) { if (!p.unlocked.includes('outfit6')) p.unlocked.push('outfit6'); if (!p.unlocked.includes('outfit5')) { p.unlocked.push('outfit5'); p.loadout.outfit = 5; } me = p; ls(KC, p.id); rollMissions(); persist(); }
+export function enter(p: Profile) { for (const o of ['outfit6', 'outfit7', 'outfit8']) if (!p.unlocked.includes(o)) p.unlocked.push(o); if (!p.unlocked.includes('outfit5')) { p.unlocked.push('outfit5'); p.loadout.outfit = 5; } me = p; ls(KC, p.id); rollMissions(); persist(); }
 export function logout() { me = null; try { localStorage.removeItem(KC); } catch { /* ignore */ } }
 function rollMissions() { if (me && me.missionDay !== today()) { me.missionDay = today(); me.missions = {}; me.claimedMissions = []; me.visited = []; } }
 export function createGuest(): Profile { const p = newProfile('Guest' + Math.floor(1000 + Math.random() * 9000), true, Math.floor(Math.random() * 6)); all.push(p); enter(p); return p; }
