@@ -763,5 +763,62 @@
   "embed": "embed/frostline/index.html",
   "credits": "Created by Duskway.",
   "orient": "any"
+ },
+ {
+  "slug": "rooftop-rush",
+  "title": "Rooftop Rush",
+  "short": "3D rooftop runner",
+  "tagline": "Sprint across sunset city rooftops. Swap lanes, jump gaps, slide under gates, grab coins, magnets and shields, and see how far you can run.",
+  "category": "action",
+  "badges": [
+   "3D",
+   "Endless runner",
+   "Sound"
+  ],
+  "controls": [
+   [
+    "Change lane",
+    "Arrow Left / Right or A / D"
+   ],
+   [
+    "Jump",
+    "Arrow Up, W or Space"
+   ],
+   [
+    "Slide",
+    "Arrow Down or S"
+   ],
+   [
+    "Phones and tablets",
+    "Swipe left, right, up or down"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Run forward automatically. Swipe or press keys to change lane, jump over low barriers and gaps, and slide under high gates. Crates and AC units must be dodged."
+   ],
+   [
+    "What do the power-ups do?",
+    "The magnet pulls nearby coins to you for 9 seconds. The shield saves you from one crash for 12 seconds."
+   ],
+   [
+    "Does it get harder?",
+    "Yes. You run faster the longer you survive, rows of obstacles get closer together, and rooftop gaps appear and widen."
+   ],
+   [
+    "Is the music a recording?",
+    "No. The beat, bass and melody are played live by a built-in synthesizer. Use the speaker button to mute."
+   ],
+   [
+    "Is Rooftop Rush free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/rooftop-rush-thumb.jpg",
+  "hero": "assets/games/rooftop-rush-hero.jpg",
+  "embed": "embed/rooftop-rush/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
  }
 ]
