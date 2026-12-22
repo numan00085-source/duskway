@@ -81,7 +81,8 @@
         "mine-field": 8,
         "classic-solitaire": 8,
         "tiny-defense": 10,
-        "quartet-clash": 30
+        "quartet-clash": 30,
+        "frostline": 6
       },
       "rounds_by": {
         "hoop-rush": 2,
@@ -97,7 +98,8 @@
         "tiny-defense": 1,
         "night-highway": 2,
         "quartet-clash": 1,
-        "dusk-pass": 1
+        "dusk-pass": 1,
+        "frostline": 2
       }
     },
     "monetag_inpage": {

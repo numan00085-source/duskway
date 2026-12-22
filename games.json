@@ -1,706 +1,755 @@
 [
-  {
-    "slug": "hue-sort",
-    "title": "Hue Sort",
-    "short": "Color sorting puzzle",
-    "tagline": "Pour and sort colored balls until every tube holds a single color. Hundreds of levels, a built-in hint, and no timers.",
-    "category": "puzzle",
-    "badges": [
-      "Puzzle",
-      "Relaxing",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Pick a tube, then a target tube",
-        "Click / Tap"
-      ],
-      [
-        "Undo last move",
-        "Undo button"
-      ],
-      [
-        "Get a hint",
-        "Hint button"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win a level?",
-        "Move balls between tubes until each tube contains only one color. You can only place a ball on an empty tube or on a ball of the same color, and only if there is space."
-      ],
-      [
-        "I am stuck. What now?",
-        "Use Undo, press Hint to see a safe next move, or add one extra empty tube once per level."
-      ],
-      [
-        "Is there a color-blind mode?",
-        "Yes. Tap the eye button to show a symbol on every ball."
-      ],
-      [
-        "Is Hue Sort free?",
-        "Yes, free to play in your browser with no download or sign-up."
-      ]
-    ],
-    "thumb": "assets/games/hue-sort-thumb.jpg",
-    "hero": "assets/games/hue-sort-hero.jpg",
-    "embed": "embed/hue-sort/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "merge-orbit",
-    "title": "Merge Orbit",
-    "short": "Merge puzzle",
-    "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
-    "category": "puzzle",
-    "badges": [
-      "Puzzle",
-      "Brain teaser",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Slide all orbs",
-        "Arrow keys or W A S D"
-      ],
-      [
-        "Slide on a phone",
-        "Swipe"
-      ],
-      [
-        "Undo",
-        "Z or the undo button"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I play?",
-        "Slide the board in any direction. Orbs with the same number merge into one with double the value. A new orb appears after every move."
-      ],
-      [
-        "How do I win?",
-        "Make the 2048 Sun orb. You can keep playing afterwards to chase a higher score."
-      ],
-      [
-        "When does the game end?",
-        "When the board is full and no two neighbouring orbs match."
-      ],
-      [
-        "Can I undo a move?",
-        "Yes. Use Undo (or press Z) to take back recent moves."
-      ]
-    ],
-    "thumb": "assets/games/merge-orbit-thumb.jpg",
-    "hero": "assets/games/merge-orbit-hero.jpg",
-    "embed": "embed/merge-orbit/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "orb-pop",
-    "title": "Orb Pop",
-    "short": "Bubble shooter",
-    "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
-    "category": "casual",
-    "badges": [
-      "Casual",
-      "Arcade",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Aim",
-        "Move mouse or drag finger"
-      ],
-      [
-        "Shoot",
-        "Click or release"
-      ],
-      [
-        "Swap orb",
-        "Tap the NEXT orb, or press X"
-      ],
-      [
-        "Keyboard",
-        "Left / Right to aim, Space to shoot"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I clear orbs?",
-        "Shoot an orb so it touches two or more of the same color. Groups of three or more pop."
-      ],
-      [
-        "What are combos?",
-        "Pop a cluster that holds other orbs up and everything hanging from it falls for bonus points."
-      ],
-      [
-        "What is the ROW IN meter?",
-        "Every few shots without a pop, a new row of orbs is added at the top. Pop orbs to reset it."
-      ],
-      [
-        "How does the game end?",
-        "If orbs reach the dashed line at the bottom, the round is over."
-      ]
-    ],
-    "thumb": "assets/games/orb-pop-thumb.jpg",
-    "hero": "assets/games/orb-pop-hero.jpg",
-    "embed": "embed/orb-pop/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "hoop-rush",
-    "title": "Hoop Rush",
-    "short": "Basketball arcade",
-    "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
-    "category": "sports",
-    "badges": [
-      "Sports",
-      "Arcade",
-      "60 seconds"
-    ],
-    "controls": [
-      [
-        "Aim and power",
-        "Drag back from anywhere"
-      ],
-      [
-        "Shoot",
-        "Release"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I aim?",
-        "Press and drag away from the direction you want to shoot, like a slingshot. A dotted line previews the path."
-      ],
-      [
-        "What is a swish?",
-        "A shot that goes in without touching the rim or backboard. It scores bonus points and adds 2 seconds to the clock."
-      ],
-      [
-        "Do streaks matter?",
-        "Yes. Scoring several shots in a row increases the points for each basket."
-      ],
-      [
-        "Does it work on a phone?",
-        "Yes. Drag with your finger anywhere on the screen."
-      ]
-    ],
-    "thumb": "assets/games/hoop-rush-thumb.jpg",
-    "hero": "assets/games/hoop-rush-hero.jpg",
-    "embed": "embed/hoop-rush/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "classic-solitaire",
-    "title": "Classic Solitaire",
-    "short": "Klondike card game",
-    "tagline": "The timeless card game, polished for your browser. Draw one or three cards, drag and drop or just tap, with hints, unlimited undo and automatic finish.",
-    "category": "casual",
-    "badges": [
-      "Card game",
-      "Classic",
-      "Touch friendly"
-    ],
-    "controls": [
-      [
-        "Move cards",
-        "Drag and drop, or tap a card to auto-move it"
-      ],
-      [
-        "Draw from stock",
-        "Click the stock pile"
-      ],
-      [
-        "Undo",
-        "Undo button"
-      ],
-      [
-        "Get a hint",
-        "Hint button"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win?",
-        "Build all four suits from Ace to King in the foundation piles at the top right."
-      ],
-      [
-        "How do tableau piles work?",
-        "Stack cards in descending order and alternate colors. Only a King can fill an empty column."
-      ],
-      [
-        "What is Draw 1 and Draw 3?",
-        "It is how many cards turn over from the stock at a time. Draw 3 is harder."
-      ],
-      [
-        "Can I undo?",
-        "Yes, as many moves as you like."
-      ],
-      [
-        "Is every deal winnable?",
-        "Not always, as in the real card game. Use Hint and Undo to explore different lines."
-      ]
-    ],
-    "thumb": "assets/games/classic-solitaire-thumb.jpg",
-    "hero": "assets/games/classic-solitaire-hero.jpg",
-    "embed": "embed/classic-solitaire/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "night-highway",
-    "title": "Night Highway",
-    "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
-    "tagline": "Endless highway racer at dusk",
-    "category": "car",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Arrow keys / A D",
-        "Steer"
-      ],
-      [
-        "Space",
-        "Nitro boost"
-      ],
-      [
-        "Down / S",
-        "Brake"
-      ],
-      [
-        "Touch",
-        "Hold left or right side; tap NITRO"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I score more?",
-        "Pass close to traffic without touching it to build a near-miss combo and refill nitro."
-      ],
-      [
-        "How many lives do I get?",
-        "Three. Each crash costs one life."
-      ]
-    ],
-    "thumb": "assets/games/night-highway-thumb.jpg",
-    "hero": "assets/games/night-highway-hero.jpg",
-    "embed": "embed/night-highway/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "daily-grid",
-    "title": "Daily Grid",
-    "short": "A fresh number-logic puzzle every time, with notes, hints and three difficulty levels.",
-    "tagline": "Classic 9x9 number logic puzzle",
-    "category": "puzzle",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Tap / click",
-        "Select a cell"
-      ],
-      [
-        "1-9",
-        "Place a number"
-      ],
-      [
-        "N",
-        "Toggle pencil notes"
-      ],
-      [
-        "Backspace",
-        "Erase"
-      ],
-      [
-        "Arrow keys",
-        "Move selection"
-      ]
-    ],
-    "faq": [
-      [
-        "Does every puzzle have one answer?",
-        "Yes. Each puzzle is checked so it has exactly one solution."
-      ],
-      [
-        "What happens after 3 mistakes?",
-        "The round ends and you can start a new puzzle."
-      ],
-      [
-        "Do hints affect my best time?",
-        "Yes, best times only count when you finish without hints."
-      ]
-    ],
-    "thumb": "assets/games/daily-grid-thumb.jpg",
-    "hero": "assets/games/daily-grid-hero.jpg",
-    "embed": "embed/daily-grid/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "neon-breaker",
-    "title": "Neon Breaker",
-    "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
-    "tagline": "Neon brick breaker with power-ups",
-    "category": "action",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Mouse / drag",
-        "Move paddle"
-      ],
-      [
-        "Arrow keys / A D",
-        "Move paddle"
-      ],
-      [
-        "Click / Space / tap",
-        "Launch ball, fire laser"
-      ]
-    ],
-    "faq": [
-      [
-        "What do the power-ups do?",
-        "W widens the paddle, M splits into multi-ball, S slows the ball and L gives you a laser."
-      ],
-      [
-        "How many levels are there?",
-        "Ten levels, each with a different brick pattern."
-      ]
-    ],
-    "thumb": "assets/games/neon-breaker-thumb.jpg",
-    "hero": "assets/games/neon-breaker-hero.jpg",
-    "embed": "embed/neon-breaker/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "sky-stack",
-    "title": "Sky Stack",
-    "short": "Time your taps to stack colorful blocks into the sky.",
-    "tagline": "One-tap stacking challenge",
-    "category": "casual",
-    "badges": [
-      "Free",
-      "Mobile friendly",
-      "One-tap"
-    ],
-    "controls": [
-      [
-        "Tap / click",
-        "Drop the block"
-      ],
-      [
-        "Space",
-        "Drop the block"
-      ]
-    ],
-    "faq": [
-      [
-        "What is a perfect drop?",
-        "Landing a block almost exactly on the one below keeps its full size, and a streak of perfects makes the tower wider again."
-      ],
-      [
-        "Why does the tower get thinner?",
-        "Any overhang is sliced off, so sloppy drops shrink the next block."
-      ]
-    ],
-    "thumb": "assets/games/sky-stack-thumb.jpg",
-    "hero": "assets/games/sky-stack-hero.jpg",
-    "embed": "embed/sky-stack/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "tiny-defense",
-    "title": "Tiny Defense",
-    "short": "Build towers, upgrade them and stop 20 waves of critters.",
-    "tagline": "Compact tower defense strategy",
-    "category": "strategy",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Tap / click a tile",
-        "Build the selected tower"
-      ],
-      [
-        "Tap a tower",
-        "Upgrade or sell"
-      ],
-      [
-        "1 / 2 / 3",
-        "Pick Blaster, Frost or Cannon"
-      ],
-      [
-        "Space",
-        "Call next wave early"
-      ]
-    ],
-    "faq": [
-      [
-        "How many waves are there?",
-        "Twenty. Every fifth wave brings a boss."
-      ],
-      [
-        "What does each tower do?",
-        "Blaster is fast and cheap, Frost slows enemies, and Cannon deals splash damage."
-      ],
-      [
-        "Can I speed the game up?",
-        "Yes, use the speed button next to the tower list."
-      ]
-    ],
-    "thumb": "assets/games/tiny-defense-thumb.jpg",
-    "hero": "assets/games/tiny-defense-hero.jpg",
-    "embed": "embed/tiny-defense/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "spot-kick",
-    "title": "Spot Kick",
-    "short": "Drag, aim and release to beat the keeper in five-kick rounds.",
-    "tagline": "Penalty shootout challenge",
-    "category": "sports",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Drag back from the ball",
-        "Aim and set power"
-      ],
-      [
-        "Release",
-        "Take the shot"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win a round?",
-        "Score at least 3 of your 5 kicks."
-      ],
-      [
-        "Does the keeper get better?",
-        "Yes, each round won makes the keeper react faster and guess better."
-      ],
-      [
-        "Which shots are hardest to save?",
-        "Powerful shots into the corners."
-      ]
-    ],
-    "thumb": "assets/games/spot-kick-thumb.jpg",
-    "hero": "assets/games/spot-kick-hero.jpg",
-    "embed": "embed/spot-kick/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  },
-  {
-    "slug": "mine-field",
-    "title": "Mine Field",
-    "short": "The classic mine-clearing logic puzzle with three board sizes.",
-    "tagline": "Classic mine-clearing logic puzzle",
-    "category": "puzzle",
-    "badges": [
-      "Free",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Click / tap",
-        "Open a tile"
-      ],
-      [
-        "Right-click / long-press",
-        "Place a flag"
-      ],
-      [
-        "Click a number",
-        "Open its neighbors once flagged"
-      ],
-      [
-        "Flag mode button",
-        "Tap to flag instead of open"
-      ]
-    ],
-    "faq": [
-      [
-        "Is the first click safe?",
-        "Yes. The first tile and its neighbors never hold a mine."
-      ],
-      [
-        "Does every number have meaning?",
-        "Each number counts the mines in the eight tiles around it."
-      ]
-    ],
-    "thumb": "assets/games/mine-field-thumb.jpg",
-    "hero": "assets/games/mine-field-hero.jpg",
-    "embed": "embed/mine-field/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "portrait"
-  },
-  {
-    "slug": "dusk-pass",
-    "title": "Dusk Pass",
-    "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
-    "tagline": "6 cars, 5 stages, online duo race",
-    "category": "car",
-    "badges": [
-      "Free",
-      "3D",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "W / Up",
-        "Accelerate"
-      ],
-      [
-        "S / Down",
-        "Brake / reverse"
-      ],
-      [
-        "A D / Left Right",
-        "Steer"
-      ],
-      [
-        "Space",
-        "Handbrake drift"
-      ],
-      [
-        "Shift",
-        "Boost"
-      ],
-      [
-        "C",
-        "Change camera"
-      ],
-      [
-        "R",
-        "Recover to road"
-      ],
-      [
-        "Esc",
-        "Pause"
-      ]
-    ],
-    "faq": [
-      [
-        "Which cars are in the game?",
-        "Six original cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
-      ],
-      [
-        "Is it free?",
-        "Yes. Free Drive, Time Trial with a ghost, and Road Race are all free."
-      ],
-      [
-        "Does it work on phones?",
-        "Yes, on-screen touch buttons appear on touch devices. A recent phone gives the best result."
-      ],
-      [
-        "It runs slowly. What can I do?",
-        "Open Graphics in the menu and pick Low or Medium."
-      ]
-    ],
-    "thumb": "assets/games/dusk-pass-thumb.jpg",
-    "hero": "assets/games/dusk-pass-hero.jpg",
-    "embed": "embed/dusk-pass/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "landscape"
-  },
-  {
-    "slug": "quartet-clash",
-    "title": "Quartet Clash",
-    "short": "Card tables for 2-4 players",
-    "tagline": "Play 2v2 team matches or solo against smart rivals. Match colors, chain Skip, Reverse and +2 cards, play Wild cards and shout LAST! before anyone else goes out.",
-    "category": "casual",
-    "badges": [
-      "Card game",
-      "2v2 teams",
-      "Mobile friendly"
-    ],
-    "controls": [
-      [
-        "Tap a glowing card",
-        "Play it"
-      ],
-      [
-        "Tap the draw pile",
-        "Draw a card"
-      ],
-      [
-        "LAST! button",
-        "Call it when you have one card left"
-      ],
-      [
-        "CATCH! button",
-        "Catch a rival who forgot to call LAST!"
-      ],
-      [
-        "Chat button",
-        "Send a quick reaction"
-      ],
-      [
-        "Hint button",
-        "Highlights a good move"
-      ],
-      [
-        "D / L / Esc",
-        "Draw / call LAST! / menu"
-      ]
-    ],
-    "faq": [
-      [
-        "How do I win a round?",
-        "Be the first side to empty your hand. Play a card that matches the top card by color, number or symbol. If you cannot, draw from the pile."
-      ],
-      [
-        "How do teams work?",
-        "Create a 4-player table and turn on Teams 2v2. You and the player across the table are partners against two rivals. When anyone on your side goes out first, your side scores the points left in the rivals' hands."
-      ],
-      [
-        "What do the special cards do?",
-        "Skip skips the next player. Reverse reverses the direction. +2 makes the next player draw two. Wild lets you choose a color, and Wild +4 also makes the next player draw four. You can turn on stacking in the menu."
-      ],
-      [
-        "Do I have to call LAST!?",
-        "Yes. When you play down to one card, tap LAST! right away or you draw two. If a rival forgets, tap CATCH! to make them draw two."
-      ],
-      [
-        "Can I play online with other people?",
-        "Not yet. The Tables lobby lists practice tables filled with computer players, and tables you create stay on your device. Live online play may come later."
-      ],
-      [
-        "Can I play alone?",
-        "Yes. Tap Play vs Computer for 2, 3 or 4 players. Computer players make human-like moves and mistakes, so sometimes you win and sometimes they do."
-      ],
-      [
-        "Is Quartet Clash free?",
-        "Yes, free to play in your browser with no download. A short ad plays between matches."
-      ]
-    ],
-    "thumb": "assets/games/quartet-clash-thumb.jpg",
-    "hero": "assets/games/quartet-clash-hero.jpg",
-    "embed": "embed/quartet-clash/index.html",
-    "credits": "Created by Duskway.",
-    "orient": "any"
-  }
+ {
+  "slug": "hue-sort",
+  "title": "Hue Sort",
+  "short": "Color sorting puzzle",
+  "tagline": "Pour and sort colored balls until every tube holds a single color. Hundreds of levels, a built-in hint, and no timers.",
+  "category": "puzzle",
+  "badges": [
+   "Puzzle",
+   "Relaxing",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Pick a tube, then a target tube",
+    "Click / Tap"
+   ],
+   [
+    "Undo last move",
+    "Undo button"
+   ],
+   [
+    "Get a hint",
+    "Hint button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a level?",
+    "Move balls between tubes until each tube contains only one color. You can only place a ball on an empty tube or on a ball of the same color, and only if there is space."
+   ],
+   [
+    "I am stuck. What now?",
+    "Use Undo, press Hint to see a safe next move, or add one extra empty tube once per level."
+   ],
+   [
+    "Is there a color-blind mode?",
+    "Yes. Tap the eye button to show a symbol on every ball."
+   ],
+   [
+    "Is Hue Sort free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/hue-sort-thumb.jpg",
+  "hero": "assets/games/hue-sort-hero.jpg",
+  "embed": "embed/hue-sort/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "merge-orbit",
+  "title": "Merge Orbit",
+  "short": "Merge puzzle",
+  "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
+  "category": "puzzle",
+  "badges": [
+   "Puzzle",
+   "Brain teaser",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Slide all orbs",
+    "Arrow keys or W A S D"
+   ],
+   [
+    "Slide on a phone",
+    "Swipe"
+   ],
+   [
+    "Undo",
+    "Z or the undo button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Slide the board in any direction. Orbs with the same number merge into one with double the value. A new orb appears after every move."
+   ],
+   [
+    "How do I win?",
+    "Make the 2048 Sun orb. You can keep playing afterwards to chase a higher score."
+   ],
+   [
+    "When does the game end?",
+    "When the board is full and no two neighbouring orbs match."
+   ],
+   [
+    "Can I undo a move?",
+    "Yes. Use Undo (or press Z) to take back recent moves."
+   ]
+  ],
+  "thumb": "assets/games/merge-orbit-thumb.jpg",
+  "hero": "assets/games/merge-orbit-hero.jpg",
+  "embed": "embed/merge-orbit/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "orb-pop",
+  "title": "Orb Pop",
+  "short": "Bubble shooter",
+  "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
+  "category": "casual",
+  "badges": [
+   "Casual",
+   "Arcade",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Aim",
+    "Move mouse or drag finger"
+   ],
+   [
+    "Shoot",
+    "Click or release"
+   ],
+   [
+    "Swap orb",
+    "Tap the NEXT orb, or press X"
+   ],
+   [
+    "Keyboard",
+    "Left / Right to aim, Space to shoot"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I clear orbs?",
+    "Shoot an orb so it touches two or more of the same color. Groups of three or more pop."
+   ],
+   [
+    "What are combos?",
+    "Pop a cluster that holds other orbs up and everything hanging from it falls for bonus points."
+   ],
+   [
+    "What is the ROW IN meter?",
+    "Every few shots without a pop, a new row of orbs is added at the top. Pop orbs to reset it."
+   ],
+   [
+    "How does the game end?",
+    "If orbs reach the dashed line at the bottom, the round is over."
+   ]
+  ],
+  "thumb": "assets/games/orb-pop-thumb.jpg",
+  "hero": "assets/games/orb-pop-hero.jpg",
+  "embed": "embed/orb-pop/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "hoop-rush",
+  "title": "Hoop Rush",
+  "short": "Basketball arcade",
+  "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
+  "category": "sports",
+  "badges": [
+   "Sports",
+   "Arcade",
+   "60 seconds"
+  ],
+  "controls": [
+   [
+    "Aim and power",
+    "Drag back from anywhere"
+   ],
+   [
+    "Shoot",
+    "Release"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I aim?",
+    "Press and drag away from the direction you want to shoot, like a slingshot. A dotted line previews the path."
+   ],
+   [
+    "What is a swish?",
+    "A shot that goes in without touching the rim or backboard. It scores bonus points and adds 2 seconds to the clock."
+   ],
+   [
+    "Do streaks matter?",
+    "Yes. Scoring several shots in a row increases the points for each basket."
+   ],
+   [
+    "Does it work on a phone?",
+    "Yes. Drag with your finger anywhere on the screen."
+   ]
+  ],
+  "thumb": "assets/games/hoop-rush-thumb.jpg",
+  "hero": "assets/games/hoop-rush-hero.jpg",
+  "embed": "embed/hoop-rush/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "classic-solitaire",
+  "title": "Classic Solitaire",
+  "short": "Klondike card game",
+  "tagline": "The timeless card game, polished for your browser. Draw one or three cards, drag and drop or just tap, with hints, unlimited undo and automatic finish.",
+  "category": "casual",
+  "badges": [
+   "Card game",
+   "Classic",
+   "Touch friendly"
+  ],
+  "controls": [
+   [
+    "Move cards",
+    "Drag and drop, or tap a card to auto-move it"
+   ],
+   [
+    "Draw from stock",
+    "Click the stock pile"
+   ],
+   [
+    "Undo",
+    "Undo button"
+   ],
+   [
+    "Get a hint",
+    "Hint button"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win?",
+    "Build all four suits from Ace to King in the foundation piles at the top right."
+   ],
+   [
+    "How do tableau piles work?",
+    "Stack cards in descending order and alternate colors. Only a King can fill an empty column."
+   ],
+   [
+    "What is Draw 1 and Draw 3?",
+    "It is how many cards turn over from the stock at a time. Draw 3 is harder."
+   ],
+   [
+    "Can I undo?",
+    "Yes, as many moves as you like."
+   ],
+   [
+    "Is every deal winnable?",
+    "Not always, as in the real card game. Use Hint and Undo to explore different lines."
+   ]
+  ],
+  "thumb": "assets/games/classic-solitaire-thumb.jpg",
+  "hero": "assets/games/classic-solitaire-hero.jpg",
+  "embed": "embed/classic-solitaire/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "night-highway",
+  "title": "Night Highway",
+  "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
+  "tagline": "Endless highway racer at dusk",
+  "category": "car",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Arrow keys / A D",
+    "Steer"
+   ],
+   [
+    "Space",
+    "Nitro boost"
+   ],
+   [
+    "Down / S",
+    "Brake"
+   ],
+   [
+    "Touch",
+    "Hold left or right side; tap NITRO"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I score more?",
+    "Pass close to traffic without touching it to build a near-miss combo and refill nitro."
+   ],
+   [
+    "How many lives do I get?",
+    "Three. Each crash costs one life."
+   ]
+  ],
+  "thumb": "assets/games/night-highway-thumb.jpg",
+  "hero": "assets/games/night-highway-hero.jpg",
+  "embed": "embed/night-highway/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "daily-grid",
+  "title": "Daily Grid",
+  "short": "A fresh number-logic puzzle every time, with notes, hints and three difficulty levels.",
+  "tagline": "Classic 9x9 number logic puzzle",
+  "category": "puzzle",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap / click",
+    "Select a cell"
+   ],
+   [
+    "1-9",
+    "Place a number"
+   ],
+   [
+    "N",
+    "Toggle pencil notes"
+   ],
+   [
+    "Backspace",
+    "Erase"
+   ],
+   [
+    "Arrow keys",
+    "Move selection"
+   ]
+  ],
+  "faq": [
+   [
+    "Does every puzzle have one answer?",
+    "Yes. Each puzzle is checked so it has exactly one solution."
+   ],
+   [
+    "What happens after 3 mistakes?",
+    "The round ends and you can start a new puzzle."
+   ],
+   [
+    "Do hints affect my best time?",
+    "Yes, best times only count when you finish without hints."
+   ]
+  ],
+  "thumb": "assets/games/daily-grid-thumb.jpg",
+  "hero": "assets/games/daily-grid-hero.jpg",
+  "embed": "embed/daily-grid/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "neon-breaker",
+  "title": "Neon Breaker",
+  "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
+  "tagline": "Neon brick breaker with power-ups",
+  "category": "action",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Mouse / drag",
+    "Move paddle"
+   ],
+   [
+    "Arrow keys / A D",
+    "Move paddle"
+   ],
+   [
+    "Click / Space / tap",
+    "Launch ball, fire laser"
+   ]
+  ],
+  "faq": [
+   [
+    "What do the power-ups do?",
+    "W widens the paddle, M splits into multi-ball, S slows the ball and L gives you a laser."
+   ],
+   [
+    "How many levels are there?",
+    "Ten levels, each with a different brick pattern."
+   ]
+  ],
+  "thumb": "assets/games/neon-breaker-thumb.jpg",
+  "hero": "assets/games/neon-breaker-hero.jpg",
+  "embed": "embed/neon-breaker/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "sky-stack",
+  "title": "Sky Stack",
+  "short": "Time your taps to stack colorful blocks into the sky.",
+  "tagline": "One-tap stacking challenge",
+  "category": "casual",
+  "badges": [
+   "Free",
+   "Mobile friendly",
+   "One-tap"
+  ],
+  "controls": [
+   [
+    "Tap / click",
+    "Drop the block"
+   ],
+   [
+    "Space",
+    "Drop the block"
+   ]
+  ],
+  "faq": [
+   [
+    "What is a perfect drop?",
+    "Landing a block almost exactly on the one below keeps its full size, and a streak of perfects makes the tower wider again."
+   ],
+   [
+    "Why does the tower get thinner?",
+    "Any overhang is sliced off, so sloppy drops shrink the next block."
+   ]
+  ],
+  "thumb": "assets/games/sky-stack-thumb.jpg",
+  "hero": "assets/games/sky-stack-hero.jpg",
+  "embed": "embed/sky-stack/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "tiny-defense",
+  "title": "Tiny Defense",
+  "short": "Build towers, upgrade them and stop 20 waves of critters.",
+  "tagline": "Compact tower defense strategy",
+  "category": "strategy",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap / click a tile",
+    "Build the selected tower"
+   ],
+   [
+    "Tap a tower",
+    "Upgrade or sell"
+   ],
+   [
+    "1 / 2 / 3",
+    "Pick Blaster, Frost or Cannon"
+   ],
+   [
+    "Space",
+    "Call next wave early"
+   ]
+  ],
+  "faq": [
+   [
+    "How many waves are there?",
+    "Twenty. Every fifth wave brings a boss."
+   ],
+   [
+    "What does each tower do?",
+    "Blaster is fast and cheap, Frost slows enemies, and Cannon deals splash damage."
+   ],
+   [
+    "Can I speed the game up?",
+    "Yes, use the speed button next to the tower list."
+   ]
+  ],
+  "thumb": "assets/games/tiny-defense-thumb.jpg",
+  "hero": "assets/games/tiny-defense-hero.jpg",
+  "embed": "embed/tiny-defense/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "spot-kick",
+  "title": "Spot Kick",
+  "short": "Drag, aim and release to beat the keeper in five-kick rounds.",
+  "tagline": "Penalty shootout challenge",
+  "category": "sports",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Drag back from the ball",
+    "Aim and set power"
+   ],
+   [
+    "Release",
+    "Take the shot"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a round?",
+    "Score at least 3 of your 5 kicks."
+   ],
+   [
+    "Does the keeper get better?",
+    "Yes, each round won makes the keeper react faster and guess better."
+   ],
+   [
+    "Which shots are hardest to save?",
+    "Powerful shots into the corners."
+   ]
+  ],
+  "thumb": "assets/games/spot-kick-thumb.jpg",
+  "hero": "assets/games/spot-kick-hero.jpg",
+  "embed": "embed/spot-kick/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "mine-field",
+  "title": "Mine Field",
+  "short": "The classic mine-clearing logic puzzle with three board sizes.",
+  "tagline": "Classic mine-clearing logic puzzle",
+  "category": "puzzle",
+  "badges": [
+   "Free",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Click / tap",
+    "Open a tile"
+   ],
+   [
+    "Right-click / long-press",
+    "Place a flag"
+   ],
+   [
+    "Click a number",
+    "Open its neighbors once flagged"
+   ],
+   [
+    "Flag mode button",
+    "Tap to flag instead of open"
+   ]
+  ],
+  "faq": [
+   [
+    "Is the first click safe?",
+    "Yes. The first tile and its neighbors never hold a mine."
+   ],
+   [
+    "Does every number have meaning?",
+    "Each number counts the mines in the eight tiles around it."
+   ]
+  ],
+  "thumb": "assets/games/mine-field-thumb.jpg",
+  "hero": "assets/games/mine-field-hero.jpg",
+  "embed": "embed/mine-field/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "portrait"
+ },
+ {
+  "slug": "dusk-pass",
+  "title": "Dusk Pass",
+  "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
+  "tagline": "6 cars, 5 stages, online duo race",
+  "category": "car",
+  "badges": [
+   "Free",
+   "3D",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "W / Up",
+    "Accelerate"
+   ],
+   [
+    "S / Down",
+    "Brake / reverse"
+   ],
+   [
+    "A D / Left Right",
+    "Steer"
+   ],
+   [
+    "Space",
+    "Handbrake drift"
+   ],
+   [
+    "Shift",
+    "Boost"
+   ],
+   [
+    "C",
+    "Change camera"
+   ],
+   [
+    "R",
+    "Recover to road"
+   ],
+   [
+    "Esc",
+    "Pause"
+   ]
+  ],
+  "faq": [
+   [
+    "Which cars are in the game?",
+    "Six original cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
+   ],
+   [
+    "Is it free?",
+    "Yes. Free Drive, Time Trial with a ghost, and Road Race are all free."
+   ],
+   [
+    "Does it work on phones?",
+    "Yes, on-screen touch buttons appear on touch devices. A recent phone gives the best result."
+   ],
+   [
+    "It runs slowly. What can I do?",
+    "Open Graphics in the menu and pick Low or Medium."
+   ]
+  ],
+  "thumb": "assets/games/dusk-pass-thumb.jpg",
+  "hero": "assets/games/dusk-pass-hero.jpg",
+  "embed": "embed/dusk-pass/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "landscape"
+ },
+ {
+  "slug": "quartet-clash",
+  "title": "Quartet Clash",
+  "short": "Card tables for 2-4 players",
+  "tagline": "Play 2v2 team matches or solo against smart rivals. Match colors, chain Skip, Reverse and +2 cards, play Wild cards and shout LAST! before anyone else goes out.",
+  "category": "casual",
+  "badges": [
+   "Card game",
+   "2v2 teams",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Tap a glowing card",
+    "Play it"
+   ],
+   [
+    "Tap the draw pile",
+    "Draw a card"
+   ],
+   [
+    "LAST! button",
+    "Call it when you have one card left"
+   ],
+   [
+    "CATCH! button",
+    "Catch a rival who forgot to call LAST!"
+   ],
+   [
+    "Chat button",
+    "Send a quick reaction"
+   ],
+   [
+    "Hint button",
+    "Highlights a good move"
+   ],
+   [
+    "D / L / Esc",
+    "Draw / call LAST! / menu"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I win a round?",
+    "Be the first side to empty your hand. Play a card that matches the top card by color, number or symbol. If you cannot, draw from the pile."
+   ],
+   [
+    "How do teams work?",
+    "Create a 4-player table and turn on Teams 2v2. You and the player across the table are partners against two rivals. When anyone on your side goes out first, your side scores the points left in the rivals' hands."
+   ],
+   [
+    "What do the special cards do?",
+    "Skip skips the next player. Reverse reverses the direction. +2 makes the next player draw two. Wild lets you choose a color, and Wild +4 also makes the next player draw four. You can turn on stacking in the menu."
+   ],
+   [
+    "Do I have to call LAST!?",
+    "Yes. When you play down to one card, tap LAST! right away or you draw two. If a rival forgets, tap CATCH! to make them draw two."
+   ],
+   [
+    "Can I play online with other people?",
+    "Not yet. The Tables lobby lists practice tables filled with computer players, and tables you create stay on your device. Live online play may come later."
+   ],
+   [
+    "Can I play alone?",
+    "Yes. Tap Play vs Computer for 2, 3 or 4 players. Computer players make human-like moves and mistakes, so sometimes you win and sometimes they do."
+   ],
+   [
+    "Is Quartet Clash free?",
+    "Yes, free to play in your browser with no download. A short ad plays between matches."
+   ]
+  ],
+  "thumb": "assets/games/quartet-clash-thumb.jpg",
+  "hero": "assets/games/quartet-clash-hero.jpg",
+  "embed": "embed/quartet-clash/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ },
+ {
+  "slug": "frostline",
+  "title": "Frostline",
+  "short": "Downhill fox sled rush",
+  "tagline": "Ride a fox on a sled down a glowing dusk mountain. Dodge pines, rocks and snowmen, grab gifts, launch off ramps and hit ice for a speed rush. How far can you slide?",
+  "category": "action",
+  "badges": [
+   "3D",
+   "Endless runner",
+   "Mobile friendly"
+  ],
+  "controls": [
+   [
+    "Steer left / right",
+    "Arrow keys or A / D"
+   ],
+   [
+    "Steer on touch screens",
+    "Drag your finger left or right"
+   ],
+   [
+    "Start / slide again",
+    "Space or Enter"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I get a high score?",
+    "Distance counts, and every gift is worth 25 m. Ramps make gifts in the air easy to grab, and ice patches boost your speed."
+   ],
+   [
+    "What ends a run?",
+    "Hitting a tree, rock or snowman. Jump over low rocks with a ramp."
+   ],
+   [
+    "Does it work on phones?",
+    "Yes. Drag anywhere on the screen to steer."
+   ],
+   [
+    "Is Frostline free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/frostline-thumb.jpg",
+  "hero": "assets/games/frostline-hero.jpg",
+  "embed": "embed/frostline/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
+ }
 ]
