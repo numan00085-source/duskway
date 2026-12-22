@@ -930,5 +930,58 @@
   "embed": "embed/starfall-survivors/index.html",
   "credits": "Created by Duskway.",
   "orient": "any"
+ },
+ {
+  "slug": "beat-jumper",
+  "title": "Beat Jumper",
+  "short": "Rhythm auto-runner",
+  "tagline": "Jump to the beat! Dodge neon spikes, land on blocks and ride yellow pads through three tracks with live synthesized music.",
+  "category": "action",
+  "badges": [
+   "Rhythm",
+   "One-tap",
+   "Sound"
+  ],
+  "controls": [
+   [
+    "Jump",
+    "Space, Up arrow, W, click or tap"
+   ],
+   [
+    "Keep jumping",
+    "Hold the button down"
+   ],
+   [
+    "Retry",
+    "Tap, click or press Space after a crash"
+   ]
+  ],
+  "faq": [
+   [
+    "How do I play?",
+    "Your cube runs by itself. Tap or press Space to jump over spikes and gaps, and land on top of blocks. Hitting a spike or the side of a block ends the run."
+   ],
+   [
+    "What are the yellow pads?",
+    "Touch a yellow pad and you launch much higher than a normal jump. Use them to fly over long rows of spikes."
+   ],
+   [
+    "Is the music a recording?",
+    "No. The drums, bass and melody are played live by a built-in synthesizer, and every obstacle is placed on the beat. Use the speaker button to mute."
+   ],
+   [
+    "How many tracks are there?",
+    "Three: Neon Pulse, Solar Drift and Cyber Rain. Each is faster and harder than the last."
+   ],
+   [
+    "Is Beat Jumper free?",
+    "Yes, free to play in your browser with no download or sign-up."
+   ]
+  ],
+  "thumb": "assets/games/beat-jumper-thumb.jpg",
+  "hero": "assets/games/beat-jumper-hero.jpg",
+  "embed": "embed/beat-jumper/index.html",
+  "credits": "Created by Duskway.",
+  "orient": "any"
  }
 ]

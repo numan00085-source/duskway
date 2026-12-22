@@ -84,8 +84,9 @@
     "quartet-clash": 30,
     "frostline": 6,
     "rooftop-rush": 6,
-      "dune-climber": 6,
-      "starfall-survivors": 6
+    "dune-climber": 6,
+    "starfall-survivors": 6,
+    "beat-jumper": 6
    },
    "rounds_by": {
     "hoop-rush": 2,
@@ -104,8 +105,9 @@
     "dusk-pass": 1,
     "frostline": 2,
     "rooftop-rush": 2,
-      "dune-climber": 2,
-      "starfall-survivors": 2
+    "dune-climber": 2,
+    "starfall-survivors": 2,
+    "beat-jumper": 2
    }
   },
   "monetag_inpage": {
