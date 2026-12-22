@@ -983,5 +983,62 @@
     "embed": "embed/beat-jumper/index.html",
     "credits": "Created by Duskway.",
     "orient": "any"
+  },
+  {
+    "slug": "mivoxera",
+    "title": "MIVOXERA",
+    "short": "3D social game universe (early build)",
+    "tagline": "Create your own avatar, explore a floating-island hub and race through Skybound Obby. Early build: solo play, online multiplayer is not built yet.",
+    "category": "action",
+    "badges": [
+      "3D",
+      "Avatar",
+      "Obby"
+    ],
+    "controls": [
+      [
+        "Move",
+        "W A S D or arrow keys (touch: left joystick)"
+      ],
+      [
+        "Jump",
+        "Space (touch: JUMP button)"
+      ],
+      [
+        "Look",
+        "Drag the mouse (touch: drag right side)"
+      ],
+      [
+        "Enter portal",
+        "E (touch: USE button)"
+      ]
+    ],
+    "faq": [
+      [
+        "What is MIVOXERA?",
+        "An original 3D social game universe made by Duskway. This early build has a floating-island hub, an avatar editor that carries into every world, and one playable world: Skybound Obby."
+      ],
+      [
+        "Is there online multiplayer?",
+        "Not yet. There is no game server connected, so every world is solo and no player counts are shown. Multiplayer, friends and a world editor are planned for later phases."
+      ],
+      [
+        "Where is my account saved?",
+        "On this device only, in your browser. Passwords are hashed, and you get a recovery code when you register. Cloud sync needs an online server that is not built yet."
+      ],
+      [
+        "How do I earn credits?",
+        "Finish Skybound Obby and collect stars. Credits unlock extra avatar items. There are no real-money purchases and items give no gameplay advantage."
+      ],
+      [
+        "Is it free?",
+        "Yes, free to play in your browser with no download."
+      ]
+    ],
+    "thumb": "assets/games/mivoxera-thumb.jpg",
+    "hero": "assets/games/mivoxera-hero.jpg",
+    "embed": "embed/mivoxera/index.html",
+    "credits": "Created by Duskway.",
+    "orient": "any"
   }
 ]

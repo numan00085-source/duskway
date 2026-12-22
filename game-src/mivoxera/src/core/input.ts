@@ -1,0 +1,46 @@
+export class Input {
+  keys = new Set<string>(); mx = 0; mz = 0; jump = false; interact = false; yawD = 0; pitchD = 0; enabled = true; touch = false;
+  private joy: { id: number; ox: number; oy: number } | null = null; private cam: { id: number; x: number; y: number } | null = null; private drag = false; private lx = 0; private ly = 0;
+  constructor(el: HTMLElement, private ui: HTMLElement) {
+    addEventListener('keydown', e => { if (e.target instanceof HTMLInputElement) return; this.keys.add(e.code); if (e.code === 'Space') { this.jump = true; e.preventDefault(); } if (e.code === 'KeyE') this.interact = true; });
+    addEventListener('keyup', e => this.keys.delete(e.code));
+    addEventListener('blur', () => this.keys.clear());
+    el.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') { this.touch = true; if (e.clientX < innerWidth * 0.45 && !this.joy) { this.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY }; this.showJoy(e.clientX, e.clientY); } else if (!this.cam) this.cam = { id: e.pointerId, x: e.clientX, y: e.clientY }; }
+      else { this.drag = true; this.lx = e.clientX; this.ly = e.clientY; }
+    });
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') {
+        if (this.joy && e.pointerId === this.joy.id) { let dx = (e.clientX - this.joy.ox) / 55, dy = (e.clientY - this.joy.oy) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } this.mx = dx; this.mz = dy; this.moveJoy(dx, dy); }
+        if (this.cam && e.pointerId === this.cam.id) { this.yawD -= (e.clientX - this.cam.x) * 0.006; this.pitchD -= (e.clientY - this.cam.y) * 0.005; this.cam.x = e.clientX; this.cam.y = e.clientY; }
+      } else if (this.drag) { this.yawD -= (e.clientX - this.lx) * 0.005; this.pitchD -= (e.clientY - this.ly) * 0.004; this.lx = e.clientX; this.ly = e.clientY; }
+    });
+    const up = (e: PointerEvent) => { this.drag = false; if (this.joy && e.pointerId === this.joy.id) { this.joy = null; this.mx = this.mz = 0; this.hideJoy(); } if (this.cam && e.pointerId === this.cam.id) this.cam = null; };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    addEventListener('wheel', e => { this.zoomD += e.deltaY * 0.01; }, { passive: true });
+    this.mkTouchUI();
+  }
+  zoomD = 0; private jb!: HTMLElement; private ib!: HTMLElement; private jr!: HTMLElement; private jk!: HTMLElement;
+  private mkTouchUI() {
+    const d = document.createElement('div'); d.id = 'touchui'; d.style.cssText = 'display:none;position:fixed;inset:0;pointer-events:none;z-index:5';
+    d.innerHTML = '<div id="jr" style="position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);display:none"><div id="jk" style="position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.5)"></div></div>'
+      + '<button id="jb" style="position:absolute;right:26px;bottom:34px;width:84px;height:84px;border-radius:50%;background:rgba(95,232,255,.35);border:2px solid rgba(255,255,255,.6);pointer-events:auto;font-weight:900;font-size:14px">JUMP</button>'
+      + '<button id="ib" style="position:absolute;right:122px;bottom:90px;width:66px;height:66px;border-radius:50%;background:rgba(138,92,255,.45);border:2px solid rgba(255,255,255,.6);pointer-events:auto;font-weight:900;font-size:12px;display:none">USE</button>';
+    this.ui.appendChild(d); this.jb = d.querySelector('#jb')!; this.ib = d.querySelector('#ib')!; this.jr = d.querySelector('#jr')!; this.jk = d.querySelector('#jk')!;
+    this.jb.addEventListener('pointerdown', e => { e.stopPropagation(); this.jump = true; }); this.ib.addEventListener('pointerdown', e => { e.stopPropagation(); this.interact = true; });
+    addEventListener('pointerdown', e => { if (e.pointerType === 'touch') d.style.display = 'block'; }, { once: false });
+  }
+  setUseVisible(v: boolean) { this.ib.style.display = v && this.touch ? 'block' : 'none'; }
+  private showJoy(x: number, y: number) { this.jr.style.display = 'block'; this.jr.style.left = x - 55 + 'px'; this.jr.style.top = y - 55 + 'px'; this.jk.style.left = '35px'; this.jk.style.top = '35px'; }
+  private moveJoy(dx: number, dy: number) { this.jk.style.left = 35 + dx * 35 + 'px'; this.jk.style.top = 35 + dy * 35 + 'px'; }
+  private hideJoy() { this.jr.style.display = 'none'; }
+  axis() {
+    if (!this.enabled) return { x: 0, z: 0 };
+    const k = this.keys; let x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), z = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
+    x += this.mx; z += this.mz; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return { x, z };
+  }
+  takeJump() { const j = this.jump && this.enabled; this.jump = false; return j; }
+  takeUse() { const j = this.interact && this.enabled; this.interact = false; return j; }
+  takeLook() { const r = { yaw: this.yawD, pitch: this.pitchD, zoom: this.zoomD }; this.yawD = this.pitchD = this.zoomD = 0; return r; }
+  get holdJump() { return this.keys.has('Space'); }
+}
