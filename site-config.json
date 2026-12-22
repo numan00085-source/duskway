@@ -86,7 +86,8 @@
     "rooftop-rush": 6,
     "dune-climber": 6,
     "starfall-survivors": 6,
-    "beat-jumper": 6
+    "beat-jumper": 6,
+    "free-strike": 6
    },
    "rounds_by": {
     "hoop-rush": 2,
@@ -107,7 +108,8 @@
     "rooftop-rush": 2,
     "dune-climber": 2,
     "starfall-survivors": 2,
-    "beat-jumper": 2
+    "beat-jumper": 2,
+    "free-strike": 2
    }
   },
   "monetag_inpage": {

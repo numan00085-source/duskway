@@ -983,5 +983,66 @@
   "embed": "embed/beat-jumper/index.html",
   "credits": "Created by Duskway.",
   "orient": "any"
+ },
+ {
+  "slug": "free-strike",
+  "title": "Free Strike",
+  "short": "3D third-person shooter training range",
+  "tagline": "Drop into the Duskway training range: pick up five original weapons, hit moving targets and headshots, and earn XP. Online battle royale is coming later.",
+  "category": "action",
+  "badges": [
+   "3D",
+   "Shooter",
+   "Training"
+  ],
+  "controls": [
+   [
+    "Move",
+    "WASD or left stick"
+   ],
+   [
+    "Look",
+    "Mouse or drag the right side"
+   ],
+   [
+    "Fire / Aim",
+    "Left / right mouse button, FIRE / AIM buttons"
+   ],
+   [
+    "Reload / Use",
+    "R / E"
+   ],
+   [
+    "Jump / Crouch / Sprint",
+    "Space / C / Shift"
+   ],
+   [
+    "Weapons",
+    "1-4 or mouse wheel"
+   ]
+  ],
+  "faq": [
+   [
+    "Is this multiplayer?",
+    "Not yet. This version is the offline training range. Online matches need a game server, which is not built yet, so there are no fake players or fake online counts."
+   ],
+   [
+    "Are accounts saved?",
+    "Guest and created profiles are saved only in this browser on this device. Cloud accounts will come with the server."
+   ],
+   [
+    "Where do weapons come from?",
+    "Walk to a weapon pad and press E (USE on touch). You start with a pistol."
+   ],
+   [
+    "Is Free Strike free?",
+    "Yes, free in your browser, no download."
+   ]
+  ],
+  "thumb": "assets/games/free-strike-thumb.jpg",
+  "hero": "assets/games/free-strike-hero.jpg",
+  "embed": "embed/free-strike/index.html",
+  "credits": "Created by Duskway. All characters, weapons and maps are original.",
+  "orient": "landscape"
  }
 ]
