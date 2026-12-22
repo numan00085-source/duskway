@@ -34,8 +34,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .logo .o,.logo .f{display:block}
 .logo .o{position:absolute;inset:0;color:#14084a;-webkit-text-stroke:16px #14084a;text-shadow:0 7px 0 #0c0430,0 12px 0 #0c0430;paint-order:stroke fill}
 .logo .b .o{color:#3a0e02;-webkit-text-stroke:14px #3a0e02;text-shadow:0 7px 0 #240802,0 12px 0 #240802}
-.logo .f{position:relative;background:linear-gradient(#ffffff 0%,#b8f4ff 36%,#3ab0ff 54%,#8a62ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.logo .b .f{background:linear-gradient(#fff6c0 0%,#ffd23a 40%,#ff8a1a 56%,#ffc43a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo .f{position:relative;background:linear-gradient(105deg,#fff0 38%,#fffffff0 50%,#fff0 62%) 0 0/250% 100% no-repeat,linear-gradient(#ffffff 0%,#b8f4ff 36%,#3ab0ff 54%,#8a62ff 100%);animation:gl 2.8s linear infinite;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo .b .f{background:linear-gradient(105deg,#fff0 38%,#fffffff0 50%,#fff0 62%) 0 0/250% 100% no-repeat,linear-gradient(#fff6c0 0%,#ffd23a 40%,#ff8a1a 56%,#ffc43a 100%);animation:gl 2.8s linear infinite .5s;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes gl{from{background-position:130% 0,0 0}to{background-position:-60% 0,0 0}}
+@keyframes lf{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-1.5deg) translateY(-9px)}}
+@keyframes gp{50%{filter:drop-shadow(0 16px 18px #000c) drop-shadow(0 0 46px #7aa8ffcc)}}
+.logo{animation:lf 3.4s ease-in-out infinite,gp 2.2s ease-in-out infinite}
+#bL{animation:bp 1.2s ease-in-out infinite}@keyframes bp{50%{transform:scale(1.08);color:#7af0ff}}
+#bF::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,#fff0 30%,#fffb 50%,#fff0 70%);background-size:60% 100%;animation:bs 1.1s linear infinite}@keyframes bs{from{background-position:-100% 0}to{background-position:200% 0}}
+.card .tt{animation:tp 2s ease-in-out infinite}@keyframes tp{50%{color:#fff6c0;text-shadow:0 0 12px #ffd23a}}
 .logo .st{position:absolute;color:#fff;text-shadow:0 0 12px #7af0ff,0 0 24px #4aa8ff;animation:tw 1.6s ease-in-out infinite;font-size:clamp(18px,4vw,34px)}
 @keyframes tw{50%{transform:scale(.4) rotate(90deg);opacity:.5}}
 .go{font-family:'Lilita',sans-serif;font-weight:400;letter-spacing:.04em;font-size:clamp(28px,6vw,46px);color:#fff;background:none;border:0;-webkit-text-stroke:7px #1a0a40;paint-order:stroke fill;text-shadow:0 5px 0 #1a0a40,0 12px 16px #000a;animation:pu 1.2s ease-in-out infinite;cursor:pointer;margin-top:16px}
@@ -76,13 +83,14 @@ body.banner .go,body.banner .wal,body.banner .how,body.banner #mute,body.banner 
 <div class="hp"><small>HEALTH</small><div class="tr"><div id="hpF"></div></div></div>
 <div class="st"><div class="pill"><small>TIME</small><b id="hT">0:00</b></div><div class="pill"><small>KILLS</small><b id="hK">0</b></div></div>
 <div id="boss"><small>METEOR TITAN</small><div class="tr"><div id="bossF"></div></div></div><div id="ban"></div></div>
-<button id="mute" aria-label="Sound">🔊</button>
-<div class="ov" id="ovS"><div class="logo"><span class="st" style="left:-4%;top:-6%">✦</span><span class="st" style="right:-2%;top:30%;animation-delay:.5s">✦</span><span class="a"><span class="o">Starfall</span><span class="f">Starfall</span></span><span class="b"><span class="o">Survivors</span><span class="f">Survivors</span></span></div><button class="go" id="bGo">Click to start!</button><div class="wal">Best: <b id="wB">0:00</b> &nbsp;·&nbsp; Total kills: <b id="wK">0</b></div><div class="how">WASD / arrows to move · your blaster fires by itself · collect gems, level up, survive until dawn (10:00)</div></div>
+<button id="mute" aria-label="Sound"></button>
+<div class="ov" id="ovS"><div class="logo"><span class="st" style="left:-4%;top:-6%">✦︎</span><span class="st" style="right:-2%;top:30%;animation-delay:.5s">✦︎</span><span class="a"><span class="o">Starfall</span><span class="f">Starfall</span></span><span class="b"><span class="o">Survivors</span><span class="f">Survivors</span></span></div><button class="go" id="bGo">Click to start!</button><div class="wal">Best: <b id="wB">0:00</b> &nbsp;·&nbsp; Total kills: <b id="wK">0</b></div><div class="how">WASD / arrows to move · your blaster fires by itself · collect gems, level up, survive until dawn (10:00)</div></div>
 <div class="cw" id="cards"><h3>Level up! Pick one</h3><div class="cr" id="crow"></div></div>
 <div class="ov" id="ovEnd"><h2 id="eT">You fell!</h2><div class="sts"><div><small>SURVIVED</small><b id="eD">0:00</b></div><div><small>KILLS</small><b id="eK">0</b></div><div><small>LEVEL</small><b id="eL">1</b></div><div><small>BEST</small><b id="eB">0:00</b></div></div><div><button class="btn" id="bAg">Play again</button></div><div id="eN" style="font-weight:900;color:#ffe070;min-height:1.4em"></div></div>
-<div id="boot"><div class="sf" id="sf"></div><div class="logo" style="transform:rotate(-3deg) scale(.9)"><span class="st" style="left:-4%;top:-6%">✦</span><span class="st" style="right:-2%;top:30%;animation-delay:.5s">✦</span><span class="a"><span class="o">Starfall</span><span class="f">Starfall</span></span><span class="b"><span class="o">Survivors</span><span class="f">Survivors</span></span></div>
+<div id="boot"><div class="sf" id="sf"></div><div class="logo" style="font-size:.9em"><span class="st" style="left:-4%;top:-6%">✦︎</span><span class="st" style="right:-2%;top:30%;animation-delay:.5s">✦︎</span><span class="a"><span class="o">Starfall</span><span class="f">Starfall</span></span><span class="b"><span class="o">Survivors</span><span class="f">Survivors</span></span></div>
 <div class="chc"><img src="char.jpg" alt=""><div class="chn">Your hero<br>is ready!</div></div>
 <div class="bar"><div id="bF"></div></div><div id="bL">LOADING...</div><div id="tip"></div></div>
+<script src="dwicons.js"></script>
 <script>
 (function(){
 'use strict';
@@ -175,25 +183,25 @@ function sfx(n,v){if(!ax||muted)return;var t=ax.currentTime;
  else if(n==='ui'){osc(t,'square',520,.08,.15,sfxG);osc(t+.07,'square',780,.12,.15,sfxG)}
  else if(n==='die'){nz(t,1,.9,sfxG,0,1400);osc(t,'sawtooth',200,1,.7,sfxG,30)}
  else if(n==='win'){[0,4,7,12,16,19,24].forEach(function(s,i){osc(t+i*.1,'square',mf(60+s),.4,.16,sfxG)})}}
-var mb=$('mute');mb.textContent=muted?'🔇':'🔊';
-mb.addEventListener('click',function(e){e.stopPropagation();initAudio();muted=!muted;lss('sf_mute',muted?1:0);mb.textContent=muted?'🔇':'🔊';if(mst)mst.gain.value=muted?0:1});
+var mb=$('mute');mb.innerHTML=DWI(muted?'mute':'spk','22px');
+mb.addEventListener('click',function(e){e.stopPropagation();initAudio();muted=!muted;lss('sf_mute',muted?1:0);mb.innerHTML=DWI(muted?'mute':'spk','22px');if(mst)mst.gain.value=muted?0:1});
 /* ===== game state ===== */
 var S={st:'boot',t:0,kills:0,lvl:1,xp:0,need:6,best:lsg('sf_best',0),totalK:lsg('sf_kills',0),demo:true,shake:0,hurtT:0,bossAlive:false,nextBoss:180};
 var P,en=[],bl=[],eb=[],gm=[],pt=[],tx=[],mt=[],dc=[],zp=[],UPG;
 var cam={x:0,y:0},keys={},stick={on:false,id:null,ox:0,oy:0,dx:0,dy:0},spawnAcc=0,meteorT=3,combo=0,comboT=0,bannerT=0;
 var UP=[
-{k:'dm',ic:'💥',n:'Heavy Rounds',d:'Blaster damage +25%',m:6},
-{k:'fr',ic:'⚡',n:'Rapid Fire',d:'Fire rate +20%',m:6},
-{k:'ms',ic:'✨',n:'Multi-Shot',d:'+1 extra projectile',m:4},
-{k:'pi',ic:'🏹',n:'Piercing',d:'Shots pierce +1 enemy',m:4},
-{k:'ob',ic:'🌀',n:'Star Blades',d:'Orbiting blades shred nearby enemies',m:5},
-{k:'lt',ic:'🌩',n:'Chain Lightning',d:'Lightning strikes enemies in a chain',m:5},
-{k:'nv',ic:'💫',n:'Starburst Nova',d:'Periodic shockwave knocks back and damages',m:5},
-{k:'mg',ic:'🧲',n:'Gem Magnet',d:'Pickup range +40%',m:4},
-{k:'sp',ic:'👟',n:'Neon Sneakers',d:'Move speed +10%',m:4},
-{k:'hp',ic:'❤️',n:'Vital Core',d:'Max health +25 and heal 30',m:5},
-{k:'rg',ic:'💚',n:'Regeneration',d:'Heal 1 HP per second per level',m:4},
-{k:'cr',ic:'🎯',n:'Lucky Strike',d:'+10% critical chance (x2 damage)',m:5}];
+{k:'dm',ic:'boom',n:'Heavy Rounds',d:'Blaster damage +25%',m:6},
+{k:'fr',ic:'bolt',n:'Rapid Fire',d:'Fire rate +20%',m:6},
+{k:'ms',ic:'spark',n:'Multi-Shot',d:'+1 extra projectile',m:4},
+{k:'pi',ic:'arrow',n:'Piercing',d:'Shots pierce +1 enemy',m:4},
+{k:'ob',ic:'blades',n:'Star Blades',d:'Orbiting blades shred nearby enemies',m:5},
+{k:'lt',ic:'storm',n:'Chain Lightning',d:'Lightning strikes enemies in a chain',m:5},
+{k:'nv',ic:'nova',n:'Starburst Nova',d:'Periodic shockwave knocks back and damages',m:5},
+{k:'mg',ic:'magnet',n:'Gem Magnet',d:'Pickup range +40%',m:4},
+{k:'sp',ic:'shoe',n:'Neon Sneakers',d:'Move speed +10%',m:4},
+{k:'hp',ic:'heart',n:'Vital Core',d:'Max health +25 and heal 30',m:5},
+{k:'rg',ic:'heartg',n:'Regeneration',d:'Heal 1 HP per second per level',m:4},
+{k:'cr',ic:'target',n:'Lucky Strike',d:'+10% critical chance (x2 damage)',m:5}];
 function resetGame(){P={x:0,y:0,vx:0,vy:0,hp:100,mhp:100,aim:0,face:0,iframe:0,stride:0,fireT:0,nvT:3,ltT:1.5,orbA:0,regT:0,moving:false,mv:0};UPG={dm:0,fr:0,ms:0,pi:0,ob:0,lt:0,nv:0,mg:0,sp:0,hp:0,rg:0,cr:0};en=[];bl=[];eb=[];gm=[];pt=[];tx=[];mt=[];dc=[];zp=[];S.t=0;S.kills=0;S.lvl=1;S.xp=0;S.need=6;S.shake=0;S.bossAlive=false;S.nextBoss=180;spawnAcc=0;meteorT=4;combo=0;cam.x=0;cam.y=0;updHud(true)}
 /* ===== helpers ===== */
 function fmt(t){t=Math.floor(t);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2)}
@@ -215,7 +223,7 @@ function hurt(d){if(S.demo||P.iframe>0)return;P.hp-=d;P.iframe=.4;S.shake=Math.m
 /* ===== level up ===== */
 function gainXp(n){S.xp+=n;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round(6+S.lvl*5.5+S.lvl*S.lvl*.35);if(S.demo){var o=UP[ri(0,UP.length-1)];UPG[o.k]=Math.min(o.m,UPG[o.k]+1);if(o.k==='hp'){P.mhp+=25}}else{showCards();return}}updHud()}
 function showCards(){S.st='lvl';sfx('lvl');var pool=UP.filter(function(u){return UPG[u.k]<u.m}),pick=[];while(pick.length<3&&pool.length){pick.push(pool.splice(ri(0,pool.length-1),1)[0])}
- var row=$('crow');row.innerHTML='';pick.forEach(function(u,i){var b=document.createElement('button');b.className='card';var l=UPG[u.k];b.innerHTML='<div class="ic">'+u.ic+'</div><div class="tt">'+u.n+'</div><div class="ds">'+u.d+'</div><div class="pp">LV '+(l+1)+' / '+u.m+'</div><div style="font-size:11px;opacity:.6;margin-top:4px">press '+(i+1)+'</div>';b.addEventListener('click',function(e){e.stopPropagation();choose(u)});row.appendChild(b)});S.picks=pick;$('cards').classList.add('on');keys={};stick.dx=stick.dy=0}
+ var row=$('crow');row.innerHTML='';pick.forEach(function(u,i){var b=document.createElement('button');b.className='card';var l=UPG[u.k];b.innerHTML='<div class="ic">'+DWI(u.ic,'52px')+'</div><div class="tt">'+u.n+'</div><div class="ds">'+u.d+'</div><div class="pp">LV '+(l+1)+' / '+u.m+'</div><div style="font-size:11px;opacity:.6;margin-top:4px">press '+(i+1)+'</div>';b.addEventListener('click',function(e){e.stopPropagation();choose(u)});row.appendChild(b)});S.picks=pick;$('cards').classList.add('on');keys={};stick.dx=stick.dy=0}
 function choose(u){UPG[u.k]++;if(u.k==='hp'){P.mhp+=25;P.hp=Math.min(P.mhp,P.hp+30)}$('cards').classList.remove('on');sfx('ui');S.st='play';if(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round(6+S.lvl*5.5+S.lvl*S.lvl*.35);showCards()}updHud()}
 function updHud(f){$('xpF').style.width=(S.xp/S.need*100)+'%';$('lvT').textContent='LV '+S.lvl;$('hpF').style.width=(P.hp/P.mhp*100)+'%';$('hK').textContent=S.kills;$('hT').textContent=fmt(S.t)}
 /* ===== flow ===== */
@@ -223,7 +231,7 @@ function toTitle(){S.st='title';S.demo=true;resetGame();P.hp=P.mhp=9999;if(BANNE
 function show(id,on){$(id).classList.toggle('on',on)}
 function startRun(){initAudio();startMusic();sfx('ui');S.demo=false;resetGame();S.st='play';show('ovS',false);show('ovEnd',false);$('cards').classList.remove('on');$('hud').classList.add('on');$('boss').style.display='none';banner('SURVIVE UNTIL DAWN')}
 function die(){S.st='dead';S.endT=0;sfx('die');S.shake=.8;addPt(P.x,P.y,50,'#7ae8ff',320,.9,5,true)}
-function endGame(win){S.st='end';var t=Math.floor(S.t),nb=t>S.best;if(nb){S.best=t;lss('sf_best',t)}S.totalK+=S.kills;lss('sf_kills',S.totalK);$('eD').textContent=fmt(S.t);$('eK').textContent=S.kills;$('eL').textContent=S.lvl;$('eB').textContent=fmt(S.best);$('eN').textContent=win?'☀ You made it to dawn! ☀':nb?'★ New best time! ★':'';$('eT').textContent=win?'Dawn breaks!':(t<60?'Swarmed!':t<240?'Good fight!':'Starfall legend!');show('ovEnd',true);$('hud').classList.remove('on');$('boss').style.display='none'}
+function endGame(win){S.st='end';var t=Math.floor(S.t),nb=t>S.best;if(nb){S.best=t;lss('sf_best',t)}S.totalK+=S.kills;lss('sf_kills',S.totalK);$('eD').textContent=fmt(S.t);$('eK').textContent=S.kills;$('eL').textContent=S.lvl;$('eB').textContent=fmt(S.best);$('eN').textContent=win?'You made it to dawn!':nb?'New best time! ★︎':'';$('eT').textContent=win?'Dawn breaks!':(t<60?'Swarmed!':t<240?'Good fight!':'Starfall legend!');show('ovEnd',true);$('hud').classList.remove('on');$('boss').style.display='none'}
 $('bGo').addEventListener('click',function(e){e.stopPropagation();startRun()});
 $('ovS').addEventListener('click',function(){if(S.st==='title')startRun()});
 $('bAg').addEventListener('click',function(e){e.stopPropagation();startRun()});

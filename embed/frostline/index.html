@@ -75,12 +75,12 @@ body.banner .sel,body.banner .wal,body.banner #bGo,body.banner #mute,body.banner
 .tipc{margin-top:12px;font-size:clamp(13px,2.6vw,17px);font-weight:700;text-shadow:0 2px 4px #0a1a4a}.tipc b{color:#ffe27a;margin-right:8px}
 </style></head><body>
 <div id="sun"></div><canvas id="c"></canvas>
-<div class="hud off" id="hud"><div class="pill lvp"><small>LEVEL</small><b id="hL">1</b><i id="hP"></i></div><div class="pill"><small>DISTANCE</small><b id="hD">0 m</b></div><div class="pill cash"><small>CASH</small><b id="hG">$0</b></div><button id="mute" aria-label="Sound">🔊</button></div>
+<div class="hud off" id="hud"><div class="pill lvp"><small>LEVEL</small><b id="hL">1</b><i id="hP"></i></div><div class="pill"><small>DISTANCE</small><b id="hD">0 m</b></div><div class="pill cash"><small>CASH</small><b id="hG">$0</b></div><button id="mute" aria-label="Sound"></button></div>
 <div id="prog" class="off"><i id="pf"></i></div>
 <div id="toast"></div><div class="hint off" id="hint"></div>
 <div class="ov" id="ovS"><div><div class="logo pop"><span class="g"><i>Snow</i>Frostline</span><span class="cap" aria-hidden="true"><i>Snow</i>Frostline</span><span class="shine" aria-hidden="true"><i>Snow</i>Frostline</span></div></div>
 <div><div class="sel"><button id="lvPrev" aria-label="Previous level">◀</button><div class="lv"><small>LEVEL</small><b id="lvN">1</b><span id="lvName"></span></div><button id="lvNext" aria-label="Next level">▶</button></div><button class="go ice" id="bGo">Click to start!</button><div class="wal">Wallet <b id="wS">$0</b> · Steer: ← → / A D or drag · Flying levels: ↑ ↓</div></div></div>
-<div class="ov" id="ovWin"><div class="card"><h2 id="wT">Level complete!</h2><div class="stars" id="wStars">★★★</div><div class="stats"><div><small>CASH THIS LEVEL</small><b id="wC" style="color:#7dff9a">$0</b></div><div><small>BONUS</small><b id="wB" style="color:#ffe27a">$0</b></div><div><small>WALLET</small><b id="wW" style="color:#7dff9a">$0</b></div></div><p id="wP"></p><button class="go gold" id="bNx">Next level</button><button class="go alt" id="bRp">Replay</button><button class="go alt" id="bM2">Levels</button></div></div>
+<div class="ov" id="ovWin"><div class="card"><h2 id="wT">Level complete!</h2><div class="stars" id="wStars">★︎★︎★︎</div><div class="stats"><div><small>CASH THIS LEVEL</small><b id="wC" style="color:#7dff9a">$0</b></div><div><small>BONUS</small><b id="wB" style="color:#ffe27a">$0</b></div><div><small>WALLET</small><b id="wW" style="color:#7dff9a">$0</b></div></div><p id="wP"></p><button class="go gold" id="bNx">Next level</button><button class="go alt" id="bRp">Replay</button><button class="go alt" id="bM2">Levels</button></div></div>
 <div class="ov" id="ovEnd"><div class="card"><h2 id="eT">Wiped out!</h2><div class="stats"><div><small>LEVEL</small><b id="eL">1</b></div><div><small>DISTANCE</small><b id="eD">0</b></div><div><small>CASH EARNED</small><b id="eG" style="color:#7dff9a">$0</b></div></div><p id="eP"></p><button class="go" id="bAg">Slide again</button><button class="go alt" id="bM1">Levels</button></div></div>
 <div id="boot"><div class="bsnow"></div><div class="bsnow b"></div>
 <div class="bmain"><div class="logo" style="font-size:min(15vw,96px)"><span class="g"><i>Snow</i>Frostline</span><span class="cap" aria-hidden="true"><i>Snow</i>Frostline</span><span class="shine" aria-hidden="true"><i>Snow</i>Frostline</span></div>
@@ -92,6 +92,7 @@ body.banner .sel,body.banner .wal,body.banner #bGo,body.banner #mute,body.banner
 <div class="bl" id="bL">LOADING...</div><div class="bar"><i id="bF"></i></div><div class="tipc"><b>TIP</b><span id="tip"></span></div></div>
 <div class="hills"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 170 Q200 90 420 150 T800 130 T1200 150 V300 H0Z" fill="#9fd0f0"/><g fill="#1b4a6a"><path d="M80 150 l16 -50 l16 50Z"/><path d="M130 160 l12 -38 l12 38Z"/><path d="M300 140 l14 -46 l14 46Z"/><path d="M360 150 l10 -34 l10 34Z"/><path d="M620 140 l16 -50 l16 50Z"/><path d="M700 146 l12 -38 l12 38Z"/><path d="M980 136 l16 -52 l16 52Z"/><path d="M1060 150 l12 -38 l12 38Z"/></g><path d="M0 220 Q260 140 520 205 T1200 190 V300 H0Z" fill="#e6f5ff"/><g fill="#255a7a"><path d="M180 215 l22 -66 l22 66Z"/><path d="M240 222 l16 -48 l16 48Z"/><path d="M860 205 l22 -66 l22 66Z"/><path d="M930 212 l16 -46 l16 46Z"/></g><path d="M0 262 Q300 220 640 258 T1200 244 V300 H0Z" fill="#fff"/></svg></div></div>
 <script src="three.min.js"></script>
+<script src="dwicons.js"></script>
 <script>
 (function(){
 'use strict';
@@ -361,8 +362,8 @@ var mBell=0;
 function startMusic(){if(mTimer||!AC)return;mG=AC.createGain();mG.gain.value=muted?0:.5;mG.connect(AC.destination);
  var b=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;NB=b;
  mNext=AC.currentTime+.15;mTimer=setInterval(pump,60)}
-$('mute').textContent=muted?'🔇':'🔊';
-$('mute').onclick=function(e){e.stopPropagation();muted=!muted;try{localStorage.setItem('fl_mute',muted?'1':'0')}catch(x){}$('mute').textContent=muted?'🔇':'🔊';if(windG)windG.gain.value=0;if(mG)mG.gain.value=muted?0:.5};
+$('mute').innerHTML=DWI(muted?'mute':'spk','22px');
+$('mute').onclick=function(e){e.stopPropagation();muted=!muted;try{localStorage.setItem('fl_mute',muted?'1':'0')}catch(x){}$('mute').innerHTML=DWI(muted?'mute':'spk','22px');if(windG)windG.gain.value=0;if(mG)mG.gain.value=muted?0:.5};
 
 /* ---------- levels & themes ---------- */
 var NB_=['Pine Hollow','Candy Cane Lane','Gingerbread Village','Frozen Lake','Aurora Peak','Workshop Ridge','Reindeer Valley','Crystal Caverns','Silent Night Town','Sugarplum Slopes'];
@@ -466,7 +467,7 @@ function crash(why){if(S.st!=='play')return;S.st='crash';S.t=0;sfx('crash');emit
 function win(){if(S.st!=='play')return;S.st='win';S.winT=0;sfx('gift');setTimeout(function(){sfx('gift')},180);setTimeout(function(){sfx('gift')},360);
  var ratio=S.gifts/Math.max(1,spawned),stars=ratio>=.6?3:(ratio>=.3?2:1),bonus=10+LV*2+stars*5;S.cash+=bonus;S.wallet+=bonus;saveW();
  if(LV>=unlocked&&LV<100){unlocked=LV+1;saveL()}
- $('wT').textContent=LV>=100?'All 100 levels done!':'Level '+LV+' complete!';$('wStars').innerHTML=[1,2,3].map(function(i){return '<span class="'+(i<=stars?'':'off')+'">★</span>'}).join('');
+ $('wT').textContent=LV>=100?'All 100 levels done!':'Level '+LV+' complete!';$('wStars').innerHTML=[1,2,3].map(function(i){return '<span class="'+(i<=stars?'':'off')+'">★︎</span>'}).join('');
  $('wC').textContent=$$(S.cash-bonus);$('wB').textContent='+'+$$(bonus);$('wW').textContent=$$(S.wallet);$('wS').textContent=$$(S.wallet);
  $('wP').textContent=LV>=100?'You are the Frostline champion!':(placeName(LV)+' cleared. Next: '+placeName(LV+1)+(LV+1>50?' (flight)':''));$('bNx').style.display=LV>=100?'none':'';
  for(var i=0;i<6;i++)setTimeout(function(){emit(20,S.x+rnd(-4,4),S.y+rnd(1,5),S.z-rnd(2,8),6,8)},i*120);

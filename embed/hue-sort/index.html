@@ -84,7 +84,7 @@ button.on{background:linear-gradient(180deg,#ff8ad8,#c04cc0);border-color:#ffd0f
 <script>
 (function(){
 'use strict';
-var CAP=4,COLORS=['#ff4d6a','#ff8a2b','#ffc83d','#3fd47a','#2fd0d8','#3a8bff','#a05cff','#ff6bc1','#a8683a','#b6e03a'],SYM=['●','▲','■','★','◆','♥','✚','☾','⬟','✿'];
+var CAP=4,COLORS=['#ff4d6a','#ff8a2b','#ffc83d','#3fd47a','#2fd0d8','#3a8bff','#a05cff','#ff6bc1','#a8683a','#b6e03a'],SYM=['●','▲','■','★︎','◆','♥︎','✚︎','☾︎','⬟','✿︎'];
 var $=function(i){return document.getElementById(i)},board=$('board');
 var IC={hint:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11c.7.6 1 1.2 1 2h4c0-.8.3-1.4 1-2a6 6 0 00-3-11z"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',plus:'<path d="M12 5v14M5 12h14"/>',reset:'<path d="M4 12a8 8 0 108-8M4 4v6h6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',on:'<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/>'};
 function ico(k,l){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'+(l?'<span class="lbl">'+l+'</span>':'')}
@@ -173,7 +173,7 @@ function check(){
   if(!ok)return;S.won=true;
   var par=nColors(S.level)*3+2,st=S.moves<=par?3:S.moves<=par*1.6?2:1;
   if(!S.best[S.level]||S.moves<S.best[S.level])S.best[S.level]=S.moves;save();
-  setTimeout(function(){sfx('win');$('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);$('winTxt').textContent='Solved in '+S.moves+' moves';$('win').classList.add('on');confetti();render()},380);
+  setTimeout(function(){sfx('win');$('stars').textContent='★︎'.repeat(st)+'☆︎'.repeat(3-st);$('winTxt').textContent='Solved in '+S.moves+' moves';$('win').classList.add('on');confetti();render()},380);
 }
 function confetti(){for(var i=0;i<46;i++){var e=document.createElement('i');e.className='confetti';e.style.left=Math.random()*100+'%';e.style.background=COLORS[i%COLORS.length];e.style.animationDuration=(1.6+Math.random()*1.6)+'s';e.style.animationDelay=Math.random()*.4+'s';$('app').appendChild(e);setTimeout(function(x){return function(){x.remove()}}(e),3800)}}
 $('bUndo').onclick=function(){if(!S.hist.length||S.won)return;S.tubes=S.hist.pop();S.moves=Math.max(0,S.moves-1);S.sel=-1;S.hint=null;S.plan=null;sfx('pick');render()};

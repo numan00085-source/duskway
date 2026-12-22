@@ -52,13 +52,14 @@ body.banner .go,body.banner .wal,body.banner .how,body.banner .shop,body.banner 
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud" id="hud"><div class="pill"><small>DISTANCE</small><b id="hD">0 m</b></div><div class="fuel"><small>FUEL</small><div class="tr"><div class="fl" id="hF"></div></div></div><div class="pill c"><small>COINS</small><b id="hC">0</b></div></div>
-<button id="mute" aria-label="Sound">🔊</button>
+<button id="mute" aria-label="Sound"></button>
 <div class="ped" id="pB">BRAKE</div><div class="ped" id="pG">GAS</div>
 <div class="ov" id="ovS"><div class="logo"><span class="a">Dune</span><span class="b">Climber</span></div><button class="go" id="bGo">Click to start!</button><div class="wal">Coins: <b id="wC">0</b> &nbsp;·&nbsp; Best: <b id="wB">0</b> m</div><div class="shop" id="shop"></div><div class="how">→ / D / ↑ gas &nbsp; ← / A / ↓ brake &nbsp;·&nbsp; in the air, gas and brake tilt the car</div></div>
 <div class="ov" id="ovEnd"><h2 id="eT">Wipeout!</h2><div class="st"><div><small>DISTANCE</small><b id="eD">0</b></div><div><small>COINS</small><b id="eC">0</b></div><div><small>BEST</small><b id="eB">0</b></div></div><div><button class="btn" id="bAg">Drive again</button></div><div id="eN" style="font-weight:900;color:#ffd23a;min-height:1.4em"></div></div>
 <div id="boot"><div class="logo" style="transform:rotate(-3deg) scale(.9)"><span class="a">Dune</span><span class="b">Climber</span></div>
 <div class="chc"><img src="char.jpg" alt=""><div class="chn">Your driver is ready</div></div>
 <div class="bar"><div id="bF"></div></div><div id="bL">LOADING...</div><div id="tip"></div></div>
+<script src="dwicons.js"></script>
 <script>
 (function(){
 'use strict';
@@ -109,8 +110,8 @@ function sfx(n,v){if(!ax||muted)return;var t=ax.currentTime;
  else if(n==='buy'){[0,3,7,12,15].forEach(function(s,i){osc(t+i*.06,'square',mf(67+s),.16,.15,sfxG)})}
  else if(n==='low'){osc(t,'square',300,.12,.18,sfxG);osc(t+.15,'square',300,.12,.18,sfxG)}}
 function engine(thr,spd,on){if(!ax||!engG)return;var t=ax.currentTime,rpm=on?clamp(.18+thr*.45+Math.min(.55,Math.abs(spd)/38),0,1):0;engO.frequency.setTargetAtTime(34+rpm*78,t,.06);engO2.frequency.setTargetAtTime(17+rpm*39,t,.06);engF.frequency.setTargetAtTime(260+rpm*900+thr*500,t,.08);engG.gain.setTargetAtTime(muted||!on?0:.1+thr*.12+rpm*.05,t,.08)}
-var mb=$('mute');mb.textContent=muted?'🔇':'🔊';
-mb.addEventListener('click',function(e){e.stopPropagation();initAudio();muted=!muted;lss('dc_mute',muted?1:0);mb.textContent=muted?'🔇':'🔊';if(mst)mst.gain.value=muted?0:1});
+var mb=$('mute');mb.innerHTML=DWI(muted?'mute':'spk','22px');
+mb.addEventListener('click',function(e){e.stopPropagation();initAudio();muted=!muted;lss('dc_mute',muted?1:0);mb.innerHTML=DWI(muted?'mute':'spk','22px');if(mst)mst.gain.value=muted?0:1});
 /* ---------- terrain ---------- */
 var P1=1.3,P2=4.1,P3=2.2;
 function amp(x){return .5+Math.min(1.5,x/520)}
@@ -128,7 +129,7 @@ function slope(x){return(hAt(x+.05)-hAt(x-.05))/.1}
 var UP=[{k:'eng',n:'ENGINE',base:90},{k:'fuel',n:'FUEL TANK',base:70},{k:'tire',n:'TIRES',base:80}];
 var lv={eng:lsg('dc_eng',0),fuel:lsg('dc_fuel',0),tire:lsg('dc_tire',0)};
 function cost(u){return Math.round(u.base*Math.pow(1.7,lv[u.k]))}
-function renderShop(){var s=$('shop');s.innerHTML='';UP.forEach(function(u){var d=document.createElement('div'),mx=lv[u.k]>=6,can=!mx&&S.wallet>=cost(u);d.className='up'+(can?'':' no');d.innerHTML='<small>'+u.n+'</small><div class="lv">Lv '+(lv[u.k]+1)+(mx?' MAX':'')+'</div><div class="co">'+(mx?'—':'🪙 '+cost(u))+'</div>';d.addEventListener('click',function(e){e.stopPropagation();if(mx||S.wallet<cost(u)){sfx('low');return}initAudio();S.wallet-=cost(u);lss('dc_coins',S.wallet);lv[u.k]++;lss('dc_'+u.k,lv[u.k]);sfx('buy');$('wC').textContent=S.wallet;renderShop()});s.appendChild(d)})}
+function renderShop(){var s=$('shop');s.innerHTML='';UP.forEach(function(u){var d=document.createElement('div'),mx=lv[u.k]>=6,can=!mx&&S.wallet>=cost(u);d.className='up'+(can?'':' no');d.innerHTML='<small>'+u.n+'</small><div class="lv">Lv '+(lv[u.k]+1)+(mx?' MAX':'')+'</div><div class="co">'+(mx?'—':DWI('coin','16px')+' '+cost(u))+'</div>';d.addEventListener('click',function(e){e.stopPropagation();if(mx||S.wallet<cost(u)){sfx('low');return}initAudio();S.wallet-=cost(u);lss('dc_coins',S.wallet);lv[u.k]++;lss('dc_'+u.k,lv[u.k]);sfx('buy');$('wC').textContent=S.wallet;renderShop()});s.appendChild(d)})}
 /* ---------- state ---------- */
 var S={st:'boot',t:0,best:lsg('dc_best',0),wallet:lsg('dc_coins',0),coins:0,fuel:1,cam:{x:0,y:0},dist:0};
 var car,got={},parts=[],gas=0,brk=0,flipT=0,idle=0,shake=0,endT=0,combo=0,comboT=0,airT=0,spinAcc=0;
