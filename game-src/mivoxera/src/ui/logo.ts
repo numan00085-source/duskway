@@ -1,0 +1,12 @@
+/* The MIVOXERA wordmark: heavy cut-corner letters, with our hexagon gate standing in for the O and the peak from the emblem standing in for the A. */
+type L = { w: number; d: string; k?: 'hex' | 'peak' };
+const LET: L[] = [
+  { w: 112, d: 'M0 100V8L8 0H30L56 40 82 0H104L112 8V100H82V49L62 80H50L30 49V100Z' }, { w: 31, d: 'M0 100V8L8 0H31V92L23 100Z' }, { w: 108, d: 'M0 0H31L54 60 77 0H108L72 92 64 100H44L36 92Z' },
+  { w: 112, k: 'hex', d: 'M56 -12 112 19V81L56 112 0 81V19ZM56 13 23 32V68L56 87 89 68V32Z' }, { w: 112, d: 'M0 0H35L56 30 77 0H112L76 50 112 100H77L56 70 35 100H0L36 50Z' }, { w: 80, d: 'M0 8 8 0H80V26H31V38H72V62H31V74H80V100H8L0 92Z' },
+  { w: 92, d: 'M0 100V8L8 0H70L90 18V48L74 63 92 100H58L43 67H31V100ZM31 25V44H52L58 39V30L52 25Z' }, { w: 116, k: 'peak', d: 'M42 0H74L116 100H82L58 40 34 100H0Z' }];
+const GAP = 13, TOTAL = LET.reduce((a, l) => a + l.w + GAP, -GAP); let uid = 0;
+export function wordmark(o: { width?: string; style?: string; animate?: boolean; dark?: string } = {}) {
+  const id = 'wm' + uid++, dk = o.dark ?? '#2a1266'; let x = 0; const face: string[] = [], ext: string[] = [];
+  LET.forEach((l, i) => { const extra = l.k === 'hex' ? `<path d="M56 33 80 68H66L56 53 46 68H32Z" fill="url(#${id}h)"/>` : l.k === 'peak' ? `<path d="M58 64 72 100H44Z" fill="url(#${id}h)"/>` : ''; const a = o.animate ? ` class="wl" style="animation-delay:${i * 0.055}s"` : ''; ext.push(`<g transform="translate(${x} 0)"><g${a}><path d="${l.d}" fill-rule="evenodd" fill="${dk}" stroke="${dk}" stroke-width="9" stroke-linejoin="round" transform="translate(0 9)"/><path d="${l.d}" fill-rule="evenodd" fill="${dk}" stroke="${dk}" stroke-width="9" stroke-linejoin="round"/></g></g>`); face.push(`<g transform="translate(${x} 0)"><g${a}><path d="${l.d}" fill-rule="evenodd" fill="url(#${id}${l.k === 'hex' ? 'h' : 'f'})"/>${extra}</g></g>`); x += l.w + GAP; });
+  return `<svg class="wm" role="img" aria-label="MIVOXERA" viewBox="-10 -24 ${TOTAL + 20} 152" style="display:block;width:${o.width ?? '100%'};height:auto;overflow:visible;${o.style ?? ''}"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f1ecff"/><stop offset=".51" stop-color="#d8cdf6"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".45" stop-color="#ff9d5c"/><stop offset="1" stop-color="#e0509a"/></linearGradient></defs>${ext.join('')}${face.join('')}</svg>`;
+}

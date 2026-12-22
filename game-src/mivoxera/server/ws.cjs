@@ -4,7 +4,7 @@ const http = require('http'); const { WebSocketServer, WebSocket } = require('ws
 const ROOMS = { hub: 24, petopia: 20, 'obby-easy': 16, 'obby-medium': 16, 'obby-hard': 16, city: 24, test: 4 };
 const VMAX = { hub: 24, petopia: 24, 'obby-easy': 20, 'obby-medium': 20, 'obby-hard': 20, city: 45, test: 20 };
 const MINRUN = { 'obby-easy': 20000, 'obby-medium': 35000, 'obby-hard': 50000 };
-const LIMS = [8, 15, 10, 11, 13, 12, 7, 12, 8, 12, 5, 12, 12, 3, 8, 12, 3, 5, 6, 9]; // avatar field ranges, same order as AV_KEYS
+const LIMS = [8, 15, 10, 11, 19, 16, 7, 16, 18, 16, 12, 16, 16, 3, 8, 12, 6, 5, 6, 9]; // avatar field ranges, same order as AV_KEYS
 const SAYS = 16; // quick phrases are numbers, never free text
 const BAD = /(f+u+c+k|s+h+i+t|b+i+t+c+h|n+i+g+g|c+u+n+t|f+a+g|r+a+p+e|p+o+r+n|s+e+x|d+i+c+k|p+u+s+s+y|w+h+o+r+e|n+a+z+i|h+i+t+l+e+r|k+k+k)/i;
 const rooms = new Map(), BASE = Math.floor(Math.random() * 2 ** 30) * 65536; let nid = 1;
@@ -66,7 +66,7 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'ping') return send(ws, { t: 'pong', n: counts() });
     const r = c.room; if (!r) return;
     if (m.t === 's') { // [x,y,z,face,anim,vehicle,teleport]
-      const s = m.s; if (!Array.isArray(s) || s.length !== 7 || !num(s[0], 2000) || !num(s[1], 500) || !num(s[2], 2000) || !num(s[3], 1000) || !Number.isInteger(s[4]) || s[4] < 0 || s[4] > 19 || !Number.isInteger(s[5]) || s[5] < 0 || s[5] > 12) return;
+      const s = m.s; if (!Array.isArray(s) || s.length !== 7 || !num(s[0], 2000) || !num(s[1], 500) || !num(s[2], 2000) || !num(s[3], 1000) || !Number.isInteger(s[4]) || s[4] < 0 || s[4] > 20 || !Number.isInteger(s[5]) || s[5] < 0 || s[5] > 12) return;
       if (c.s) { const dt = Math.min(2, (now - c.at) / 1000), dist = Math.hypot(s[0] - c.s[0], s[2] - c.s[2]); if (dist > VMAX[r.type] * dt + 3) { if (s[6] === 1 && now - c.tp > 400) { c.tp = now; } else return send(ws, { t: 'fix', s: c.s }); } }
       c.s = [+s[0].toFixed(2), +s[1].toFixed(2), +s[2].toFixed(2), +s[3].toFixed(2), s[4], s[5]]; c.at = now; c.dirty = c.rd = true;
     } else if (m.t === 'av') { const av = cleanAv(m.av); if (av) { c.av = av; cast(r, { t: 'av', id: c.id, av }, c); say({ k: 'av', id: c.id, av }); } }

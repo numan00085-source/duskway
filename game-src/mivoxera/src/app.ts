@@ -10,6 +10,7 @@ import { Sky } from './game/sky';
 import { Net } from './game/net';
 import { grassLevel, clearLawns } from './game/kit';
 import { playIntro } from './ui/intro';
+import { openGate } from './ui/gate';
 import { createLoading } from './ui/loading';
 import { authScreen } from './ui/auth';
 import { createHub } from './worlds/hub';
@@ -33,16 +34,16 @@ function toast(msg: string) { ui.querySelectorAll('.toast').forEach(t => t.remov
 const ctx: Ctx = { renderer, input, ui, net, toast, gfx, go(w, o) { void load(w, o); },
   /* draws one extra-sharp frame and hands it over as a picture */
   snap() { return new Promise((ok, no) => { if (!world) return no(new Error('no world')); const p = renderer.getPixelRatio(); renderer.setPixelRatio(Math.min(3, Math.max(2, 1600 / innerWidth))); renderer.setSize(innerWidth, innerHeight, false); renderer.shadowMap.needsUpdate = true; renderer.render(world.scene, world.camera); canvas.toBlob(b => { renderer.setPixelRatio(p); renderer.setSize(innerWidth, innerHeight, false); b ? ok(URL.createObjectURL(b)) : no(new Error('blob')); }, 'image/png'); }); } };
-const NAME: Record<WorldId, string> = { hub: 'MIVOXERA Hub', obby: 'Skybound Obby', city: 'Nova City', build: 'Buildverse', petopia: 'Petopia' };
+const NAME: Record<WorldId, string> = { hub: 'The Hub', obby: 'Skybound Obby', city: 'Nova City', build: 'Buildverse', petopia: 'Petopia' };
 function dispose(s: THREE.Scene) { s.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh || (o as THREE.Points).isPoints) { m.geometry?.dispose(); (o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).dispose(); } }); s.environment?.dispose(); (s.children.filter(c => (c as THREE.DirectionalLight).isDirectionalLight) as THREE.DirectionalLight[]).forEach(l => l.shadow.map?.dispose()); }
-async function load(w: WorldId, opt?: string) {
-  if (busy) return; busy = true; const cv = document.createElement('div'); cv.className = 'layer'; cv.style.cssText = 'background:#101a48;z-index:80;display:grid;place-items:center;font-weight:800;font-size:22px;opacity:0;transition:opacity .25s'; cv.innerHTML = `<div style="text-align:center">${NAME[w]}<div style="width:190px;height:6px;border-radius:5px;background:rgba(255,255,255,.16);margin:16px auto 0;overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:5px;background:linear-gradient(90deg,#2f7bff,#5fe8ff);animation:ldm 1s linear infinite"></i></div></div><style>@keyframes ldm{from{transform:translateX(-100%)}to{transform:translateX(260%)}}</style>`; ui.appendChild(cv); void cv.offsetWidth; cv.style.opacity = '1'; await new Promise(r => setTimeout(r, 280));
+async function load(w: WorldId, opt?: string, quiet = false) {
+  if (busy) return; busy = true; const gt = openGate(ui, w, NAME[w], quiet); await gt.open();
   try {
     const old = world; world = null; old?.exit(); net.on = {}; input.noJump = false; if (old) dispose(old.scene); lv = -1; clearLawns(); grassLevel(LV[level()].gr); resize(); renderer.shadowMap.enabled = gfx().shadows; Sky.hdr = gfx().bloom; world = w === 'hub' ? createHub(ctx) : w === 'city' ? createCity(ctx) : w === 'build' ? createBuild(ctx) : w === 'petopia' ? createPetopia(ctx) : createObby(ctx, (opt as 'easy') || 'easy');
     comp = null; if (gfx().bloom) { comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(new RenderPass(world.scene, world.camera)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.28, 0.6, 0.95)); comp.addPass(new OutputPass()); resize(); }
-    world.room ? net.enter(world.room, world.scene) : net.leave(); world.update(0.016); renderer.shadowMap.needsUpdate = true; music(w === 'petopia' ? 'hub' : w); (window as unknown as { __mvx: unknown }).__mvx = { ctx, setLevel, level, net, get world() { return world; }, S, renderer };
-  } catch (e) { console.error(e); cv.innerHTML = '<div style="text-align:center;padding:20px">This world could not be opened on your device.<br><button class="btn" style="margin-top:16px" onclick="location.reload()">Reload</button></div>'; busy = false; return; }
-  last = performance.now(); cv.style.opacity = '0'; setTimeout(() => cv.remove(), 320); busy = false; slow = 0; frames = 0; warm = performance.now();
+    world.room ? net.enter(world.room, world.scene) : net.leave(); world.update(0.016); renderer.shadowMap.needsUpdate = true; renderer.render(world.scene, world.camera); music(w === 'petopia' ? 'hub' : w); (window as unknown as { __mvx: unknown }).__mvx = { ctx, setLevel, level, net, get world() { return world; }, S, renderer };
+  } catch (e) { console.error(e); gt.fail(); busy = false; return; }
+  await new Promise(r => setTimeout(r, 60)); last = performance.now(); slow = 0; frames = 0; warm = performance.now(); void gt.close(); busy = false;
 }
 addEventListener('mvx-avatar', () => { world?.avatar?.setCfg(S.me!.avatar); world?.sync?.(); });
 let slow = 0, frames = 0, warm = 0, fc = 0, good = 0; renderer.shadowMap.autoUpdate = false;
@@ -54,6 +55,6 @@ function loop() {
 async function boot() {
   if (!q.has('nointro')) await playIntro(ui); const L = createLoading(ui, renderer), nap = (ms: number) => new Promise(r => setTimeout(r, q.has('fast') ? 30 : ms));
   L.step('Starting engine', 12, 'checking'); await nap(300); L.step('Loading your profile', 30); S.resume(); await nap(250); L.step('Checking the game server', 48); let st = 'solo mode'; if (url) try { const c = new AbortController(), t = setTimeout(() => c.abort(), 3500), r = await fetch(url.replace(/^ws/, 'http').replace(/^http:\/\/localhost/, 'http://localhost'), { signal: c.signal }); clearTimeout(t); if (r.ok && (await r.json()).ok) st = 'online'; } catch { /* solo */ } L.step('Checking the game server', 66, st); await nap(250);
-  L.step('Preparing worlds', 84); await Promise.all(['obby', 'city', 'build', 'petopia'].map(n => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = `./thumbs/${n}.jpg`; }))); L.step('Ready', 100); await L.done(); if (!S.me) await authScreen(ui); S.persist(); L.stop(); await load('hub'); requestAnimationFrame(loop);
+  L.step('Preparing worlds', 84); await Promise.all(['obby', 'city', 'build', 'petopia'].map(n => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = `./thumbs/${n}.jpg`; }))); L.step('Ready', 100); await L.done(); if (!S.me) await authScreen(ui); S.persist(); L.stop(); await load('hub', undefined, true); requestAnimationFrame(loop);
 }
 void boot();

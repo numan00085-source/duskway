@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { Avatar } from '../game/avatar';
-import { DEFAULT_AVATAR, AvatarCfg } from '../core/catalog';
+import { DEFAULT_AVATAR, AvatarCfg, LOOKS, BUNDLES } from '../core/catalog';
 import { Sky, SkyCfg, envFrom, sunLight } from '../game/sky';
 import { island, plantTrees, plantGrass, TreeSpot, rng, windTick, Batch, rbox, cyl, sph, cone, tor, glow, portalMat, canvasTex, lamp, flowers, ground, flat } from '../game/kit';
 import { makeCar, spin } from '../game/car';
 import { EMBLEM } from './intro';
+import { wordmark } from './logo';
 export interface Loader { step(label: string, pct: number, status?: string): void; done(): Promise<void>; stop(): void }
 
 /* Opening film shown while the game loads: Skybound Obby -> Nova City -> Buildverse -> the MIVOXERA gate. Everything on screen is built from the same parts the worlds use. */
@@ -27,13 +28,10 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
   d.innerHTML = `<style>
   .mv-v{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(18,6,48,.62)),linear-gradient(0deg,rgba(18,7,50,.9),rgba(18,7,50,0) 30%)}
   .mv-logo{position:absolute;top:max(3.6vh,12px);left:0;right:0;text-align:center;opacity:0;pointer-events:none}.mv-logo.on{opacity:1}
-  .mv-w{display:inline-block;position:relative;font-size:min(12.6vw,13.5vh,100px);line-height:1.05;font-weight:900;letter-spacing:.09em;padding-left:.09em;filter:drop-shadow(0 3px 0 #4a2f9e) drop-shadow(0 12px 26px rgba(20,4,60,.75))}
-  .mv-w span{display:inline-block;background:linear-gradient(180deg,#fff 8%,#f3ecff 42%,#c3aef5 58%,#fff 92%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0}
-  .mv-logo.on .mv-w span{animation:mvU .8s cubic-bezier(.2,1.4,.35,1) forwards}
-  .mv-w::after{content:"MIVOXERA";position:absolute;inset:0;padding-left:.09em;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) no-repeat;background-size:260% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
-  .mv-logo.on .mv-w::after{animation:mvS 2.6s ease 1.1s infinite}
+  .mv-w{display:inline-block;width:min(74vw,88vh,680px);filter:drop-shadow(0 14px 28px rgba(20,4,60,.7))}.mv-w .wl{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+  .mv-logo.on .wl{animation:mvU .7s cubic-bezier(.2,1.5,.35,1) forwards}
   .mv-logo p{margin:.5em 0 0;font-size:min(4vw,19px);font-weight:700;color:#fff;letter-spacing:.04em;text-shadow:0 2px 12px rgba(20,4,60,.9);opacity:0}.mv-logo.on p{animation:mvF .7s ease .75s forwards}
-  @keyframes mvU{from{opacity:0;transform:translateY(.55em) scale(.8)}to{opacity:1;transform:none}}@keyframes mvS{from{background-position:130% 0}55%,to{background-position:-40% 0}}@keyframes mvF{to{opacity:1}}
+  @keyframes mvU{from{opacity:0;transform:translateY(60px) scale(.7)}to{opacity:1;transform:none}}@keyframes mvS{from{background-position:130% 0}55%,to{background-position:-40% 0}}@keyframes mvF{to{opacity:1}}
   .mv-b{position:absolute;left:0;right:0;bottom:0;padding:0 max(22px,6vw) max(22px,env(safe-area-inset-bottom));color:#fff}
   .mv-c{min-height:78px;transition:opacity .35s,transform .35s;opacity:0;transform:translateY(14px)}.mv-c.on{opacity:1;transform:none}
   .mv-c b{display:block;font-size:clamp(26px,5.6vw,46px);font-weight:900;line-height:1.1;text-shadow:0 3px 18px rgba(20,4,60,.85)}.mv-c i{display:block;font-style:normal;font-weight:600;font-size:clamp(14px,2.6vw,18px);margin-top:4px;opacity:.94;text-shadow:0 2px 10px rgba(20,4,60,.9)}
@@ -43,8 +41,8 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
   .mv-k{position:absolute;right:max(18px,3vw);top:max(18px,env(safe-area-inset-top));border:0;border-radius:99px;min-height:44px;padding:0 20px;font:700 14px/1 inherit;font-family:inherit;color:#fff;background:rgba(32,12,84,.6);opacity:0;transition:opacity .4s;pointer-events:none;cursor:pointer}.mv-k.on{opacity:1;pointer-events:auto}
   .mv-f{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0,#e6ceff 26%,#7a42e0 70%,#3b1c86);opacity:0;pointer-events:none}
   @media (max-height:430px){.mv-c{min-height:52px}.mv-t{margin:12px 14px 10px}.mv-c b{font-size:24px}}
-  @media (max-aspect-ratio:3/4){.mv-logo{top:11vh}.mv-w{font-size:14.2vw;letter-spacing:.04em;padding-left:.04em}.mv-w::after{padding-left:.04em}}</style>
-  <div class="mv-v"></div><div class="mv-logo"><div class="mv-w" aria-label="MIVOXERA">${'MIVOXERA'.split('').map((c, i) => `<span style="animation-delay:${i * 0.06}s">${c}</span>`).join('')}</div><p>One avatar. Every world.</p></div>
+  @media (max-aspect-ratio:3/4){.mv-logo{top:11vh}.mv-w{width:88vw}}</style>
+  <div class="mv-v"></div><div class="mv-logo"><div class="mv-w">${wordmark({ animate: true })}</div><p>One avatar. Every world.</p></div>
   <div class="mv-b"><div class="mv-c"><b></b><i></i></div><div class="mv-t"><i></i><div class="mv-h">${EMBLEM.replace('id="mg"', 'id="mgl"').replace(/url\(#mg\)/g, 'url(#mgl)').replace('stroke="#000"', 'stroke="#3b1c86"').replace(/<path d="M18 90[^>]*>/, '')}</div></div><div class="mv-s"><span data-l>Starting</span><span>Game server: <b data-s>checking</b></span></div></div>
   <button class="mv-k">Skip</button><div class="mv-f"></div>`; ui.appendChild(d);
   const $ = <T extends HTMLElement>(s: string) => d.querySelector(s) as T, cap = $('.mv-c'), logo = $('.mv-logo'), bar = $('.mv-t>i'), knob = $('.mv-h'), skipB = $('.mv-k'), flash = $('.mv-f');
@@ -58,7 +56,7 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
     float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*abs(vn(p)*2.-1.);p=mat2(1.6,1.2,-1.2,1.6)*p+4.1;a*=.5;}return 1.-s;}
     void main(){vec2 p=w.xz*.028+vec2(uT*.012,uT*.02);float n=fb(p),e=.05;float dz=n-fb(p+vec2(0.,-e)),dx=n-fb(p+vec2(e*.8,0.));float l=clamp(.5+dz*3.2+dx*1.6,0.,1.);float h=smoothstep(.3,.95,n);
     vec3 c=mix(vec3(.31,.17,.52),vec3(.72,.42,.72),h);c=mix(c,vec3(1.,.76,.66),l*h*.95);float dist=length(w.xz-cameraPosition.xz);c=mix(c,hz,smoothstep(50.,330.,dist));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}` })); sea.rotation.x = -Math.PI / 2; sea.position.y = -11; scene.add(sea);
-  const r = rng(99), avs: Avatar[] = [], mk = (c: Partial<AvatarCfg>, p: THREE.Object3D, x: number, y: number, z: number, ry = 0, s = 1) => { const a = new Avatar({ ...DEFAULT_AVATAR, ...c }); a.root.position.set(x, y, z); a.root.rotation.y = ry; a.root.scale.setScalar(s); p.add(a.root); avs.push(a); return a; };
+  const who = (n: string) => [...LOOKS, ...BUNDLES].find(x => x.name === n)!.cfg, r = rng(99), avs: Avatar[] = [], mk = (c: Partial<AvatarCfg>, p: THREE.Object3D, x: number, y: number, z: number, ry = 0, s = 1) => { const a = new Avatar({ ...DEFAULT_AVATAR, ...c }); a.root.position.set(x, y, z); a.root.rotation.y = ry; a.root.scale.setScalar(s); p.add(a.root); avs.push(a); return a; };
   const spots = (n: number, lo: number, hi: number, ks: TreeSpot['k'][], ok: (x: number, z: number) => boolean, s0 = 0.6, s1 = 1) => { const o: TreeSpot[] = []; for (let i = 0; i < n * 4 && o.length < n; i++) { const a = r(0, 6.283), e = r(lo, hi), x = Math.sin(a) * e, z = Math.cos(a) * e; if (ok(x, z)) o.push({ k: ks[o.length % ks.length], x, y: 0, z, s: r(s0, s1) }); } return o; };
 
   /* gate island */
@@ -75,7 +73,7 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
   const back = add(new THREE.CircleGeometry(3.98, 6, Math.PI / 6), new THREE.MeshBasicMaterial({ color: 0x32128a, toneMapped: false }), -0.2); back.castShadow = false;
   const peak = new THREE.Group(); peak.position.set(0, -0.15, 0.45); gate.add(peak); add(extr(poly([[-1.95, -1.2], [0, 1.95], [1.95, -1.2], [1.02, -1.2], [0, 0.42], [-1.02, -1.2]]), 0.36, 0.08), chrome, 0, peak); add(extr(poly([[-0.62, -1.2], [0, -0.22], [0.62, -1.2]]), 0.36, 0.08), chrome, 0, peak);
   const halo = glow(0xb07aff, 19, 0.55); halo.position.set(0, 5.4, -4.6); main.add(halo); const pl = new THREE.PointLight(0xb98aff, 60, 16, 1.8); pl.position.set(0, 4.6, 0.6); main.add(pl);
-  const crew = [mk({ skin: 1, hair: 1, hairColor: 1, topStyle: 1, topColor: 5, bottomColor: 9, back: 1, backColor: 11 }, main, 0, 0.1, 4.9, 0, 1.12), mk({ skin: 3, hair: 6, hairColor: 0, topStyle: 0, topColor: 1, bottomStyle: 1, bottomColor: 9, face: 1, shoeColor: 8 }, main, -1.75, 0.1, 4, 0.18), mk({ skin: 0, hair: 4, hairColor: 2, topStyle: 2, topColor: 4, bottomColor: 10, face: 4 }, main, 1.75, 0.1, 4, -0.18), mk({ skin: 4, hair: 2, hairColor: 0, topStyle: 1, topColor: 11, bottomColor: 9, hat: 2, hatColor: 0, face: 1 }, main, -3.4, 0, 3, 0.3), mk({ skin: 2, hair: 3, hairColor: 1, topStyle: 0, topColor: 8, bottomColor: 5, hat: 4, hatColor: 7 }, main, 3.4, 0, 3, -0.3)], CS = ['wave', 'cheer', 'wave', 'dance', 'dance'] as const;
+  const crew = [mk(who('Iron Warden'), main, 0, 0.1, 4.9, 0, 1.12), mk(who('Maya'), main, -1.75, 0.1, 4, 0.18), mk(who('Night Rider'), main, 1.75, 0.1, 4, -0.18), mk(who('Zane'), main, -3.4, 0, 3, 0.3), mk(who('Star Voyager'), main, 3.4, 0, 3, -0.3)], CS = ['wave', 'cheer', 'wave', 'dance', 'dance'] as const;
 
   /* Skybound Obby: floating pads winding up to a flag */
   const ob = new THREE.Group(); ob.position.copy(OB); scene.add(ob); const oi = island(ob, 3.6, 6, 21, 0x93b765, 0x8d7690); plantTrees(oi, spots(7, 2.1, 3.1, ['pine', 'blossom', 'bush'], (_x, z) => z < 1.2, 0.5, 0.75)); plantGrass(oi, 700, q => { const a = q(0, 6.283), e = Math.sqrt(q()) * 3.4; return [Math.sin(a) * e, 0, Math.cos(a) * e]; });
@@ -85,7 +83,7 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
   const flagG = new THREE.PlaneGeometry(1.2, 0.7, 10, 4); flagG.translate(0.6, 0, 0); const flag = new THREE.Mesh(flagG, new THREE.MeshStandardMaterial({ color: 0x8a4dff, roughness: 0.6, side: THREE.DoubleSide, emissive: 0x4a1ab0, emissiveIntensity: 0.35 })); flag.position.set(pads[9].x + 0.48, pads[9].y + 1.82, pads[9].z); ob.add(flag); const fp0 = (flagG.attributes.position.array as Float32Array).slice();
   const barG = new THREE.Group(), bb = new Batch(); bb.put(cyl(0.34, 0.46, 0.7, 18), 0xf2ecff, 0, 0.35, 0, {}, 'soft'); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) bb.put(cyl(0.15, 0.15, 0.62, 14), i % 2 ? 0xffffff : 0xff4f64, s * (0.6 + i * 0.6), 0.62, 0, { r: [0, 0, Math.PI / 2], ao: 0.1 }, 'soft'); bb.build(barG); ob.add(barG);
   const sg = extr(poly([...Array(10)].map((_, i) => { const a = i * Math.PI / 5, q = i % 2 ? 0.14 : 0.32; return [Math.sin(a) * q, Math.cos(a) * q] as [number, number]; })), 0.08, 0.03), sm = new THREE.MeshStandardMaterial({ color: 0xffc93a, metalness: 0.5, roughness: 0.25, emissive: 0xff9a10, emissiveIntensity: 0.5 }), stars = [2, 4, 6, 8].map(i => { const m = new THREE.Mesh(sg, sm); m.position.copy(pads[i]).add(V(0, 1.9, 0)); ob.add(m); return m; });
-  const runner = mk({ skin: 2, hair: 2, hairColor: 0, topStyle: 1, topColor: 0, bottomColor: 9, hat: 0, shoeColor: 8 }, ob, 0, 0, 0, 0, 0.82);
+  const runner = mk(who('Apex Racer'), ob, 0, 0, 0, 0, 0.82);
 
   /* Nova City: towers with lit windows and a ring road */
   const ci = new THREE.Group(); ci.position.copy(CI); scene.add(ci); const cI = island(ci, 6.2, 7, 31, 0x8fae66, 0x8d7690), road = new THREE.RingGeometry(3.35, 4.95, 72); ground(cI, flat(road), 'asphalt', 0x5a5468, 0.03); ground(cI, flat(new THREE.CircleGeometry(3.35, 48)), 'pave', 0xcabfd4, 0.05);
@@ -93,7 +91,7 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
   ([[0, 0, 1.7, 6.2, 0x7a68b8], [-1.55, 0.7, 1.35, 4.1, 0xc9788a], [1.6, 0.5, 1.4, 4.7, 0x5d86b8], [-0.5, 1.85, 1.3, 2.4, 0xd9a070], [1.1, 1.95, 1.1, 3, 0x8f6fb0], [-1.3, -1.4, 1.4, 5, 0x6f7fc0], [1.35, -1.4, 1.4, 3.6, 0xc98a9a]] as const).forEach(([x, z, w, h, c], i) => { const m = new THREE.Mesh(rbox(w, h, w, 0.07, 3), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; ci.add(m); for (let s = 0; s < 4; s++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.86, h * 0.88), new THREE.MeshStandardMaterial({ map: T[i % 3], color: 0x2c2450, emissive: 0xffffff, emissiveMap: T[(i + s) % 3], emissiveIntensity: 0.62, roughness: 0.2, metalness: 0.4, transparent: true, alphaMap: null })); (f.material as THREE.MeshStandardMaterial).blending = THREE.AdditiveBlending; const a = s * Math.PI / 2; f.position.set(x + Math.sin(a) * (w / 2 + 0.012), h / 2, z + Math.cos(a) * (w / 2 + 0.012)); f.rotation.y = a; ci.add(f); }
     cb.put(rbox(w + 0.14, 0.16, w + 0.14, 0.05), 0xf0e6f6, x, h + 0.04, z, {}, 'soft').put(rbox(w * 0.4, 0.34, w * 0.4, 0.05), 0xa99cc0, x + 0.15, h + 0.26, z, {}, 'soft'); }); cb.put(cyl(0.03, 0.05, 1.7, 8), 0xf0e6f6, 0, 7.2, 0, {}, 'metal').put(sph(0.12, 12, 8), 0xff5f7a, 0, 8.1, 0, { glow: true, ao: 0 });
   for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; cb.put(rbox(0.46, 0.02, 0.07, 0.01), 0xfff2d8, Math.sin(a) * 4.15, 0.055, Math.cos(a) * 4.15, { r: [0, a, 0], ao: 0 }); } const LP = [...Array(7)].map((_, i) => i / 7 * 6.283 + 0.3); LP.forEach(a => lamp(cb, Math.sin(a) * 5.3, 0, Math.cos(a) * 5.3, 1.5)); cb.build(ci); LP.forEach(a => { const g = glow(0xffcf8a, 1.9, 0.5); g.position.set(Math.sin(a) * 5.3, 1.75, Math.cos(a) * 5.3); ci.add(g); });
-  plantTrees(cI, spots(9, 5.45, 5.9, ['bush', 'blossom', 'oak'], () => true, 0.32, 0.5)); const cars = [2, 1, 4].map((c, i) => { const g = makeCar(c, true, i === 1); g.scale.setScalar(0.46); ci.add(g); for (const s of [-0.6, 0.6]) { const l = glow(0xfff0c8, 1.1, 0.75); l.position.set(s, 0.66, 2.1); g.add(l); } return g; }); const drv = mk({ skin: 1, hair: 3, hairColor: 2, topStyle: 0, topColor: 5, bottomColor: 9 }, cars[0], 0.38, 0.32, -0.3, 0, 0.86);
+  plantTrees(cI, spots(9, 5.45, 5.9, ['bush', 'blossom', 'oak'], () => true, 0.32, 0.5)); const cars = [2, 1, 4].map((c, i) => { const g = makeCar(c, true, i === 1); g.scale.setScalar(0.46); ci.add(g); for (const s of [-0.6, 0.6]) { const l = glow(0xfff0c8, 1.1, 0.75); l.position.set(s, 0.66, 2.1); g.add(l); } return g; }); const drv = mk(who('Agent Vale'), cars[0], 0.38, 0.32, -0.3, 0, 0.86);
 
   /* Buildverse: a cottage that builds itself, piece by piece */
   const bu = new THREE.Group(); bu.position.copy(BU); scene.add(bu); const bi = island(bu, 5, 7, 44, 0x93b765, 0x8d7690); plantTrees(bi, spots(11, 3.3, 4.5, ['blossom', 'pine', 'oak', 'bush'], (_x, z) => z < 2, 0.6, 0.95)); plantGrass(bi, 1500, q => { const a = q(0, 6.283), e = Math.sqrt(q()) * 4.7; return [Math.sin(a) * e, 0, Math.cos(a) * e]; });
@@ -102,7 +100,7 @@ export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): L
   part(rbox(1.1, 1.24, 0.16, 0.05), 0x8a4dff, 0, 0.86, 1.5); part(sph(0.07, 10, 8), 0xffd34f, 0.36, 0.86, 1.62, 0.4); for (const s of [-1, 1]) { part(rbox(0.7, 0.62, 0.1, 0.04), 0xffd58a, s * 1.25, 1.12, 1.58, 0.85); part(rbox(0.86, 0.1, 0.24, 0.03), 0xffffff, s * 1.25, 0.76, 1.64); }
   for (let k = 0; k < 5; k++) for (const s of [-1, 1]) for (const f of [1, -1]) part(rbox(2.4, 0.15, 0.74, 0.05, 3), [0xe0567a, 0xf58a9c][(k + (s > 0 ? 1 : 0)) % 2], s * 1.19, 2.62 + k * 0.36, f * (1.78 - k * 0.4), 0, 0, f * 0.73);
   for (let k = 0; k < 4; k++) for (const s of [-1, 1]) part(rbox(2.75 - k * 0.72, 0.36, 0.24, 0.04), W[k % 2], s * 1.76, 2.62 + k * 0.34, 0, 0, Math.PI / 2); part(rbox(4.86, 0.2, 0.42, 0.07), 0xffd0c0, 0, 4.3, 0); part(rbox(0.52, 1.3, 0.52, 0.05), 0xc9788a, 1.25, 3.9, -0.7); part(rbox(0.66, 0.16, 0.66, 0.04), 0xf0e6f6, 1.25, 4.6, -0.7);
-  parts.forEach((p, i) => p.at = 4.7 + i / parts.length * 1.75); const builder = mk({ skin: 3, hair: 4, hairColor: 0, topStyle: 1, topColor: 4, bottomColor: 9 }, bu, 2.7, 0, 2.5, -0.35); const cubes = [...Array(5)].map((_, i) => { const m = new THREE.Mesh(rbox(0.5, 0.5, 0.5, 0.07, 3), new THREE.MeshStandardMaterial({ color: PC[i * 2], roughness: 0.4, emissive: PC[i * 2], emissiveIntensity: 0.25 })); m.castShadow = true; bu.add(m); return m; });
+  parts.forEach((p, i) => p.at = 4.7 + i / parts.length * 1.75); const builder = mk(who('Leo'), bu, 2.7, 0, 2.5, -0.35); const cubes = [...Array(5)].map((_, i) => { const m = new THREE.Mesh(rbox(0.5, 0.5, 0.5, 0.07, 3), new THREE.MeshStandardMaterial({ color: PC[i * 2], roughness: 0.4, emissive: PC[i * 2], emissiveIntensity: 0.25 })); m.castShadow = true; bu.add(m); return m; });
 
   /* distance: islands, a balloon, drifting sparks that flow into the gate */
   const far: { g: THREE.Object3D; y: number }[] = []; for (let i = 0; i < 7; i++) { const g = island(scene, r(2.5, 5.5), 7, i + 60, 0x86a860, 0x8d7690), s = i % 2 ? 1 : -1; g.position.set(s * r(20, 58), r(-4, 13), r(-80, -38)); plantTrees(g, [...Array(6)].map((_, k) => ({ k: (['pine', 'blossom', 'oak'] as const)[k % 3], x: r(-1.7, 1.7), y: 0, z: r(-1.7, 1.7), s: r(0.8, 1.2) })), false); far.push({ g, y: g.position.y }); }

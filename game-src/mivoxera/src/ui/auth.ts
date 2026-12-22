@@ -1,3 +1,4 @@
+import { wordmark } from './logo';
 import * as S from '../core/store';
 import { sfx } from '../core/audio';
 export function authScreen(ui: HTMLElement): Promise<void> {
@@ -6,7 +7,7 @@ export function authScreen(ui: HTMLElement): Promise<void> {
     d.innerHTML = `<style>.af{width:min(92vw,400px);padding:26px 26px 22px}.af input{width:100%;padding:12px 14px;margin:6px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(5,10,40,.8);color:#fff;font:inherit;font-size:15px;user-select:text}
     .af label{font-size:13px;opacity:.85;font-weight:600}.tabs{display:flex;gap:6px;margin:14px 0 8px}.tabs button{flex:1;padding:9px;border-radius:10px;background:rgba(255,255,255,.07);font-weight:800;font-size:13px}.tabs button.on{background:linear-gradient(135deg,var(--blue),var(--violet))}
     .err{color:#ff8a9d;font-size:13px;min-height:18px;font-weight:700}.note{font-size:12.5px;opacity:.75;line-height:1.5;margin-top:12px}</style>
-    <div class="glass af" style="background:rgba(12,19,56,.92)"><div style="font-size:30px;font-weight:900;letter-spacing:.22em;background:linear-gradient(90deg,#5fe8ff,#8a5cff);-webkit-background-clip:text;color:transparent">MIVOXERA</div>
+    <div class="glass af" style="background:rgba(30,18,78,.95)">${wordmark({ width: "min(100%,300px)" })}
     <div style="font-size:11px;letter-spacing:.3em;opacity:.7;margin-top:2px">IMAGINE. CREATE. PLAY. EXPLORE.</div>
     <div class="tabs"><button data-t="login" class="on">Login</button><button data-t="reg">Register</button><button data-t="rec">Recover</button></div>
     <div id="form"></div><div class="err" id="err"></div>
