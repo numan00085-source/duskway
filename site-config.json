@@ -92,6 +92,11 @@
     "social_bar": {
       "enabled": true,
       "src": "https://bauval.org/14/0fb45cd47f12b8dbb486f7572d3deca7"
+    },
+    "native": {
+      "enabled": true,
+      "id": "container-61799284844262b40e9cd90df3d1867c",
+      "src": "https://bauval.org/21/61799284844262b40e9cd90df3d1867c"
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",

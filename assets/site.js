@@ -50,10 +50,14 @@
         if(before.has(n)||n===s||/^(SCRIPT|STYLE)$/.test(n.tagName)||n.dataset.dwz)return;
         var cs=getComputedStyle(n);if(cs.position!=='fixed')return;n.dataset.dwz='1';n.style.zoom='0.82'});
       if(Date.now()-t0>30000)clearInterval(iv)},700)}
+  // Adsterra Native Banner (one per page): loads when it scrolls near the screen
+  function nativeAd(){var m=cfg.native;if(!m||!m.enabled||!m.src)return;var el=document.querySelector('.nat[data-native]');if(!el)return;
+    function go(){if(el.classList.contains('on'))return;el.classList.add('on');var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.setAttribute('fetchpriority','high');s.src=m.src;document.body.appendChild(s)}
+    if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();go()}})},{rootMargin:'400px'});io.observe(el)}else go()}
   function initAds(){
     try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
-    monetag();socialBar();
+    monetag();socialBar();nativeAd();
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }

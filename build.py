@@ -81,6 +81,15 @@ def gbar(g,title=False):
 <div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
 <div class="gpill"><button type="button" class="gb-dl" aria-label="Download / install app" title="Install app">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
 
+def nat():
+    n=CFG["ads"].get("native",{})
+    if not n.get("enabled") or not n.get("id"): return ""
+    return f'<div class="nat" data-native><small>Advertisement</small><div id="{n["id"]}"></div></div>'
+def cards_with_nat(gs,at=8):
+    out=[gcard(g) for g in gs]
+    if len(out)>at: out.insert(at,nat())
+    elif out: out.append(nat())
+    return "".join(out)
 def ad(kind):
     return f'<aside class="ad" data-ad="{kind}" aria-label="Advertisement"><small>Advertisement</small></aside>'
 
@@ -141,7 +150,7 @@ def side_rail(cur,ads=True):
 
 # ---------- home ----------
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
-grid = f'<div class="cards" id="grid">{"".join(gcard(g) for g in GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
+grid = f'<div class="cards" id="grid">{cards_with_nat(GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
 write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Flying and More", "Duskway is a home for free browser games: simulators, car and bike games, flying, sports, puzzle and more. Play instantly, no download.", "/", ld=ld) + nav("home") + f'''
 {hero_block()}
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
@@ -168,7 +177,7 @@ for g in GAMES:
     ctrl = "".join(f"<tr><td>{E(a)}</td><td><kbd>{E(b)}</kbd></td></tr>" for a,b in g.get("controls",[]))
     faq = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q,a in g.get("faq",[]))
     others = [x for x in GAMES if x["slug"] != g["slug"]][:6]
-    rel = f'<section class="block"><h2>More games</h2><div class="cards">{"".join(gcard(x) for x in others)}</div></section>' if others else ""
+    rel = f'<section class="block"><h2>More games</h2><div class="cards">{"".join(gcard(x) for x in others)}</div>{nat()}</section>' if others else ""
     write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx, man=f"/play/{g['slug']}/manifest.webmanifest") + nav("games") + f'''
 <div class="wrap gpage">
 <div class="layout"><div>

@@ -258,3 +258,8 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 .ad-468{clear:both;margin:18px 0;text-align:center}
 .ad-468 .ad.on{margin:0 auto}
 @media(max-width:540px){.ad-468{display:none}}
+
+.nat{grid-column:1/-1;margin:0;height:1px;overflow:hidden;visibility:hidden}
+.nat.on{margin:6px 0;height:auto;overflow:visible;visibility:visible}
+.nat small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b78b95;margin-bottom:4px;text-align:center}
+.block .nat{margin-top:16px}
