@@ -1,4 +1,7 @@
 import * as THREE from 'three';
 import { Input } from '../core/input';
-export interface Ctx { renderer: THREE.WebGLRenderer; input: Input; ui: HTMLElement; toast(msg: string): void; go(w: 'hub' | 'obby', opt?: string): void; gfx(): { shadows: boolean; pr: number } }
-export interface World { scene: THREE.Scene; camera: THREE.PerspectiveCamera; update(dt: number): void; exit(): void; dbg?: unknown }
+import type { Net, SelfState } from '../game/net';
+import type { Avatar } from '../game/avatar';
+export type WorldId = 'hub' | 'obby' | 'city' | 'build';
+export interface Ctx { renderer: THREE.WebGLRenderer; input: Input; ui: HTMLElement; net: Net; toast(msg: string): void; go(w: WorldId, opt?: string): void; gfx(): { shadows: boolean; pr: number; grass: number; bloom: boolean } }
+export interface World { scene: THREE.Scene; camera: THREE.PerspectiveCamera; room?: string; update(dt: number): void; self?(): SelfState; exit(): void; dbg?: unknown; avatar?: Avatar }

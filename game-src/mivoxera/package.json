@@ -1,1 +1,21 @@
-{"name":"mivoxera","private":true,"version":"0.1.0","type":"module","scripts":{"build":"tsc --noEmit && vite build"},"dependencies":{"three":"^0.160.0"},"devDependencies":{"@types/three":"^0.160.0","typescript":"^5.4.0","vite":"^5.2.0"}}
+{
+ "name": "mivoxera",
+ "private": true,
+ "version": "0.1.0",
+ "type": "module",
+ "scripts": {
+  "build": "tsc --noEmit && vite build && npm run server",
+  "server": "esbuild server/ws.cjs --bundle --platform=node --target=node20 --minify --outfile=../../api/mvx.js",
+  "solve": "esbuild tests/solve.ts --bundle --platform=node --outfile=/tmp/solve.cjs && node /tmp/solve.cjs"
+ },
+ "dependencies": {
+  "three": "^0.160.0"
+ },
+ "devDependencies": {
+  "@types/three": "^0.160.0",
+  "@types/ws": "^8.18.2",
+  "typescript": "^5.4.0",
+  "vite": "^5.2.0",
+  "ws": "^8.23.4"
+ }
+}

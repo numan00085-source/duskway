@@ -1,9 +1,31 @@
 import * as THREE from 'three';
-export function makeSky(top: number, mid: number, bottom: number) {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: new THREE.Color(top) }, m: { value: new THREE.Color(mid) }, b: { value: new THREE.Color(bottom) } },
-    vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 p;uniform vec3 t,m,b;void main(){float h=p.y;vec3 c=h>0.?mix(m,t,pow(h,.6)):mix(m,b,pow(-h,.5));gl_FragColor=vec4(c,1.);}' });
-  const s = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), m); s.renderOrder = -10; return s;
+export interface SkyCfg { top: number; mid: number; bot: number; sun: [number, number, number]; sunCol: number; cloud?: number; star?: number }
+export class Sky {
+  static hdr = false; mesh: THREE.Mesh; u: Record<string, THREE.IUniform>;
+  constructor(c: SkyCfg) {
+    this.u = { uT: { value: 0 }, top: { value: new THREE.Color(c.top) }, mid: { value: new THREE.Color(c.mid) }, bot: { value: new THREE.Color(c.bot) }, sd: { value: new THREE.Vector3(...c.sun).normalize() }, sc: { value: new THREE.Color(c.sunCol) }, hd: { value: Sky.hdr ? 1 : 0 }, cl: { value: c.cloud ?? 0.55 }, st: { value: c.star ?? 0 } };
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: this.u,
+      vertexShader: 'varying vec3 p;void main(){p=position;vec4 q=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=q;}',
+      fragmentShader: `varying vec3 p;uniform vec3 top,mid,bot,sd,sc;uniform float uT,cl,st,hd;
+      float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+      float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.07+3.1;a*=.5;}return s;}
+      void main(){vec3 d=normalize(p);float h=d.y;vec3 c=h>0.?mix(mid,top,pow(h,.55)):mix(mid,bot,pow(min(1.,-h*1.6),.6));
+      float s=max(0.,dot(d,sd));c+=sc*(pow(s,900.)*2.5+pow(s,60.)*.35+pow(s,6.)*.16);
+      if(st>.01&&h>0.){vec2 q=d.xz/(h+.35)*38.;vec2 id=floor(q);float r=h2(id);float k=smoothstep(.12,.0,length(fract(q)-.5))*step(.93,r);c+=k*st*(.6+.4*sin(uT*2.+r*90.));}
+      if(h>.015){vec2 q=d.xz/(h+.16)*1.15+uT*.006;float n=fb(q);float n2=fb(q+sd.xz*.12);float a=smoothstep(.62-cl*.2,.86-cl*.1,n)*smoothstep(.015,.2,h);vec3 cc=mix(mix(mid,vec3(1.),.75),sc,.18)*(1.-clamp((n2-n)*-2.2+.05,-.1,.35))*(1.-st*.72);c=mix(c,cc,a*cl*1.35);}
+      if(hd>.5)c=pow(c,vec3(1.3))*1.75;gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+      }` }));
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;
+  }
 }
-export function stars(n = 400, r = 800) { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, y = Math.random() * 0.9 + 0.05, q = Math.sqrt(1 - y * y); p[i * 3] = Math.cos(a) * q * r; p[i * 3 + 1] = y * r; p[i * 3 + 2] = Math.sin(a) * q * r; } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })); }
-export function cloud(x: number, y: number, z: number, s = 1) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0x8ea8ff, emissiveIntensity: 0.25, transparent: true, opacity: 0.92 }); for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(2 + Math.random() * 1.6, 10, 8), m); b.position.set(i * 2.2 - 4.4, Math.random() * 0.8, Math.random() * 1.6); b.scale.y = 0.6; g.add(b); } g.position.set(x, y, z); g.scale.setScalar(s); return g; }
+/* image-based ambient light rendered from the sky itself */
+export function envFrom(renderer: THREE.WebGLRenderer, c: SkyCfg, ground = 0x6a7a55) {
+  const s = new THREE.Scene(); s.add(new Sky({ ...c, cloud: 0.3 }).mesh); const g = new THREE.Mesh(new THREE.CircleGeometry(400, 24), new THREE.MeshBasicMaterial({ color: ground })); g.rotation.x = -Math.PI / 2; g.position.y = -40; s.add(g);
+  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0.03, 0.1, 2000); pm.dispose(); return rt.texture;
+}
+export function sunLight(scene: THREE.Scene, dir: [number, number, number], col: number, inten: number, shadows: boolean, half = 34) {
+  const l = new THREE.DirectionalLight(col, inten); l.position.set(...dir).normalize().multiplyScalar(80); l.castShadow = shadows; l.shadow.mapSize.set(2048, 2048); const c = l.shadow.camera; c.left = c.bottom = -half; c.right = c.top = half; c.near = 5; c.far = 200; l.shadow.bias = -0.0003; l.shadow.normalBias = 0.04; scene.add(l, l.target); return l;
+}
+const cm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xaebccc, emissiveIntensity: 0.35 });
+export function cloud(x: number, y: number, z: number, s = 1, seed = 1) { const g = new THREE.Group(); let q = seed * 97; const r = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + r() * 1.9 - Math.abs(i - 3) * 0.3, 2), cm); b.position.set(i * 1.9 - 5.7, r() * 0.9, (r() - 0.5) * 2.4); b.scale.y = 0.62; g.add(b); } g.position.set(x, y, z); g.scale.setScalar(s); return g; }

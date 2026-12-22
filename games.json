@@ -987,52 +987,60 @@
   {
     "slug": "mivoxera",
     "title": "MIVOXERA",
-    "short": "3D social game universe (early build)",
-    "tagline": "Create your own avatar, explore a floating-island hub and race through Skybound Obby. Early build: solo play, online multiplayer is not built yet.",
+    "short": "3D worlds, one avatar, real multiplayer",
+    "tagline": "Make one avatar and take it everywhere: race sky islands in Skybound Obby, drive and deliver around Nova City, and build your own place in Buildverse. Play solo or with other people online.",
     "category": "action",
     "badges": [
       "3D",
-      "Avatar",
-      "Obby"
+      "Multiplayer",
+      "Building"
     ],
     "controls": [
       [
-        "Move",
-        "W A S D or arrow keys (touch: left joystick)"
+        "Move or drive",
+        "W A S D or arrow keys (touch: left side of the screen)"
       ],
       [
-        "Jump",
-        "Space (touch: JUMP button)"
+        "Jump or brake",
+        "Space (touch: Jump button)"
       ],
       [
-        "Look",
-        "Drag the mouse (touch: drag right side)"
+        "Look around",
+        "Drag the mouse, scroll to zoom (touch: right side)"
       ],
       [
-        "Enter portal",
-        "E (touch: USE button)"
+        "Use, enter, drive, sit",
+        "E (touch: Use button)"
+      ],
+      [
+        "Build",
+        "Click to place, 1 2 3 for place, erase and paint, R to rotate, Z to undo"
       ]
     ],
     "faq": [
       [
-        "What is MIVOXERA?",
-        "An original 3D social game universe made by Duskway. This early build has a floating-island hub, an avatar editor that carries into every world, and one playable world: Skybound Obby."
+        "What can I play in MIVOXERA?",
+        "Three worlds and a hub. Skybound Obby has three difficulties with spinning bars, lifts and falling tiles. Nova City Life lets you drive cars, deliver parcels and find eight landmarks through day and night. Buildverse is a block editor where you can walk around inside what you made."
       ],
       [
-        "Is there online multiplayer?",
-        "Not yet. There is no game server connected, so every world is solo and no player counts are shown. Multiplayer, friends and a world editor are planned for later phases."
+        "Is the multiplayer real?",
+        "Yes. The people you see in the hub, the obby and the city are real players, and the player counts come from the live server. If the server cannot be reached the game says Solo and still works. The small helper in the hub is a robot and is labelled as one."
       ],
       [
-        "Where is my account saved?",
-        "On this device only, in your browser. Passwords are hashed, and you get a recovery code when you register. Cloud sync needs an online server that is not built yet."
+        "Is it safe for kids?",
+        "There is no chat and no way to send messages. Other players see only your display name, avatar and moves, and you can hide any player or turn online play off."
       ],
       [
-        "How do I earn credits?",
-        "Finish Skybound Obby and collect stars. Credits unlock extra avatar items. There are no real-money purchases and items give no gameplay advantage."
+        "Where is my progress saved?",
+        "In your browser on this device. If you register, your password is hashed and you get a recovery code. Progress does not follow you to another device yet."
+      ],
+      [
+        "What do credits do?",
+        "You earn credits by playing and spend them on avatar items. Nothing costs real money and items never make you stronger."
       ],
       [
         "Is it free?",
-        "Yes, free to play in your browser with no download."
+        "Yes, free in your browser with no download."
       ]
     ],
     "thumb": "assets/games/mivoxera-thumb.jpg",

@@ -1,35 +1,22 @@
 import * as THREE from 'three';
-import { Avatar } from '../game/avatar';
-import { DEFAULT_AVATAR } from '../core/catalog';
-import { makeSky, stars } from '../game/sky';
-export interface Loader { step(label: string, pct: number, status?: string): void; done(): Promise<void>; scene: THREE.Scene }
+import { Avatar, AState } from '../game/avatar';
+import { DEFAULT_AVATAR, AvatarCfg } from '../core/catalog';
+import { Sky, SkyCfg, envFrom, sunLight, cloud } from '../game/sky';
+import { island, plantTrees, plantGrass, TreeSpot, rng, windTick, Batch, rbox, waterMat, flat } from '../game/kit';
+export interface Loader { step(label: string, pct: number, status?: string): void; done(): Promise<void>; stop(): void }
 export function createLoading(ui: HTMLElement, renderer: THREE.WebGLRenderer): Loader {
   const d = document.createElement('div'); d.className = 'layer'; d.style.cssText = 'z-index:90;pointer-events:none';
-  d.innerHTML = `<style>@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.ld{position:absolute;left:0;right:0;bottom:0;padding:26px min(8vw,70px) 30px;background:linear-gradient(0deg,rgba(4,7,28,.96),rgba(4,7,28,0))}
-  .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7bff,#8a5cff,#5fe8ff);transition:width .25s;border-radius:9px;box-shadow:0 0 14px #5fe8ff}.st{display:flex;gap:18px;font-size:12px;opacity:.82;flex-wrap:wrap}</style>
-  <div style="position:absolute;top:9vh;width:100%;text-align:center"><div style="font-size:min(11vw,64px);font-weight:900;letter-spacing:.22em;padding-left:.22em;background:linear-gradient(90deg,#fff,#5fe8ff 45%,#8a5cff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(80,120,255,.6))">MIVOXERA</div>
-  <div style="font-size:min(3vw,13px);letter-spacing:.38em;opacity:.85;margin-top:4px">IMAGINE. CREATE. PLAY. EXPLORE.</div></div>
-  <div class="ld"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px"><span id="ll">Starting</span><span id="lp">0%</span></div><div class="bar"><i id="lb"></i></div>
-  <div class="st"><span>Server: <b id="ls">checking</b></span><span>Assets: <b id="la">0</b></span><span style="opacity:.6;margin-left:auto">DUSKWAY presents</span></div></div>`;
-  ui.appendChild(d);
-  // living background: floating islands with avatars
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x1a2468, 40, 140); scene.add(makeSky(0x05082a, 0x2a3b9c, 0x6a4bd8), stars(300));
-  scene.add(new THREE.HemisphereLight(0xbcd0ff, 0x4a3a9a, 1.1)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(8, 14, 10); scene.add(sun);
-  const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1200); cam.position.set(0, 5, 22); cam.lookAt(0, 3, 0);
-  const isl: { g: THREE.Group; y: number; s: number }[] = [], cols = [0x4cd07a, 0xffc24a, 0x5fe8ff, 0xff6fb0, 0x9a7bff];
-  const av: Avatar[] = [];
-  for (let i = 0; i < 6; i++) {
-    const g = new THREE.Group(), x = (i - 2.5) * 8.2, z = -6 - (i % 2) * 7, r = 2.6 + (i % 3) * 0.6;
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, 0.7, 20), new THREE.MeshStandardMaterial({ color: cols[i % 5], roughness: 0.8 })); const rock = new THREE.Mesh(new THREE.ConeGeometry(r * 0.92, r * 1.7, 14), new THREE.MeshStandardMaterial({ color: 0x5b5a8a, roughness: 1, flatShading: true })); rock.rotation.x = Math.PI; rock.position.y = -1.2; g.add(top, rock);
-    const a = new Avatar({ ...DEFAULT_AVATAR, skin: i % 8, hair: (i % 5) + 1, hairColor: (i * 2) % 10, topColor: (i * 3 + 1) % 12, bottomColor: 9, hat: i === 2 ? 3 : i === 4 ? 1 : 0, face: i % 5, back: i === 1 ? 2 : 0 }); a.root.position.y = 0.35; a.root.scale.setScalar(1.5); a.root.rotation.y = 0.2 - i * 0.12; g.add(a.root); av.push(a);
-    const tr = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.8, 7), new THREE.MeshStandardMaterial({ color: 0x2fa86a })); tr.position.set(r * 0.6, 1.3, -r * 0.2); g.add(tr);
-    g.position.set(x, i * 0.4, z); scene.add(g); isl.push({ g, y: i * 0.4, s: i * 1.3 });
-  }
-  let raf = 0, t0 = performance.now(); const draw = () => { const t = (performance.now() - t0) / 1000; isl.forEach((o, i) => { o.g.position.y = o.y + Math.sin(t * 0.9 + o.s) * 0.5; av[i].update(0.016, i % 3 === 0 ? 'wave' : 'idle'); }); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.position.x = Math.sin(t * 0.15) * 3; cam.lookAt(0, 3, 0); renderer.render(scene, cam); raf = requestAnimationFrame(draw); };
-  draw(); let assets = 0; const $ = (id: string) => d.querySelector('#' + id) as HTMLElement;
-  return {
-    scene,
-    step(label, pct, status) { $('ll').textContent = label; $('lp').textContent = Math.round(pct) + '%'; $('lb').style.width = pct + '%'; assets++; $('la').textContent = String(assets); if (status) $('ls').textContent = status; },
-    done() { return new Promise(r => setTimeout(() => { d.style.transition = 'opacity .6s'; d.style.opacity = '0'; setTimeout(() => { cancelAnimationFrame(raf); d.remove(); scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); }); r(); }, 620); }, 350)); }
-  };
+  const L = 'MIVOXERA'.split('').map((c, i) => `<span style="animation-delay:${i * 0.07}s">${c}</span>`).join('');
+  d.innerHTML = `<style>.lt{position:absolute;top:8vh;width:100%;text-align:center}.lg{font-size:min(12.5vw,92px);font-weight:900;letter-spacing:.1em;padding-left:.1em;color:#fff;text-shadow:0 2px 0 #b9cdf0,0 5px 0 #6f8fd0,0 14px 34px rgba(12,24,80,.55)}.lg span{display:inline-block;animation:lp .7s cubic-bezier(.2,1.5,.4,1) backwards,lf 3.6s ease-in-out 1s infinite}@keyframes lp{from{transform:translateY(-70px) rotate(-14deg);opacity:0}}@keyframes lf{0%,100%{transform:none}50%{transform:translateY(-7px)}}
+  .lt p{margin:8px 0 0;font-size:min(3.6vw,17px);font-weight:700;text-shadow:0 2px 10px rgba(12,24,80,.7)}.ld{position:absolute;left:0;right:0;bottom:0;padding:70px min(8vw,80px) 28px;background:linear-gradient(0deg,rgba(9,14,46,.92),rgba(9,14,46,0))}.bar{height:12px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7bff,#8a5cff,#5fe8ff);transition:width .3s;border-radius:9px}.st{display:flex;justify-content:space-between;font-size:13px;opacity:.88;gap:12px}</style>
+  <div class="lt"><div class="lg">${L}</div><p>Imagine. Create. Play. Explore.</p></div><div class="ld"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px"><span id="ll">Starting</span><span id="lp">0%</span></div><div class="bar"><i id="lb"></i></div><div class="st"><span>Game server: <b id="ls">checking</b></span><span>DUSKWAY presents</span></div></div>`; ui.appendChild(d);
+  const scene = new THREE.Scene(), sc: SkyCfg = { top: 0x3d62b0, mid: 0xb9c9ee, bot: 0xd9d4ee, sun: [0.5, 0.45, 0.7], sunCol: 0xffe0b8, cloud: 0.8 }, sky = new Sky(sc); scene.add(sky.mesh); scene.environment = envFrom(renderer, sc); scene.fog = new THREE.Fog(0xb9c9ee, 26, 130); scene.add(new THREE.HemisphereLight(0xe4ecff, 0x7a7a62, 0.6)); renderer.shadowMap.enabled = true; sunLight(scene, [0.5, 0.7, 0.65], 0xffe8c6, 3, true, 12);
+  const cam = new THREE.PerspectiveCamera(46, 1, 0.1, 1800), main = island(scene, 7, 8, 5), r = rng(99), tr: TreeSpot[] = []; for (let i = 0; i < 15; i++) { const a = r(2.2, 7.2), e = r(4.2, 6.4), z = Math.cos(a) * e; if (z > 1.6) continue; tr.push({ k: (['oak', 'pine', 'blossom', 'bush'] as const)[i % 4], x: Math.sin(a) * e, y: 0, z, s: r(0.65, 1) }); } plantTrees(main, tr); plantGrass(main, 3800, q => { const a = q(0, 6.283), e = Math.sqrt(q()) * 6.7; return [Math.sin(a) * e, 0, Math.cos(a) * e]; });
+  const C: [Partial<AvatarCfg>, number, number, AState][] = [[{ skin: 1, hair: 1, hairColor: 1, topStyle: 1, topColor: 5, bottomColor: 9, back: 1, backColor: 11 }, 0, 2.3, 'wave'], [{ skin: 3, hair: 6, hairColor: 0, topStyle: 0, topColor: 1, bottomStyle: 1, bottomColor: 9, face: 1, shoeColor: 8 }, -1.75, 1.5, 'cheer'], [{ skin: 0, hair: 4, hairColor: 2, topStyle: 2, topColor: 4, bottomColor: 10, face: 4 }, 1.75, 1.5, 'idle'], [{ skin: 4, hair: 2, hairColor: 0, topStyle: 1, topColor: 11, bottomColor: 9, hat: 2, hatColor: 0, face: 1 }, -3.3, 0.4, 'dance'], [{ skin: 2, hair: 3, hairColor: 1, topStyle: 0, topColor: 8, bottomColor: 5, hat: 4, hatColor: 7 }, 3.3, 0.4, 'dance']];
+  const avs = C.map(([c, x, z, s]) => { const a = new Avatar({ ...DEFAULT_AVATAR, ...c }); a.root.position.set(x, 0, z); a.root.rotation.y = -x * 0.1; main.add(a.root); return { a, s }; });
+  const far: { g: THREE.Group; y: number }[] = []; for (let i = 0; i < 7; i++) { const g = island(scene, r(3, 6), 7, i + 20), x = (i % 2 ? 1 : -1) * r(13, 34), y = r(-7, 6); g.position.set(x, y, r(-60, -16)); plantTrees(g, [...Array(6)].map((_, k) => ({ k: (['pine', 'oak', 'blossom'] as const)[k % 3], x: r(-2, 2), y: 0, z: r(-2, 2), s: r(0.8, 1.3) })), false); far.push({ g, y }); }
+  for (let i = 0; i < 9; i++) scene.add(cloud(r(-45, 45), r(-14, -7), r(-50, 2), r(0.9, 2), i + 1)); const b = new Batch(); for (let i = 0; i < 5; i++) b.put(rbox(0.9, 0.16, 0.7, 0.06), 0xd9c8a6, r(-0.25, 0.25), 0.03, 3.6 + i * 0.72 - 0.4); b.build(main); void waterMat; void flat;
+  let raf = 0, last = performance.now(), t = 0; const draw = () => { const n = performance.now(), dt = Math.min(0.05, (n - last) / 1000); last = n; t += dt; windTick(t); sky.u.uT.value = t; avs.forEach(o => o.a.update(dt, o.s)); far.forEach((o, i) => { o.g.position.y = o.y + Math.sin(t * 0.6 + i) * 0.5; }); main.position.y = Math.sin(t * 0.7) * 0.08; const p = innerWidth < innerHeight; cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.position.set(Math.sin(t * 0.18) * 1.6, 2.1, p ? 14.5 : 9.6); cam.lookAt(0, p ? 1.4 : 1.55, 0); renderer.render(scene, cam); raf = requestAnimationFrame(draw); }; draw();
+  const $ = (id: string) => d.querySelector('#' + id) as HTMLElement; const stop = () => { cancelAnimationFrame(raf); avs.forEach(o => o.a.dispose()); scene.environment?.dispose(); };
+  return { step(l, p, s) { $('ll').textContent = l; $('lp').textContent = Math.round(p) + '%'; $('lb').style.width = p + '%'; if (s) $('ls').textContent = s; }, stop, done: () => new Promise(q => setTimeout(() => { d.style.transition = 'opacity .5s'; d.style.opacity = '0'; setTimeout(() => { d.remove(); q(); }, 520); }, 400)) };
 }

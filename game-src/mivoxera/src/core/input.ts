@@ -24,12 +24,13 @@ export class Input {
   private mkTouchUI() {
     const d = document.createElement('div'); d.id = 'touchui'; d.style.cssText = 'display:none;position:fixed;inset:0;pointer-events:none;z-index:5';
     d.innerHTML = '<div id="jr" style="position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);display:none"><div id="jk" style="position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.5)"></div></div>'
-      + '<button id="jb" style="position:absolute;right:26px;bottom:34px;width:84px;height:84px;border-radius:50%;background:rgba(95,232,255,.35);border:2px solid rgba(255,255,255,.6);pointer-events:auto;font-weight:900;font-size:14px">JUMP</button>'
-      + '<button id="ib" style="position:absolute;right:122px;bottom:90px;width:66px;height:66px;border-radius:50%;background:rgba(138,92,255,.45);border:2px solid rgba(255,255,255,.6);pointer-events:auto;font-weight:900;font-size:12px;display:none">USE</button>';
+      + '<button id="jb" style="position:absolute;right:22px;bottom:92px;width:84px;height:84px;border-radius:50%;background:rgba(20,34,90,.6);border:2px solid rgba(255,255,255,.6);pointer-events:auto;font-weight:900;font-size:15px;letter-spacing:0">Jump</button>'
+      + '<button id="ib" style="position:absolute;right:118px;bottom:122px;width:66px;height:66px;border-radius:50%;background:rgba(90,70,180,.75);border:2px solid rgba(255,255,255,.6);pointer-events:auto;font-weight:900;font-size:14px;display:none">Use</button>';
     this.ui.appendChild(d); this.jb = d.querySelector('#jb')!; this.ib = d.querySelector('#ib')!; this.jr = d.querySelector('#jr')!; this.jk = d.querySelector('#jk')!;
     this.jb.addEventListener('pointerdown', e => { e.stopPropagation(); this.jump = true; }); this.ib.addEventListener('pointerdown', e => { e.stopPropagation(); this.interact = true; });
     addEventListener('pointerdown', e => { if (e.pointerType === 'touch') d.style.display = 'block'; }, { once: false });
   }
+  noJump = false; frame() { const h = !this.enabled || this.noJump; const v = h ? 'none' : 'block'; if (this.jb.style.display !== v) this.jb.style.display = v; }
   setUseVisible(v: boolean) { this.ib.style.display = v && this.touch ? 'block' : 'none'; }
   private showJoy(x: number, y: number) { this.jr.style.display = 'block'; this.jr.style.left = x - 55 + 'px'; this.jr.style.top = y - 55 + 'px'; this.jk.style.left = '35px'; this.jk.style.top = '35px'; }
   private moveJoy(dx: number, dy: number) { this.jk.style.left = 35 + dx * 35 + 'px'; this.jk.style.top = 35 + dy * 35 + 'px'; }
