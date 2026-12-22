@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2487"/><stop offset=".5" stop-color="#32146a"/><stop offset="1" stop-color="#1b0842"/></linearGradient>
+<radialGradient id="hl" cx=".5" cy=".44" r=".55"><stop offset="0" stop-color="#8a58d8" stop-opacity=".42"/><stop offset="1" stop-color="#8a58d8" stop-opacity="0"/></radialGradient>
+<linearGradient id="m" gradientUnits="userSpaceOnUse" x1="12" y1="6" x2="108" y2="114"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#d3d4ea"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#b9b6dc"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c6c3e6"/></linearGradient>
+<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2.6" stdDeviation="2.6" flood-color="#0c0222" flood-opacity=".55"/></filter>
+<clipPath id="c"><rect width="1024" height="1024" rx="0"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#hl)"/>
+<g transform="translate(512 512) scale(6.7) translate(-60 -60)" filter="url(#s)" stroke-linejoin="round">
+<path d="M60 6 L107 33 V87 L60 114 L13 87 V33 Z" fill="none" stroke="url(#m)" stroke-width="5"/>
+<path d="M60 22.5 L92.5 41.2 V78.8 L60 97.5 L27.5 78.8 V41.2 Z" fill="none" stroke="url(#m)" stroke-width="2.2" opacity=".8"/>
+<path d="M60 29 L31 78 H46.5 L60 55 Z" fill="#fff"/><path d="M60 29 L89 78 H73.5 L60 55 Z" fill="url(#r)"/><path d="M60 62.5 L51 78 H69 Z" fill="url(#m)"/></g></g></svg>

@@ -267,3 +267,31 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none;height
 .vfb .vfbox{margin:10px 0;line-height:0;background:#0b0f1d;border-radius:10px;overflow:hidden}
 .vfb button{margin-top:4px}
 .pbar .pfs{margin-left:auto;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+
+/* install: header button, one-time offer card, steps, and the look inside an installed game */
+.getapp{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:#fff!important;background:linear-gradient(135deg,var(--a),var(--b));padding:8px 14px;border-radius:999px;white-space:nowrap;text-decoration:none!important}
+.getapp svg{width:17px;height:17px}.getapp:hover{filter:brightness(1.08)}
+.inapp .getapp,.inapp .dwinst,.gameapp .gb-dl{display:none!important}
+.dwinst{position:fixed;right:22px;bottom:22px;z-index:60;width:min(400px,calc(100vw - 24px));display:grid;grid-template-columns:84px 1fr;gap:14px 16px;align-items:center;padding:18px;border-radius:24px;background:linear-gradient(160deg,#20264a,#12162b);border:1.5px solid #ffffff24;color:#fff;box-shadow:0 24px 70px #000a;opacity:0;transform:translateY(24px) scale(.97);transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.4,1)}
+.dwinst.on{opacity:1;transform:none}
+.dwi-ic{border-radius:20px;box-shadow:0 10px 24px #0008}
+.dwi-t{padding-right:22px}.dwi-t b{display:block;font-size:18px;line-height:1.2;text-wrap:balance}.dwi-t p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#c6cdec}
+.dwi-x{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#aeb6da;font-size:15px;cursor:pointer}.dwi-x:hover{background:#ffffff18;color:#fff}
+.dwi-b{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.dwi-b button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;font:800 16px/1 inherit;font-family:inherit;cursor:pointer;color:#fff;background:#ffffff17}
+.dwi-b .dwi-ok{background:linear-gradient(135deg,var(--a),var(--b))}.dwi-b button:hover{filter:brightness(1.12)}
+.dwsteps .dwi-h{display:flex;align-items:center;gap:14px}.dwsteps .dwi-h img{border-radius:16px}.dwsteps ol{list-style:none;padding:0;margin:16px 0 4px;display:grid;gap:10px}
+.dwsteps li{display:flex;align-items:center;gap:12px;font-size:16px}.dwsteps li i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--tint);flex:none}
+.appface,.appname{display:none}
+.gameapp body{padding-left:0;padding-bottom:0}
+.gameapp .side-nav,.gameapp header.top,.gameapp .notice,.gameapp .gpage .crumbs,.gameapp .prail-box,.gameapp .gpage section.block,.gameapp .foot .cols,.gameapp .gb-l .rate,.gameapp .gb-sep{display:none!important}
+.gameapp .gpage{padding-top:max(12px,env(safe-area-inset-top))}.gameapp .sticky-col{top:14px;max-height:calc(100vh - 28px)}
+.gameapp .poster .pb{display:flex;flex-direction:column;align-items:center}
+.gameapp .appface{display:block;width:clamp(76px,16vh,132px);height:auto;border-radius:24%;filter:drop-shadow(0 14px 26px #000a);animation:dwface 3.4s ease-in-out infinite}
+.gameapp .appname{display:block;margin:12px 0 14px;color:#fff;font-size:clamp(22px,4vw,38px);line-height:1.1;text-shadow:0 3px 14px #000c}
+@keyframes dwface{50%{transform:translateY(-7px)}}
+@media(max-width:640px){.dwinst{right:12px;bottom:72px}.gameapp .dwinst{bottom:12px}.getapp{padding:7px 12px;font-size:13px}.gameapp .player:not(.mfs){aspect-ratio:4/5}}
+@media (prefers-reduced-motion:reduce){.appface{animation:none!important}.dwinst{transition:opacity .2s;transform:none}}
+.k-game .getapp{display:none}
+.gameapp .poster small{display:none}
+@media(max-width:640px){.region{font-size:0;gap:0;padding:7px 9px}}

@@ -89,7 +89,7 @@ export class Avatar {
     if (s === 6) { fringe(5, 0, 0.055); if (!covered) for (let i = 0; i < 22; i++) { const a = i * 2.4, y = 0.36 + (i / 22) * 0.36, d = 0.3 * Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 0.42) / 0.34, 2))); H.put(sph(0.125, 9, 7), i % 3 ? col : lt, Math.cos(a) * d, y, Math.sin(a) * d * 0.85 - 0.06, { ao: 0.25 }, S); } else for (const q of [-1, 1]) for (let i = 0; i < 4; i++) H.put(sph(0.1, 9, 7), col, q * (0.29 + (i % 2) * 0.05), 0.2 + i * 0.05, -0.12 + i * 0.05, {}, S); }
   }
   private hat(c: AvatarCfg, H: Batch, head: THREE.Group) {
-    const s = c.hat, col = CLOTHES[c.hatColor], dk = mix(col, 0x000000, 0.3), S = 'soft' as const; if (!s) return;
+    const s = c.hat, col = CLOTHES[c.hatColor], dk = (c as { brim?: number }).brim ?? mix(col, 0x000000, 0.3), S = 'soft' as const; if (!s) return;
     if (s === 1) { H.put(dome(0.322, 28, 12), col, 0, 0.37, -0.02, { s: [1.02, 0.88, 1], ao: 0.1 }, S); H.put(cyl(0.325, 0.322, 0.06, 30), dk, 0, 0.375, -0.02, { s: [1.02, 1, 1] }, S); H.put(rbox(0.42, 0.035, 0.27, 0.016, 3), dk, 0, 0.385, 0.37, { r: [0.12, 0, 0] }, S); H.put(sph(0.026, 8, 6), dk, 0, 0.652, -0.02, {}, S); H.put(rbox(0.12, 0.09, 0.03, 0.012), 0xf1ece2, 0, 0.47, 0.288, { r: [-0.32, 0, 0] }, S); }
     if (s === 2) { H.put(dome(0.325, 24, 10), col, 0, 0.36, -0.02, { s: [1.02, 1.02, 1], ao: 0.12 }, S); H.put(tor(0.3, 0.052, 10, 30), dk, 0, 0.375, -0.02, { r: [Math.PI / 2, 0, 0], s: [1.03, 1, 1.1] }, S); H.put(sph(0.085, 12, 10), 0xf1ece2, 0, 0.72, -0.02, {}, S); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; H.put(cap(0.012, 0.16, 5), dk, Math.cos(a) * 0.295, 0.51, Math.sin(a) * 0.29 - 0.02, { r: [Math.sin(a) * -0.45, 0, Math.cos(a) * 0.45] }, S); } }
     const y = c.hair && c.hair !== 5 ? 0.6 : 0.52;

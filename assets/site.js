@@ -201,7 +201,6 @@
 // game bar: like / dislike (this device), install app, share, full screen
 (function(){
   var bars=document.querySelectorAll('.gbar');if(!bars.length)return;
-  var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
   function toast(t){var x=document.createElement('div');x.className='gtoast';x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.remove()},2600)}
   function modal(h,p){var m=document.createElement('div');m.className='gmodal';m.innerHTML='<div><h3></h3><p></p><button class="btn">OK</button></div>';m.querySelector('h3').textContent=h;m.querySelector('p').innerHTML=p;m.onclick=function(e){if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)}
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -222,13 +221,8 @@
     b.querySelector('.gb-sh').onclick=function(){var u=location.origin+'/play/'+slug+'/';
       if(navigator.share){navigator.share({title:title+' - Duskway',text:'Play '+title+' free on Duskway',url:u}).catch(function(){})}
       else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast('Link copied')},function(){modal('Share',u)})}else modal('Share',u)};
-    b.querySelector('.gb-dl').onclick=function(){
-      if(dp){dp.prompt();dp.userChoice.then(function(){dp=null});return}
-      var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-      if(matchMedia('(display-mode: standalone)').matches){toast('Already installed');return}
-      modal('Install '+title,ios?'Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The game opens like an app.':'Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. The game opens like an app, with its own icon.')};
+    b.querySelector('.gb-dl').onclick=function(){window.DWInstall&&window.DWInstall.game(slug)};
   });
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
 })();
 // search + category filter for game grids
 (function(){var q=document.getElementById('q'),g=document.getElementById('grid'),f='all';

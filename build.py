@@ -21,12 +21,45 @@ def ver(f):
     try: return hashlib.md5(open(f,"rb").read()).hexdigest()[:8]
     except Exception: return "0"
 
-def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False, man="/manifest.webmanifest"):
+# ---------- app icons: every game installs as its own app with its own icon ----------
+# assets/icons/<slug>/{192,512,maskable,180}.png + icon.webp  (drawn by game-src/icons/render.py; a new game without a drawn icon gets one made from its picture here)
+ICON_FILES=("192.png","512.png","maskable.png","180.png","icon.webp")
+ICON_NOTES=[]
+def ensure_icon(g):
+    d=f"assets/icons/{g['slug']}"
+    if all(os.path.exists(f"{d}/{f}") for f in ICON_FILES): return
+    os.makedirs(d,exist_ok=True)
+    try:
+        from PIL import Image, ImageDraw
+        src=g.get("icon") or g["hero"]
+        im=Image.open(src.lstrip("/")).convert("RGB"); w,h=im.size; k=min(w,h)
+        sq=im.crop(((w-k)//2,(h-k)//2,(w-k)//2+k,(h-k)//2+k)).resize((1024,1024),Image.LANCZOS)
+        m=Image.new("L",(1024,1024),0); ImageDraw.Draw(m).rounded_rectangle((0,0,1023,1023),230,fill=255)
+        ro=sq.convert("RGBA"); ro.putalpha(m)
+        ro.resize((192,192),Image.LANCZOS).save(d+"/192.png"); ro.resize((512,512),Image.LANCZOS).save(d+"/512.png"); ro.resize((256,256),Image.LANCZOS).save(d+"/icon.webp",quality=88)
+        sq.resize((512,512),Image.LANCZOS).save(d+"/maskable.png"); sq.resize((180,180),Image.LANCZOS).save(d+"/180.png")
+        ICON_NOTES.append(f"{g['slug']}: icon made from its picture (draw a proper one in game-src/icons)")
+    except Exception as e:
+        for f in ICON_FILES:
+            if not os.path.exists(f"{d}/{f}"): shutil.copy(f"assets/icons/duskway-site/{f}",f"{d}/{f}")
+        ICON_NOTES.append(f"{g['slug']}: using the Duskway icon for now ({e.__class__.__name__})")
+for g in GAMES: ensure_icon(g)
+def icon(slug,f): return f"/assets/icons/{slug}/{f}?v={ver(f'assets/icons/{slug}/{f}')}"
+def app_manifest(slug,name,desc,id_,start,scope,color):
+    return {"id":id_,"name":name,"short_name":name,"description":desc,"start_url":start,"scope":scope,"display":"standalone","background_color":color,"theme_color":"#0e1120","lang":"en-US","categories":["games","entertainment"],
+      "icons":[{"src":icon(slug,"192.png"),"sizes":"192x192","type":"image/png","purpose":"any"},{"src":icon(slug,"512.png"),"sizes":"512x512","type":"image/png","purpose":"any"},{"src":icon(slug,"maskable.png"),"sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+def app_head(slug,title,kind):
+    info=json.dumps({"k":kind,"s":slug,"t":title,"i":icon(slug,"icon.webp")}).replace("<","\\u003c")
+    return (f'<link rel="apple-touch-icon" href="{icon(slug,"180.png")}"><meta name="apple-mobile-web-app-title" content="{E(title)}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">'
+      f'<script>window.DWAPP={info};document.documentElement.classList.add("k-{kind}");addEventListener("beforeinstallprompt",function(e){{e.preventDefault();window.DWDP=e;dispatchEvent(new Event("dwdp"))}});'
+      'if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone||/[?&]app=1/.test(location.search))document.documentElement.classList.add("inapp",location.pathname.indexOf("/play/")===0?"gameapp":"siteapp")</script>')
+
+def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False, man="/manifest.webmanifest", app=None):
     url = SITE["url"] + path
     rb = '<meta name="robots" content="noindex,follow">' if noindex else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">{rb}
-<meta name="theme-color" content="#0e1120"><link rel="manifest" href="{man}"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<meta name="theme-color" content="#0e1120"><link rel="manifest" href="{man}"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">{app or app_head("duskway-site","Duskway","site")}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE['url']}/{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
 <link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''
@@ -45,7 +78,7 @@ def nav(cur=""):
     items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k==cur else ""}>{t}</a>' for h, t, k in items)
     side = '<a class="sb-brand" href="/" aria-label="Duskway home"><img src="/assets/icon.svg" alt="" width="48" height="48"></a><a class="sb" href="/games/" title="All games" aria-label="All games">' + ic("controller",28) + '</a>' + "".join(f'<a class="sb" href="/category/{s}/" title="{E(n)}" aria-label="{E(n)}">{ic(i,28)}</a>' for s,n,i in acats()[:8])
-    return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header>{banner()}<main>'''
+    return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><a class="getapp" href="/?install=1" data-getapp title="Install Duskway as an app">{gi('dl')}<span>Get the app</span></a><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header>{banner()}<main>'''
 
 def foot():
     cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in acats()[:6])
@@ -54,7 +87,7 @@ def foot():
 <div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/dmca/">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
 <p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer></div>
 <div id="consent" role="dialog" aria-label="Privacy notice"><p>We use cookies and similar technology to run the site and show ads. You can opt out of ad personalization and ad tracking at any time. See our <a href="/privacy/">Privacy Policy</a>.</p><button data-out>Do not sell or share my info</button><button class="pri" data-ok>OK</button></div>
-<script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script></body></html>'''
+<script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script><script src="/assets/install.js?v={ver('assets/install.js')}"></script></body></html>'''
 
 
 ICO={"up":'<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7"/>',
@@ -79,7 +112,7 @@ def gbar(g,title=False):
     r=g.get("rating","Everyone")
     return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span>{("<div class=\"gt\"><h1>"+E(g["title"])+"</h1><span class=\"by\">"+E(g.get("by","Duskway"))+"</span></div>") if title else "<span class=\"by\">"+E(g.get("by","Duskway"))+"</span>"}</div>
 <div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
-<div class="gpill"><button type="button" class="gb-dl" aria-label="Download / install app" title="Install app">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
+<div class="gpill"><button type="button" class="gb-dl" aria-label="Install {E(g['title'])} as an app" title="Install this game">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
 
 def nat():
     n=CFG["ads"].get("native",{})
@@ -178,17 +211,18 @@ for g in GAMES:
     faq = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q,a in g.get("faq",[]))
     others = [x for x in GAMES if x["slug"] != g["slug"]][:6]
     rel = f'<section class="block"><h2>More games</h2><div class="cards">{"".join(gcard(x) for x in others)}</div>{nat()}</section>' if others else ""
-    write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx, man=f"/play/{g['slug']}/manifest.webmanifest") + nav("games") + f'''
+    write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx, man=f"/play/{g['slug']}/manifest.webmanifest", app=app_head(g['slug'],g['title'],"game")) + nav("games") + f'''
 <div class="wrap gpage">
 <div class="layout"><div>
-{gbar(g,True)}<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}" data-orient="{g.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{g['hero']})"></div><div class="pb"><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
+{gbar(g,True)}<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}" data-orient="{g.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{g['hero']})"></div><div class="pb"><img class="appface" src="{icon(g['slug'],'512.png')}" alt="" width="132" height="132" loading="lazy"><b class="appname">{E(g['title'])}</b><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · no download</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div><button type="button" class="btn ghost pfs" data-full aria-label="Full screen">&#9974; Full screen</button></div>
 {ad("leaderboard")}<div class="crumbs" style="margin:8px 0 0"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div><div class="prose"><div class="ad-sky">{ad("skyscraper")}</div><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}<div class="ad-468">{ad("banner468")}</div>{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
 <aside class="side sticky-col">{ad("rectangle")}<div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div><div class="box prail-box"><h3>People also played</h3><div class="prail">{side_rail(g,False)}</div></div></aside></div>{ad("leaderboard")}{rel}</div>''' + foot())
 
 for g in GAMES:
-    json.dump({"name":g["title"]+" – Duskway","short_name":g["title"],"description":g["tagline"],"start_url":f"/play/{g['slug']}/","scope":f"/play/{g['slug']}/","display":"standalone","background_color":"#0e1120","theme_color":"#0e1120","icons":[{"src":"/assets/icon-180.png","sizes":"180x180","type":"image/png"},{"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png"}]},open(f"play/{g['slug']}/manifest.webmanifest","w"))
-json.dump({"name":"Duskway","short_name":"Duskway","description":SITE["tagline"],"start_url":"/","scope":"/","display":"standalone","background_color":"#0e1120","theme_color":"#0e1120","icons":[{"src":"/assets/icon-180.png","sizes":"180x180","type":"image/png"},{"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png"}]},open("manifest.webmanifest","w"))
+    json.dump(app_manifest(g["slug"],g["title"],g["tagline"],f"/play/{g['slug']}/",f"/play/{g['slug']}/?app=1",f"/play/{g['slug']}/","#0e1120"),open(f"play/{g['slug']}/manifest.webmanifest","w"))
+# the website app lives under /app/ so it never covers a game's own app (a browser refuses to install /play/x/ when an installed app already covers it)
+json.dump(app_manifest("duskway-site","Duskway",SITE["tagline"],"/","/app/","/app/","#0e1120"),open("manifest.webmanifest","w"))
 
 # ---------- info pages ----------
 def simple(path, title, desc, body, cur=""):
@@ -257,9 +291,24 @@ for _g in GAMES:
     if _pp.count('data-ad')<3: _problems.append(f"{_s}: play page needs >=3 banner slots (sticky, under player, before More games)")
     if 'class="gbar"' not in _pp: _problems.append(f"{_s}: play page has no game bar (like/share/install/fullscreen)")
     if f'/play/{_s}/manifest.webmanifest' not in _pp: _problems.append(f"{_s}: no install manifest")
+    if f'/assets/icons/{_s}/180.png' not in _pp or not all(os.path.exists(f"assets/icons/{_s}/{_f}") for _f in ICON_FILES): _problems.append(f"{_s}: no app icon of its own")
+    try:
+        _m=json.load(open(f"play/{_s}/manifest.webmanifest"))
+        if _m["id"]!=f"/play/{_s}/" or _m["scope"]!=f"/play/{_s}/" or len(_m["icons"])<3: _problems.append(f"{_s}: install manifest would not install only this game")
+    except Exception: _problems.append(f"{_s}: install manifest unreadable")
     _rows.append(f"  ok {_s}: video ad every {_eb[_s]} min")
 print("AD CHECK (banner + video ad + pause shim + game bar + install):"); print("\n".join(_rows))
 if _problems:
     print("AD RULE VIOLATIONS:"); print("\n".join("  X "+p for p in _problems)); sys.exit(1)
 open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in /admin/) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")
+# ---------- website app: a copy of every page under /app/ (same scripts, same ads-config, so ads always match the site) ----------
+if os.path.isdir("app"): shutil.rmtree("app")
+_pages=["index.html"]+[os.path.join(d,f) for top in ("games","category","play","about","privacy","terms","dmca") for d,_,fs in os.walk(top) for f in fs if f=="index.html"]
+for _p in _pages:
+    _h=open(_p).read()
+    _h=re.sub(r'href="/(?=(?:games|category|play|about|privacy|terms|dmca)/|")(?!play/[^"]*manifest)', 'href="/app/', _h)
+    _h=re.sub(r'<link rel="manifest" href="[^"]*">','<link rel="manifest" href="/manifest.webmanifest">',_h)
+    if 'name="robots"' not in _h: _h=_h.replace('<meta name="theme-color"','<meta name="robots" content="noindex,follow"><meta name="theme-color"',1)
+    _o=os.path.join("app",_p); os.makedirs(os.path.dirname(_o),exist_ok=True); open(_o,"w").write(_h)
+for _n in ICON_NOTES: print("ICON NOTE:",_n)
 print("built", len(urls), "indexed pages;", len(GAMES), "games")
