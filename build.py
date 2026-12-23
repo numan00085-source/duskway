@@ -110,7 +110,7 @@ def rbadge(sl,r):
       f'<text x="32" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="8.4" letter-spacing=".8" fill="#fff">{t}</text></svg>')
 def gbar(g,title=False):
     r=g.get("rating","Everyone")
-    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span>{("<div class=\"gt\"><h1>"+E(g["title"])+"</h1><span class=\"by\">"+E(g.get("by","Duskway"))+"</span></div>") if title else "<span class=\"by\">"+E(g.get("by","Duskway"))+"</span>"}</div>
+    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span>{("<div class=\"gt\"><h1>"+E(g["title"])+vip(g)+"</h1><span class=\"by\">"+E(g.get("by","Duskway"))+"</span></div>") if title else "<span class=\"by\">"+E(g.get("by","Duskway"))+"</span>"}</div>
 <div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
 <div class="gpill"><button type="button" class="gb-dl" aria-label="Install {E(g['title'])} as an app" title="Install this game">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
 
@@ -126,9 +126,20 @@ def cards_with_nat(gs,at=8):
 def ad(kind):
     return f'<aside class="ad" data-ad="{kind}" aria-label="Advertisement"><small>Advertisement</small></aside>'
 
+# ---------- VIP emblem: only for MIVOXERA, shown next to its name everywhere on the site ----------
+VIP=("mivoxera",); _vn=[0]
+def vip(g):
+    if g["slug"] not in VIP: return ""
+    _vn[0]+=1; i="vip%d"%_vn[0]; star="M0-6Q.9-.9 6 0Q.9.9 0 6Q-.9.9-6 0Q-.9-.9 0-6Z"
+    return (f'<i class="vip" role="img" aria-label="Duskway VIP game" title="Duskway VIP game"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="{i}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b4be6"/><stop offset="1" stop-color="#2a0f63"/></linearGradient>'
+      f'<linearGradient id="{i}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#ffc24d"/><stop offset="1" stop-color="#e8872c"/></linearGradient><linearGradient id="{i}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+      f'<clipPath id="{i}c"><path d="M32 3 57.5 17.5V46.5L32 61 6.500 46.5V17.5Z"/></clipPath></defs>'
+      f'<path d="M32 3 57.5 17.5V46.5L32 61 6.500 46.5V17.5Z" fill="url(#{i}a)" stroke="url(#{i}b)" stroke-width="5.500" stroke-linejoin="round"/><path d="M32 16 47 46H38.500L32 33.500 25.500 46H17Z" fill="#fff"/><path d="M32 37.500 36.500 46H27.500Z" fill="url(#{i}b)"/>'
+      f'<g clip-path="url(#{i}c)"><rect class="vs" x="-26" y="-10" width="22" height="84" fill="url(#{i}s)"/></g>'
+      f'<g fill="#fff6d2"><g transform="translate(55 11) scale(1.350)"><path class="vt" d="{star}"/></g><g transform="translate(9 52)"><path class="vt v2" d="{star}"/></g></g></svg></i>')
 def gcard(g):
     cat = next((n for s,n,_ in CATS if s==g.get("category")), "Game")
-    return f'''<a class="gcard" href="/play/{g['slug']}/" data-cat="{E(g.get('category',''))}" data-title="{E(g['title'].lower())}"><img src="/{g['thumb']}" alt="{E(g['title'])} screenshot" width="640" height="360" loading="lazy"><div class="in"><b>{E(g['title'])}</b><span>{E(g['short'])} · {E(cat)}</span></div></a>'''
+    return f'''<a class="gcard" href="/play/{g['slug']}/" data-cat="{E(g.get('category',''))}" data-title="{E(g['title'].lower())}"><img src="/{g['thumb']}" alt="{E(g['title'])} screenshot" width="640" height="360" loading="lazy"><div class="in"><b>{E(g['title'])}{vip(g)}</b><span>{E(g['short'])} · {E(cat)}</span></div></a>'''
 
 # ---------- Google sign-in for MIVOXERA: texts and the /signin/ page follow the client ID in game-src/mivoxera/src/core/gid.ts ----------
 GID=re.search(r"GOOGLE_ID = '([^']*)'", open("game-src/mivoxera/src/core/gid.ts").read()).group(1)
@@ -155,7 +166,7 @@ def tiles():
 def showcase():
     feat=[g for g in GAMES if g["slug"] in CFG.get("featured",[])][:3]
     if feat:
-        f=lambda g,cls: f'<a class="show {cls} real" href="/play/{g["slug"]}/" style="background-image:linear-gradient(180deg,#0000 30%,#000c),url(/{(g["hero"].replace("-hero.jpg","-feat.jpg") if cls=="big" else g["thumb"].replace("-thumb.jpg","-featsm.jpg"))})"><b>{E(g["title"])}</b><small>{E(g["short"] if g.get("short") else g["tagline"])}</small></a>'
+        f=lambda g,cls: f'<a class="show {cls} real" href="/play/{g["slug"]}/" style="background-image:linear-gradient(180deg,#0000 30%,#000c),url(/{(g["hero"].replace("-hero.jpg","-feat.jpg") if cls=="big" else g["thumb"].replace("-thumb.jpg","-featsm.jpg"))})"><b>{E(g["title"])}{vip(g)}</b><small>{E(g["short"] if g.get("short") else g["tagline"])}</small></a>'
         return '<div class="showcase">'+f(feat[0],"big")+'<div class="stack">'+"".join(f(g,"sm") for g in feat[1:])+'</div></div>'
     if GAMES: return ""
     d=[("car","Car & Racing","Road trips, drifts and city runs"),("flying","Flying","Take off and explore the skies"),("simulator","Simulator","Build, drive and manage")]
@@ -170,7 +181,7 @@ def hero_block():
     if not feat: feat=GAMES[:5]
     if not feat: return '<section class="hero"><div class="wrap center"><h1>'+E(CFG["site"]["hero_title"])+'</h1></div></section>'
     m=feat[0]; rest=feat[1:6]
-    rail_items=[f'<a class="rtile" href="/play/{g["slug"]}/"><img src="/{g["thumb"]}" alt="{E(g["title"])}" width="320" height="180" loading="lazy"><span><b>{E(g["title"])}</b><small>{E(g["short"])}</small></span></a>' for g in rest]
+    rail_items=[f'<a class="rtile" href="/play/{g["slug"]}/"><img src="/{g["thumb"]}" alt="{E(g["title"])}" width="320" height="180" loading="lazy"><span><b>{E(g["title"])}{vip(g)}</b><small>{E(g["short"])}</small></span></a>' for g in rest]
     rail_items.insert(min(4,len(rail_items)),ad('rectangle'))
     rail=''.join(rail_items)
     return f'''<section class="hero2"><div class="wrap"><h1>{E(CFG["site"]["hero_title"])}</h1><p class="sub">{E(CFG["site"]["hero_text"])}</p>
@@ -183,7 +194,7 @@ def hero_block():
 def side_rail(cur,ads=True):
     items=[]
     for x in [y for y in GAMES if y["slug"]!=cur["slug"]][:8]:
-        items.append(f'<a class="rtile" href="/play/{x["slug"]}/"><img src="/{x["thumb"]}" alt="{E(x["title"])}" width="320" height="180" loading="lazy"><span><b>{E(x["title"])}</b><small>{E(x["short"])}</small></span></a>')
+        items.append(f'<a class="rtile" href="/play/{x["slug"]}/"><img src="/{x["thumb"]}" alt="{E(x["title"])}" width="320" height="180" loading="lazy"><span><b>{E(x["title"])}{vip(x)}</b><small>{E(x["short"])}</small></span></a>')
     out=[]
     for i,it in enumerate(items):
         out.append(it)

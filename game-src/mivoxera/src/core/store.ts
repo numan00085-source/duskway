@@ -13,13 +13,13 @@ export interface Account {
   daily: { last: string; streak: number }; gifts: { t0: number; got: number[] }; journey: number[]; ride: number; rides: number[]; petXp: Record<string, number>;
   petopia: { treats: number; total: number; bag: number; paws: number; zones: number }; tally: Tally; newbie: boolean; look: number; pm: number; pend: { xp: number; m: number };
 }
-export interface Settings { gfx: 'low' | 'medium' | 'high'; sound: number; sens: number; online: boolean; voice: number }
+export interface Settings { gfx: 'low' | 'medium' | 'high'; sound: number; sens: number; online: boolean; voice: number; grab: boolean }
 interface Wal { m: number; x: number; dl: string; ds: number; jr: number[]; own: string[]; rides: number[]; pm: number; t0: number; g: number[]; mi: string[]; day: string }
 interface Sess { k: string; id: string; n: string; u: string; t: number; c: number; g: number; p: number; w: Wal; d: Partial<Account> | null; rec?: string }
 const KM = 'mvx.me.v2', KT = 'mvx.settings.v1', KG = 'mvx.ghosts.v2';
 function lsGet<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } }
 function lsSet(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
-export const settings: Settings = Object.assign({ gfx: 'medium', sound: 0.7, sens: 1, online: true, voice: 1 }, lsGet<Partial<Settings>>(KT, {}));
+export const settings: Settings = Object.assign({ gfx: 'medium', sound: 0.7, sens: 1, online: true, voice: 1, grab: true }, lsGet<Partial<Settings>>(KT, {}));
 export function saveSettings() { lsSet(KT, settings); }
 export let me: Account | null = null; export let offline = false;
 export function levelProgress(xp: number) { const l = level(xp), a = 60 * (l - 1) ** 2, b = 60 * l * l; return (xp - a) / (b - a); }
