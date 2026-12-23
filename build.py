@@ -100,17 +100,18 @@ def rbadge(sl,r):
     i="rb"+re.sub(r"[^a-z0-9]","",sl)
     t=E(r.upper())
     return (f'<svg viewBox="0 0 64 76" width="46" height="55" role="img" aria-label="{E(r)}"><defs>'
-      f'<linearGradient id="{i}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0b0"/><stop offset="1" stop-color="#0f8f7a"/></linearGradient>'
+      f'<linearGradient id="{i}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{"#ffc06a" if r=="Teen" else "#3ee0b0"}"/><stop offset="1" stop-color="{"#d9622b" if r=="Teen" else "#0f8f7a"}"/></linearGradient>'
       f'<clipPath id="{i}c"><rect x="3" y="2" width="58" height="72" rx="15"/></clipPath></defs>'
       f'<rect x="3" y="2" width="58" height="72" rx="15" fill="url(#{i}g)"/>'
       f'<rect x="3" y="2" width="58" height="72" rx="15" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4"/>'
       f'<rect x="8" y="7" width="48" height="62" rx="11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>'
-      f'<g fill="#fff"><rect x="19" y="14" width="8" height="33" rx="2"/><rect x="19" y="14" width="26" height="7.5" rx="2"/><rect x="19" y="27.2" width="21" height="7.5" rx="2"/><rect x="19" y="39.5" width="26" height="7.5" rx="2"/></g>'
+      +('<g fill="#fff"><rect x="28" y="14" width="8" height="33" rx="2"/><rect x="17" y="14" width="30" height="7.5" rx="2"/></g>' if r=="Teen" else '<g fill="#fff"><rect x="19" y="14" width="8" height="33" rx="2"/><rect x="19" y="14" width="26" height="7.5" rx="2"/><rect x="19" y="27.2" width="21" height="7.5" rx="2"/><rect x="19" y="39.5" width="26" height="7.5" rx="2"/></g>')+
+      f''
       f'<g clip-path="url(#{i}c)"><rect x="0" y="52" width="64" height="22" fill="#0b1626"/></g>'
       f'<text x="32" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="8.4" letter-spacing=".8" fill="#fff">{t}</text></svg>')
 def gbar(g,title=False):
     r=g.get("rating","Everyone")
-    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="Suitable for all ages">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span>{("<div class=\"gt\"><h1>"+E(g["title"])+vip(g)+"</h1><span class=\"by\">"+E(g.get("by","Duskway"))+"</span></div>") if title else "<span class=\"by\">"+E(g.get("by","Duskway"))+"</span>"}</div>
+    return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="{"Best for ages 13 and up" if r=="Teen" else "Suitable for all ages"}">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span>{("<div class=\"gt\"><h1>"+E(g["title"])+vip(g)+"</h1><span class=\"by\">"+E(g.get("by","Duskway"))+"</span></div>") if title else "<span class=\"by\">"+E(g.get("by","Duskway"))+"</span>"}</div>
 <div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
 <div class="gpill"><button type="button" class="gb-dl" aria-label="Install {E(g['title'])} as an app" title="Install this game">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
 
@@ -185,7 +186,7 @@ def hero_block():
     rail_items.insert(min(4,len(rail_items)),ad('rectangle'))
     rail=''.join(rail_items)
     return f'''<section class="hero2"><div class="wrap"><h1>{E(CFG["site"]["hero_title"])}</h1><p class="sub">{E(CFG["site"]["hero_text"])}</p>
-<div class="h2grid"><div class="hmain">{gbar(m)}<div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}" data-orient="{m.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{m['hero']})"></div><div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · plays right here in your browser</small></div></div></div>
+<div class="h2grid"><div class="hmain">{gbar(m)}<div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}" data-orient="{m.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{m['hero']})"></div><div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2{' style="height:0;margin:5px 0;overflow:hidden"' if m.get('hero_logo') else ''}>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px">▶ Play now</button><small>Free · plays right here in your browser</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0"><span class="chip">Free</span>{"".join(f'<span class="chip">{E(b)}</span>' for b in m.get('badges',[]))}</div><span><a class="btn ghost" href="/play/{m['slug']}/" style="margin-right:8px">Game page</a></span></div></div>
 <div class="rail" aria-label="More popular games">{rail}</div></div>
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>'''

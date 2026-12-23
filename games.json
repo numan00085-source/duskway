@@ -1024,18 +1024,128 @@
    ]
   ],
   "faq": [
-   ["What can I play in MIVOXERA?", "Seventeen worlds. Compete in Kickoff Stadium, Blaster Yard, Velocity Island, Sky Court, Color Drop, Lava Rise and Skybound Obby. Explore Nova City, Coral Bay, Frostpeak, Sunstone Canyon, Whisper Pines, Neon Heights and the Lunar Base. Raise pets in Petopia, build in Buildverse or relax on the Island."],
-   ["Do I need an account?", "Yes, a free one. You choose a username and password, no email needed. You get a lasting player ID such as MVX-482K-917R and your progress follows you to every device."],
-   ["How do I add friends?", "Walk up to someone in a world and press G or tap Add friend, or type a player ID on the Friends page. When both of you agree you can see where a friend plays, join with one tap and talk by voice."],
-   ["Is the multiplayer real?", "Yes. Player counts come from the live server. When a team or a race has empty places, computer players fill in, and their names always start with Bot."],
-   ["Is it safe for kids?", "Typing in the chat is for players of 13 or older, and bad words, links and phone numbers turn into stars. Younger players use ready-made phrases. Voice chat is off at first and works only between friends who are both 13 or older. You can hide, block or report any player."],
-   ["What is Mivo?", "Mivo is the currency of MIVOXERA. You earn a little every day and spend it on characters, clothing, pets and rides. Buying Mivo is not open yet, and there are no random boxes."],
-   ["Is it free?", "Yes, free in your browser with no download."]
+   [
+    "What can I play in MIVOXERA?",
+    "Seventeen worlds. Compete in Kickoff Stadium, Blaster Yard, Velocity Island, Sky Court, Color Drop, Lava Rise and Skybound Obby. Explore Nova City, Coral Bay, Frostpeak, Sunstone Canyon, Whisper Pines, Neon Heights and the Lunar Base. Raise pets in Petopia, build in Buildverse or relax on the Island."
+   ],
+   [
+    "Do I need an account?",
+    "Yes, a free one. You choose a username and password, no email needed. You get a lasting player ID such as MVX-482K-917R and your progress follows you to every device."
+   ],
+   [
+    "How do I add friends?",
+    "Walk up to someone in a world and press G or tap Add friend, or type a player ID on the Friends page. When both of you agree you can see where a friend plays, join with one tap and talk by voice."
+   ],
+   [
+    "Is the multiplayer real?",
+    "Yes. Player counts come from the live server. When a team or a race has empty places, computer players fill in, and their names always start with Bot."
+   ],
+   [
+    "Is it safe for kids?",
+    "Typing in the chat is for players of 13 or older, and bad words, links and phone numbers turn into stars. Younger players use ready-made phrases. Voice chat is off at first and works only between friends who are both 13 or older. You can hide, block or report any player."
+   ],
+   [
+    "What is Mivo?",
+    "Mivo is the currency of MIVOXERA. You earn a little every day and spend it on characters, clothing, pets and rides. Buying Mivo is not open yet, and there are no random boxes."
+   ],
+   [
+    "Is it free?",
+    "Yes, free in your browser with no download."
+   ]
   ],
   "thumb": "assets/games/mivoxera-thumb.jpg",
   "hero": "assets/games/mivoxera-hero.jpg",
   "embed": "embed/mivoxera/index.html",
   "credits": "Created by Duskway. The chat filter uses the open word list by LDNOOBW and contributors (CC BY 4.0).",
   "orient": "any"
+ },
+ {
+  "slug": "ruinwatch",
+  "title": "RUINWATCH",
+  "short": "Battle royale on a ruined island",
+  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Forty soldiers drop onto a green island with a ruined city, mountains and beaches. Stay inside the shrinking zone, drive a jeep, switch between first and third person and be the last one standing.",
+  "category": "action",
+  "badges": [
+   "3D",
+   "Battle royale",
+   "Shooter",
+   "Offline bots"
+  ],
+  "controls": [
+   [
+    "Move",
+    "W A S D or arrow keys (touch: left stick)"
+   ],
+   [
+    "Run",
+    "Hold Shift (touch: push the stick all the way up)"
+   ],
+   [
+    "Look and shoot",
+    "Mouse and left click (touch: drag on the right, fire button)"
+   ],
+   [
+    "Aim",
+    "Quick right click looks through the sight, hold for over the shoulder"
+   ],
+   [
+    "Jump, crouch",
+    "Space and C"
+   ],
+   [
+    "Take things, drive",
+    "F or E (touch: tap the Nearby list)"
+   ],
+   [
+    "Reload, heal",
+    "R and H"
+   ],
+   [
+    "Grenade, smoke",
+    "G and T"
+   ],
+   [
+    "First or third person",
+    "V"
+   ],
+   [
+    "Map, backpack",
+    "M and Tab"
+   ]
+  ],
+  "faq": [
+   [
+    "Am I playing against real people?",
+    "No. The other 39 soldiers are computer bots, so a match starts right away and nobody has to wait. You can set their skill to Easy, Normal or Hard."
+   ],
+   [
+    "How do I win?",
+    "Be the last soldier standing. Land, find a gun and armor, and keep inside the circle on the map as it closes."
+   ],
+   [
+    "It runs slowly. What can I do?",
+    "The game measures your computer and adjusts by itself. If it still feels slow, open Settings on the start screen and set Graphics to Light."
+   ],
+   [
+    "Can I play on a phone?",
+    "Yes. Turn the phone sideways. The first load is about 27 MB, so Wi-Fi is a good idea."
+   ],
+   [
+    "Is there blood?",
+    "No blood. Soldiers fall over when they are beaten."
+   ],
+   [
+    "Is it free?",
+    "Yes, free in your browser with no download and no account."
+   ]
+  ],
+  "thumb": "assets/games/ruinwatch-thumb.jpg",
+  "hero": "assets/games/ruinwatch-hero.jpg",
+  "icon": "game-src/icons/ruinwatch.png",
+  "embed": "embed/ruinwatch/index.html",
+  "credits": "Created by Duskway. Plants by LOLIPOP (CC BY 4.0, changed). Bark by EZ-Tree. Surfaces and sky from ambientCG and Poly Haven (CC0). Full list: /embed/ruinwatch/credits.txt",
+  "orient": "landscape",
+  "rating": "Teen",
+  "hero_logo": true
  }
 ]
