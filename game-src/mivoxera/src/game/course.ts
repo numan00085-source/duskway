@@ -5,7 +5,7 @@ export type Diff = 'easy' | 'medium' | 'hard';
 export type Theme = 'meadow' | 'canyon' | 'ice' | 'sunset';
 export interface Plat { x: number; y: number; z: number; w: number; d: number; k: 'pad' | 'beam' | 'mx' | 'my' | 'stair' | 'bounce' | 'crumble' | 'spin' | 'check' | 'start' | 'fin'; th: Theme; amp?: number; per?: number; ph?: number; ck?: number; dir?: number }
 export interface Course { pl: Plat[]; stars: [number, number, number][]; cks: number[]; diff: Diff }
-export const TUNE = { easy: { stages: 3, seg: 3, gap: [1.3, 2.1], size: 3.0, beam: 1.5, bar: 1.1, hold: 0.9, xp: 60, cr: 40 }, medium: { stages: 4, seg: 4, gap: [1.8, 2.8], size: 2.5, beam: 1.1, bar: 1.55, hold: 0.7, xp: 120, cr: 80 }, hard: { stages: 5, seg: 5, gap: [2.3, 3.4], size: 2.1, beam: 0.85, bar: 1.95, hold: 0.55, xp: 200, cr: 150 } };
+export const TUNE = { easy: { stages: 3, seg: 3, gap: [1.3, 2.1], size: 3.0, beam: 1.5, bar: 1.1, hold: 0.9, xp: 60, cr: 4 }, medium: { stages: 4, seg: 4, gap: [1.8, 2.8], size: 2.5, beam: 1.1, bar: 1.55, hold: 0.7, xp: 120, cr: 8 }, hard: { stages: 5, seg: 5, gap: [2.3, 3.4], size: 2.1, beam: 0.85, bar: 1.95, hold: 0.55, xp: 200, cr: 15 } };
 const THEMES: Theme[] = ['meadow', 'canyon', 'ice', 'sunset', 'meadow'];
 export function makeCourse(diff: Diff): Course {
   const q = TUNE[diff]; let seed = { easy: 1187, medium: 2393, hard: 3761 }[diff]; const r = (a: number, b: number) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };

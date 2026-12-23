@@ -1,21 +1,22 @@
 export class Input {
-  keys = new Set<string>(); mx = 0; mz = 0; jump = false; interact = false; yawD = 0; pitchD = 0; enabled = true; touch = false;
+  keys = new Set<string>(); mx = 0; mz = 0; jump = false; interact = false; yawD = 0; pitchD = 0; fire = false; private aiming = false; enabled = true; touch = false;
   private joy: { id: number; ox: number; oy: number } | null = null; private cam: { id: number; x: number; y: number } | null = null; private drag = false; private lx = 0; private ly = 0;
   constructor(el: HTMLElement, private ui: HTMLElement) {
     addEventListener('keydown', e => { if (e.target instanceof HTMLInputElement) return; this.keys.add(e.code); if (e.code === 'Space') { this.jump = true; e.preventDefault(); } if (e.code === 'KeyE') this.interact = true; });
     addEventListener('keyup', e => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
     el.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') { this.touch = true; if (e.clientX < innerWidth * 0.45 && !this.joy) { this.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY }; this.showJoy(e.clientX, e.clientY); } else if (!this.cam) this.cam = { id: e.pointerId, x: e.clientX, y: e.clientY }; }
+      if (e.pointerType === 'touch') { this.touch = true; document.body.classList.add('touched'); if (e.clientX < innerWidth * 0.45 && !this.joy) { this.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY }; this.showJoy(e.clientX, e.clientY); } else if (!this.cam) this.cam = { id: e.pointerId, x: e.clientX, y: e.clientY }; }
+      else if (this.aiming) { if (document.pointerLockElement === el) { if (e.button === 0) this.fire = true; } else { try { void (el.requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); } catch { /* no pointer lock here */ } this.drag = true; this.lx = e.clientX; this.ly = e.clientY; this.fire = e.button === 0; } }
       else { this.drag = true; this.lx = e.clientX; this.ly = e.clientY; }
     });
     addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') {
         if (this.joy && e.pointerId === this.joy.id) { let dx = (e.clientX - this.joy.ox) / 55, dy = (e.clientY - this.joy.oy) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } this.mx = dx; this.mz = dy; this.moveJoy(dx, dy); }
         if (this.cam && e.pointerId === this.cam.id) { this.yawD -= (e.clientX - this.cam.x) * 0.006; this.pitchD -= (e.clientY - this.cam.y) * 0.005; this.cam.x = e.clientX; this.cam.y = e.clientY; }
-      } else if (this.drag) { this.yawD -= (e.clientX - this.lx) * 0.005; this.pitchD -= (e.clientY - this.ly) * 0.004; this.lx = e.clientX; this.ly = e.clientY; }
+      } else if (document.pointerLockElement === el) { this.yawD -= e.movementX * 0.0026; this.pitchD -= e.movementY * 0.0022; } else if (this.drag) { this.yawD -= (e.clientX - this.lx) * 0.005; this.pitchD -= (e.clientY - this.ly) * 0.004; this.lx = e.clientX; this.ly = e.clientY; }
     });
-    const up = (e: PointerEvent) => { this.drag = false; if (this.joy && e.pointerId === this.joy.id) { this.joy = null; this.mx = this.mz = 0; this.hideJoy(); } if (this.cam && e.pointerId === this.cam.id) this.cam = null; };
+    const up = (e: PointerEvent) => { this.drag = false; if (e.pointerType !== 'touch') this.fire = false; if (this.joy && e.pointerId === this.joy.id) { this.joy = null; this.mx = this.mz = 0; this.hideJoy(); } if (this.cam && e.pointerId === this.cam.id) this.cam = null; };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
     addEventListener('wheel', e => { this.zoomD += e.deltaY * 0.01; }, { passive: true });
     this.mkTouchUI();
@@ -35,6 +36,8 @@ export class Input {
   private showJoy(x: number, y: number) { this.jr.style.display = 'block'; this.jr.style.left = x - 55 + 'px'; this.jr.style.top = y - 55 + 'px'; this.jk.style.left = '35px'; this.jk.style.top = '35px'; }
   private moveJoy(dx: number, dy: number) { this.jk.style.left = 35 + dx * 35 + 'px'; this.jk.style.top = 35 + dy * 35 + 'px'; }
   private hideJoy() { this.jr.style.display = 'none'; }
+  /* shooter controls: the mouse is captured and the left button fires */
+  aim(on: boolean) { this.aiming = on; this.fire = false; if (!on && document.pointerLockElement) document.exitPointerLock(); }
   axis() {
     if (!this.enabled) return { x: 0, z: 0 };
     const k = this.keys; let x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), z = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);

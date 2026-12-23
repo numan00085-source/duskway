@@ -1,17 +1,24 @@
-export interface WorldInfo { id: string; name: string; cat: string; desc: string; live: boolean; c: [string, string, string] }
+export interface WorldInfo { id: string; name: string; cat: string; desc: string; live: boolean; c: [string, string, string]; rooms: string[]; solo?: boolean }
+const W = (id: string, name: string, cat: string, desc: string, a: string, b: string, rooms = [id], solo = false): WorldInfo => ({ id, name, cat, desc, live: true, c: [a, b, '#e8c27a'], rooms, solo });
 export const WORLDS: WorldInfo[] = [
-  { id: 'petopia', name: 'Petopia', cat: 'Pet Games', desc: 'Gather treats with your pet, level it up and open new zones on a floating pet island.', live: true, c: ['#5f8f5a', '#a9c98a', '#e8c27a'] },
-  { id: 'star', name: 'Starquest', cat: 'Adventure', desc: 'Fantasy islands, quests and co-op puzzles.', live: false, c: ['#4a4f86', '#8f8fc8', '#e8c27a'] },
-  { id: 'city', name: 'Nova City Life', cat: 'Roleplay', desc: 'A seaside city with day and night. Drive cars, deliver parcels and find every landmark.', live: true, c: ['#c46a4a', '#f2b98c', '#7fb0c0'] },
-  { id: 'obby', name: 'Skybound Obby', cat: 'Obby', desc: 'Leap across sky islands, dodge spinning bars, ride lifts and race the clock or other players.', live: true, c: ['#2f6fae', '#9fd8ee', '#e8c27a'] },
-  { id: 'build', name: 'Buildverse', cat: 'Creative', desc: 'Place, rotate and paint blocks, then walk around inside what you made.', live: true, c: ['#4f7a52', '#b9dba0', '#e8c27a'] },
-  { id: 'vel', name: 'Velocity Island', cat: 'Racing', desc: 'Original vehicles, time trials and racing tracks.', live: false, c: ['#8a4438', '#d9a07a', '#e8c27a'] }
+  W('kick', 'Kickoff Stadium', 'Sports', 'Three against three football with a real ball. Friends fill the teams and bots take the empty places.', '#3d7d3a', '#b7e08a'),
+  W('blast', 'Blaster Yard', 'Action', 'A container yard, three toy blasters and four minutes to tag as many rivals as you can.', '#b8523c', '#ffc08a'),
+  W('race', 'Velocity Island', 'Racing', 'Two fast laps around a coast road with hills, bends and five rivals.', '#2f6fae', '#9fe0e8'),
+  W('city', 'Nova City', 'Open world', 'A seaside city with day and night. Drive cars, deliver parcels and find every landmark.', '#c46a4a', '#f2b98c'),
+  W('coral', 'Coral Bay', 'Open world', 'Eight tropical islands in a warm sea. Swim, take a boat and dig up the treasure of the day.', '#138fa8', '#a8f0e0'),
+  W('frost', 'Frostpeak', 'Open world', 'Ride the chair lift to the summit, then race a sled down through the gates.', '#4f7fae', '#e6f4ff'),
+  W('canyon', 'Sunstone Canyon', 'Open world', 'Red rock, a cool river and buggies that love to jump. How long can you stay in the air?', '#b0623a', '#ffd39a'),
+  W('pines', 'Whisper Pines', 'Nature', 'A quiet forest valley. Fish from the docks, follow deer and sit by the fire.', '#3f6a44', '#cfe08a'),
+  W('neon', 'Neon Heights', 'Adventure', 'A night city you cross over the roofs with planks, jump pads and zip lines.', '#5a2f8a', '#ff8ad0'),
+  W('moon', 'Lunar Base', 'Adventure', 'Low gravity, deep craters and a rover. Jump higher than ever before.', '#3a4058', '#c8d4ff'),
+  W('obby', 'Skybound Obby', 'Obby', 'Leap across sky islands, dodge spinning bars, ride lifts and race the clock or other players.', '#2f6fae', '#9fd8ee', ['obby-easy', 'obby-medium', 'obby-hard']),
+  W('lava', 'Lava Rise', 'Obby', 'The lava climbs and so should you. Reach the flag on top before it catches you.', '#a8402a', '#ffc06a'),
+  W('tiles', 'Color Drop', 'Party', 'Stand on the color on the screen. Every other tile falls away, faster each round.', '#5a4fc0', '#ffc0e0'),
+  W('hoops', 'Sky Court', 'Sports', 'Basketball on a rooftop at sunset. Find the green zone and beat your 60 second record.', '#c4623f', '#ffd0a0'),
+  W('petopia', 'Petopia', 'Pets', 'Gather treats with your pet, level it up and open new zones on a floating pet island.', '#5f8f5a', '#a9c98a'),
+  W('build', 'Buildverse', 'Creative', 'Place, rotate and paint blocks, then walk around inside what you made.', '#4f7a52', '#b9dba0', ['build'], true),
+  W('hub', 'The Island', 'Hangout', 'A sunny plaza to meet people, sit by the fountain and hop on your ride.', '#4f7f86', '#cfe8d8')
 ];
-export function thumb(w: WorldInfo): string {
-  if (w.live) return `./thumbs/${w.id}.jpg`;
-  const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d')!; const gr = g.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, w.c[0]); gr.addColorStop(1, '#0b1240'); g.fillStyle = gr; g.fillRect(0, 0, 320, 180);
-  let s = w.id.length * 97 + 13; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.1 + r() * 0.5) + ')'; g.beginPath(); g.arc(r() * 320, r() * 100, r() * 1.8 + 0.3, 0, 7); g.fill(); }
-  for (let i = 0; i < 7; i++) { const x = 20 + r() * 260, y = 70 + r() * 80, wd = 40 + r() * 70; g.fillStyle = w.c[1 + (i % 2)]; g.beginPath(); g.roundRect(x, y, wd, 14, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.roundRect(x + 4, y + 11, wd - 8, 9, 5); g.fill(); }
-  g.fillStyle = 'rgba(255,255,255,.95)'; g.font = '900 24px "Trebuchet MS",sans-serif'; g.textAlign = 'left'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8; g.fillText(w.name.toUpperCase(), 14, 36, 292); return c.toDataURL('image/jpeg', 0.85);
-}
+/* the six gates that stand on the Island */
+export const GATES = ['petopia', 'coral', 'city', 'obby', 'build', 'race'].map(i => WORLDS.find(w => w.id === i)!);
+export const thumb = (w: WorldInfo) => `./thumbs/${w.id}.jpg`;

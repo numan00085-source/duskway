@@ -5,8 +5,9 @@
  "type": "module",
  "scripts": {
   "build": "tsc --noEmit && vite build && npm run server",
-  "server": "esbuild server/ws.cjs --bundle --platform=node --target=node20 --minify --outfile=../../api/mvx.js",
-  "solve": "esbuild tests/solve.ts --bundle --platform=node --outfile=/tmp/solve.cjs && node /tmp/solve.cjs"
+  "server": "esbuild server/ws.cjs --bundle --platform=node --target=node20 --minify --outfile=../../api/mvx.js && esbuild server/acct.ts --bundle --platform=node --target=node20 --minify --format=cjs --footer:js=module.exports=module.exports.default --outfile=../../api/mvxa.js",
+  "solve": "esbuild tests/solve.ts --bundle --platform=node --outfile=/tmp/solve.cjs && node /tmp/solve.cjs",
+  "dev:server": "esbuild server/ws.cjs --bundle --platform=node --outfile=/tmp/mvx.cjs && esbuild server/acct.ts --bundle --platform=node --format=cjs --outfile=/tmp/mvxa.cjs && node server/dev.cjs"
  },
  "dependencies": {
   "three": "^0.160.0"

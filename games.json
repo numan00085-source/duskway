@@ -987,8 +987,8 @@
  {
   "slug": "mivoxera",
   "title": "MIVOXERA",
-  "short": "3D worlds, one avatar, real multiplayer",
-  "tagline": "Pick a character or design your own, adopt a pet and take both everywhere: race sky islands in Skybound Obby, drive around Nova City, gather treats in Petopia and build your own place in Buildverse. Play solo or with other people online.",
+  "short": "17 online worlds, one avatar, your friends",
+  "tagline": "Create your account, dress your character in the lobby and pick from 17 worlds: football, races, a toy blaster arena, tropical islands, a snowy mountain, a night city, the moon and more. Find friends by player ID, join them and talk by voice.",
   "category": "action",
   "badges": [
    "3D",
@@ -1020,34 +1020,17 @@
    ],
    [
     "Ride, emotes, photos",
-    "R to hop on your ride, round buttons on the right side"
+    "R to hop on your ride, V for the microphone, round buttons on the right side"
    ]
   ],
   "faq": [
-   [
-    "What can I play in MIVOXERA?",
-    "Four worlds and a hub. Skybound Obby has three difficulties with spinning bars, lifts and falling tiles. Nova City Life lets you drive cars, deliver parcels and find eight landmarks. In Petopia your pet gathers treats, levels up and helps you open new islands. Buildverse is a block editor where you can walk around inside what you made."
-   ],
-   [
-    "Is the multiplayer real?",
-    "Yes. The people you see in the hub, the obby, the city and Petopia are real players, and the player counts come from the live server. If the server cannot be reached the game says Solo and still works. The small helper in the hub is a robot and is labelled as one."
-   ],
-   [
-    "Is it safe for kids?",
-    "There is no typing chat. Players can only use emotes and a short list of friendly ready-made phrases. Other players see only your display name, avatar, pet and moves, and you can hide any player or turn online play off."
-   ],
-   [
-    "Where is my progress saved?",
-    "In your browser on this device. If you register, your password is hashed and you get a recovery code. Progress does not follow you to another device yet."
-   ],
-   [
-    "What is Mivo?",
-    "Mivo is the currency of MIVOXERA. You earn it by playing and from free daily gifts, and spend it on characters, clothing, pets and rides. It cannot be bought with real money right now, and there are no random boxes."
-   ],
-   [
-    "Is it free?",
-    "Yes, free in your browser with no download."
-   ]
+   ["What can I play in MIVOXERA?", "Seventeen worlds. Compete in Kickoff Stadium, Blaster Yard, Velocity Island, Sky Court, Color Drop, Lava Rise and Skybound Obby. Explore Nova City, Coral Bay, Frostpeak, Sunstone Canyon, Whisper Pines, Neon Heights and the Lunar Base. Raise pets in Petopia, build in Buildverse or relax on the Island."],
+   ["Do I need an account?", "Yes, a free one. You choose a username and password, no email needed. You get a lasting player ID such as MVX-482K-917R and your progress follows you to every device."],
+   ["How do I add friends?", "Open Friends in the lobby and type a player ID. When both of you agree you can see where a friend plays, join with one tap and talk by voice."],
+   ["Is the multiplayer real?", "Yes. Player counts come from the live server. When a team or a race has empty places, computer players fill in, and their names always start with Bot."],
+   ["Is it safe for kids?", "There is no typing chat. Voice chat is off at first and works only between friends who are both 13 or older. You can hide or block any player."],
+   ["What is Mivo?", "Mivo is the currency of MIVOXERA. You earn a little every day and spend it on characters, clothing, pets and rides. Buying Mivo is not open yet, and there are no random boxes."],
+   ["Is it free?", "Yes, free in your browser with no download."]
   ],
   "thumb": "assets/games/mivoxera-thumb.jpg",
   "hero": "assets/games/mivoxera-hero.jpg",

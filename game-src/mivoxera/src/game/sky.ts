@@ -29,3 +29,7 @@ export function sunLight(scene: THREE.Scene, dir: [number, number, number], col:
 }
 const cm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xaebccc, emissiveIntensity: 0.35 });
 export function cloud(x: number, y: number, z: number, s = 1, seed = 1) { const g = new THREE.Group(); let q = seed * 97; const r = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + r() * 1.9 - Math.abs(i - 3) * 0.3, 2), cm); b.position.set(i * 1.9 - 5.7, r() * 0.9, (r() - 0.5) * 2.4); b.scale.y = 0.62; g.add(b); } g.position.set(x, y, z); g.scale.setScalar(s); return g; }
+
+/* moves the sun with the player in steps of whole shadow pixels, so shadow edges stay still while you walk */
+const sx = new THREE.Vector3(), sy = new THREE.Vector3(), sd = new THREE.Vector3(), sc = new THREE.Vector3();
+export function followSun(l: THREE.DirectionalLight, dir: THREE.Vector3, x: number, y: number, z: number, far = 80) { sd.copy(dir).normalize(); sx.set(0, 1, 0).cross(sd).normalize(); sy.copy(sd).cross(sx); const t = (l.shadow.camera.right - l.shadow.camera.left) / l.shadow.mapSize.x * 4; sc.set(x, y, z); const a = Math.round(sc.dot(sx) / t) * t, b = Math.round(sc.dot(sy) / t) * t, c = Math.round(sc.dot(sd) / t) * t; sc.set(0, 0, 0).addScaledVector(sx, a).addScaledVector(sy, b).addScaledVector(sd, c); l.target.position.copy(sc); l.position.copy(sc).addScaledVector(sd, far); }

@@ -1,88 +1,82 @@
 import { AvatarCfg, DEFAULT_AVATAR, CAT, CatKey, LOOKS, RIDES, Bundle, bundleParts } from './catalog';
+import { DAILY, GIFTS, JOURNEY, JR, MISSION, MISSIONS, DAY_MIVO, level, today, dayN, setPrice } from './economy';
+import { post, setToken, token, ApiError } from './cloud';
+export { DAILY, GIFTS, JOURNEY, MISSION, MISSIONS, level }; export type { JR };
+export interface Tally { goals: number; tags: number; races: number; finds: number; best: Record<string, number>; got: Record<string, string[]> }
 export interface Account {
-  id: string; username: string; display: string; salt: string; hash: string; created: number; guest: boolean;
+  id: string; username: string; display: string; created: number; teen: boolean;
   avatar: AvatarCfg; xp: number; credits: number; owned: string[]; presets: (AvatarCfg | null)[];
   obby: { best: Record<string, number>; runs: Record<string, number[]>; stars: number; done: number };
-  missions: { day: string; stars: number; done: number; edits: number; claimed: string[]; jobs: number; blocks: number; treats: number; says: number };
+  missions: { day: string; claimed: string[]; stars: number; done: number; edits: number; jobs: number; blocks: number; treats: number; says: number; goals: number; tags: number; laps: number; finds: number };
   achievements: string[]; favorites: string[]; recent: string[];
   ghosts: Record<string, number[]>; city: { found: string[]; jobs: number; best: number }; builds: (string | null)[]; hubStars: string;
-  daily: { last: string; streak: number }; gifts: { day: string; sec: number; got: number[] }; journey: number[]; ride: number; rides: number[]; petXp: Record<string, number>;
-  petopia: { treats: number; total: number; bag: number; paws: number; zones: number }; newbie: boolean; look: number;
+  daily: { last: string; streak: number }; gifts: { t0: number; got: number[] }; journey: number[]; ride: number; rides: number[]; petXp: Record<string, number>;
+  petopia: { treats: number; total: number; bag: number; paws: number; zones: number }; tally: Tally; newbie: boolean; look: number; pm: number; pend: { xp: number; m: number };
 }
-export interface Settings { gfx: 'low' | 'medium' | 'high'; sound: number; sens: number; online: boolean }
-const KA = 'mvx.accounts.v1', KS = 'mvx.session.v1', KT = 'mvx.settings.v1';
+export interface Settings { gfx: 'low' | 'medium' | 'high'; sound: number; sens: number; online: boolean; voice: number }
+interface Wal { m: number; x: number; dl: string; ds: number; jr: number[]; own: string[]; rides: number[]; pm: number; t0: number; g: number[]; mi: string[]; day: string }
+interface Sess { k: string; id: string; n: string; u: string; t: number; c: number; w: Wal; d: Partial<Account> | null; rec?: string }
+const KM = 'mvx.me.v2', KT = 'mvx.settings.v1', KG = 'mvx.ghosts.v2';
 function lsGet<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } }
 function lsSet(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
-const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-async function derive(pw: string, salt: string) {
-  if (!crypto.subtle) throw new Error('Secure storage needs https or localhost');
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 150000 }, key, 256);
-  return hex(bits);
-}
-const rnd = (n: number) => hex(crypto.getRandomValues(new Uint8Array(n)).buffer);
-const today = () => new Date().toISOString().slice(0, 10);
-export const settings: Settings = Object.assign({ gfx: 'medium', sound: 0.7, sens: 1, online: true }, lsGet<Partial<Settings>>(KT, {}));
+export const settings: Settings = Object.assign({ gfx: 'medium', sound: 0.7, sens: 1, online: true, voice: 1 }, lsGet<Partial<Settings>>(KT, {}));
 export function saveSettings() { lsSet(KT, settings); }
-let accounts = lsGet<Record<string, Account>>(KA, {});
-export let me: Account | null = null;
-export function level(xp: number) { return Math.floor(Math.sqrt(xp / 60)) + 1; }
+export let me: Account | null = null; export let offline = false;
 export function levelProgress(xp: number) { const l = level(xp), a = 60 * (l - 1) ** 2, b = 60 * l * l; return (xp - a) / (b - a); }
-function fresh(username: string, display: string, guest: boolean, salt: string, hash: string): Account {
-  return { id: 'P' + rnd(5).toUpperCase(), username, display, salt, hash, created: Date.now(), guest, avatar: { ...LOOKS[Math.floor(Math.random() * LOOKS.length)].cfg }, xp: 0, credits: 300, owned: [], presets: [null, null, null],
-    obby: { best: {}, runs: {}, stars: 0, done: 0 }, missions: { day: today(), stars: 0, done: 0, edits: 0, claimed: [], jobs: 0, blocks: 0, treats: 0, says: 0 }, achievements: [], favorites: [], recent: [], ghosts: {}, city: { found: [], jobs: 0, best: 0 }, builds: [null, null, null], hubStars: '',
-    daily: { last: '', streak: 0 }, gifts: { day: today(), sec: 0, got: [] }, journey: [], ride: 0, rides: [0, 1], petXp: {}, petopia: { treats: 0, total: 0, bag: 0, paws: 0, zones: 1 }, newbie: false, look: 3 };
+const day0 = () => ({ day: today(), claimed: [], stars: 0, done: 0, edits: 0, jobs: 0, blocks: 0, treats: 0, says: 0, goals: 0, tags: 0, laps: 0, finds: 0 });
+function fresh(): Account {
+  return { id: '', username: '', display: '', created: Date.now(), teen: false, avatar: { ...LOOKS[Math.floor(Math.random() * LOOKS.length)].cfg }, xp: 0, credits: 0, owned: [], presets: [null, null, null],
+    obby: { best: {}, runs: {}, stars: 0, done: 0 }, missions: day0(), achievements: [], favorites: [], recent: [], ghosts: {}, city: { found: [], jobs: 0, best: 0 }, builds: [null, null, null], hubStars: '',
+    daily: { last: '', streak: 0 }, gifts: { t0: Date.now(), got: [] }, journey: [], ride: 1, rides: [0, 1], petXp: {}, petopia: { treats: 0, total: 0, bag: 0, paws: 0, zones: 1 }, tally: { goals: 0, tags: 0, races: 0, finds: 0, best: {}, got: {} }, newbie: true, look: 3, pm: 0, pend: { xp: 0, m: 0 } };
 }
-export function persist() { if (!me) return; accounts[me.username.toLowerCase()] = me; lsSet(KA, accounts); }
-/* fills fields added in later versions so older saved profiles keep working */
-function migrate(a: Account) { if ((a.look || 0) < 3) { /* new character style: start from a fresh look, keep the companion */ const o = a.avatar; a.avatar = { ...LOOKS[Math.floor(Math.random() * LOOKS.length)].cfg, pet: o?.pet || 0, trail: o?.trail || 0 }; a.presets = [null, null, null]; a.look = 3; a.newbie = true; } const f = fresh(a.username, a.display, a.guest, '', ''); for (const k of Object.keys(f) as (keyof Account)[]) if (a[k] === undefined) (a as unknown as Record<string, unknown>)[k] = f[k]; a.missions = { ...f.missions, ...a.missions }; a.avatar = { ...DEFAULT_AVATAR, ...a.avatar }; if (!Array.isArray(a.rides) || !a.rides.length) a.rides = [0, 1]; if (a.guest && a.display === 'Guest') a.display = 'Explorer ' + (100 + parseInt(a.id.slice(1, 5), 16) % 900); }
-function checkDay(a: Account) { migrate(a); if (a.gifts.day !== today()) a.gifts = { day: today(), sec: 0, got: [] }; if (a.missions.day !== today()) a.missions = { day: today(), stars: 0, done: 0, edits: 0, claimed: [], jobs: 0, blocks: 0, treats: 0, says: 0 }; }
-export async function register(username: string, display: string, pw: string): Promise<{ ok: boolean; err?: string; recovery?: string }> {
-  username = username.trim(); display = display.trim() || username;
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return { ok: false, err: 'Username: 3-16 letters, numbers or _' };
-  if (pw.length < 6) return { ok: false, err: 'Password must be at least 6 characters' };
-  if (accounts[username.toLowerCase()]) return { ok: false, err: 'That username is taken on this device' };
-  const salt = rnd(16), hash = await derive(pw, salt), rec = rnd(6).toUpperCase().match(/.{4}/g)!.join('-');
-  const a = fresh(username, display.slice(0, 20), false, salt, hash);
-  (a as Account & { rec?: string }).rec = await derive(rec, salt);
-  a.newbie = true; accounts[username.toLowerCase()] = a; me = a; lsSet(KA, accounts); lsSet(KS, a.username); return { ok: true, recovery: rec };
+/* the part of a profile that is saved as one piece; money, items and XP live in the server wallet */
+const KEEP = ['avatar', 'presets', 'obby', 'missions', 'achievements', 'favorites', 'recent', 'city', 'builds', 'hubStars', 'ride', 'petXp', 'petopia', 'tally', 'newbie', 'look'] as const;
+const pack = (a: Account) => Object.fromEntries(KEEP.map(k => [k, a[k]]));
+function merge(d: Partial<Account> | null): Account { const a = fresh(); if (d) for (const k of KEEP) if (d[k] !== undefined && d[k] !== null) (a as unknown as Record<string, unknown>)[k] = typeof d[k] === 'object' && !Array.isArray(d[k]) ? { ...(a[k] as object), ...(d[k] as object) } : d[k]; a.avatar = { ...DEFAULT_AVATAR, ...a.avatar }; for (const k of Object.keys(CAT) as CatKey[]) if (!CAT[k][a.avatar[k]]) a.avatar[k] = 0; if (a.missions.day !== today()) a.missions = day0(); return a; }
+let skew = 0; const dead = () => new Event('mvx-wallet');
+function wallet(w: Wal) { if (!me) return; me.credits = w.m + me.pend.m; me.xp = w.x + me.pend.xp; me.owned = w.own; me.rides = w.rides; me.daily = { last: w.dl, streak: w.ds }; me.journey = w.jr; me.gifts = { t0: w.t0 || Date.now(), got: w.g }; me.pm = w.pm; if (me.missions.day !== w.day) me.missions = { ...day0(), day: w.day }; me.missions.claimed = w.mi; for (const k of Object.keys(CAT) as CatKey[]) if (!owns(k, me.avatar[k])) me.avatar[k] = k === 'hair' ? 1 : 0; cache(); dispatchEvent(dead()); }
+const cache = () => { if (me) lsSet(KM, { ...me, ghosts: {} }); };
+function enter(s: Sess) { const old = lsGet<Account | null>(KM, null); setToken(s.k); me = merge(s.d); me.id = s.id; me.username = s.u; me.display = s.n; me.teen = !!s.t; me.created = s.c; if (old && old.id === s.id && old.pend) me.pend = old.pend; me.ghosts = lsGet<Record<string, Record<string, number[]>>>(KG, {})[s.id] || {}; offline = false; wallet(s.w); }
+/* progress made before real accounts existed can move into the first account made on this device */
+function legacy() { const n = lsGet<string>('mvx.session.v1', ''), l = lsGet<Record<string, Partial<Account>>>('mvx.accounts.v1', {}), a = n && l[n.toLowerCase()]; if (!a) return null; const m = merge(a); m.newbie = true; for (const k of Object.keys(CAT) as CatKey[]) if (CAT[k][m.avatar[k]].price) m.avatar[k] = k === 'hair' ? 1 : 0; m.presets = [null, null, null]; return pack(m); }
+export async function register(u: string, n: string, p: string, teen: boolean) { const s = await post<Sess>('reg', { u, n, p, t: teen ? 1 : 0, d: legacy() }); enter(s); try { localStorage.removeItem('mvx.session.v1'); localStorage.removeItem('mvx.accounts.v1'); } catch { /* ignore */ } return s.rec!; }
+export async function login(u: string, p: string) { enter(await post<Sess>('in', { u, p })); }
+export async function recover(u: string, c: string, p: string) { return (await post<{ rec: string }>('rec', { u, c, p })).rec; }
+export async function resume(): Promise<boolean> {
+  if (!token) return false; try { enter(await post<Sess>('me')); return true; } catch (e) { if ((e as ApiError).code === 401) { setToken(''); return false; } const c = lsGet<Account | null>(KM, null); if (c?.id) { me = { ...merge(c), ...c, ghosts: lsGet<Record<string, Record<string, number[]>>>(KG, {})[c.id] || {} }; offline = true; return true; } return false; }
 }
-export async function login(username: string, pw: string): Promise<{ ok: boolean; err?: string }> {
-  const a = accounts[username.trim().toLowerCase()];
-  if (!a || a.guest) return { ok: false, err: 'Wrong username or password' };
-  if (await derive(pw, a.salt) !== a.hash) return { ok: false, err: 'Wrong username or password' };
-  me = a; checkDay(a); lsSet(KS, a.username); persist(); return { ok: true };
+export async function logout() { await flush(true); setToken(''); me = null; try { localStorage.removeItem(KM); } catch { /* ignore */ } }
+export async function rename(n: string) { const r = await post<{ k: string; n: string }>('name', { n }); setToken(r.k); me!.display = r.n; cache(); }
+export async function remove(p: string) { await post('del', { p }); setToken(''); me = null; try { localStorage.removeItem(KM); } catch { /* ignore */ } }
+/* saving: at once on this device, to the server a little later so it is not called for every small change */
+let dirty = false, busy = false, lastS = 0; export function persist() { if (!me) return; dirty = true; cache(); }
+const taken = () => { const e = me!.pend; return e.xp || e.m ? { xp: e.xp, m: e.m } : undefined; }; const settle = (e?: { xp: number; m: number }) => { if (e && me) { me.pend.xp -= e.xp; me.pend.m -= e.m; } };
+export async function flush(force = false) {
+  if (!me || !token || busy || (!dirty && !force)) return; busy = true; dirty = false; lastS = Date.now(); const e = taken(), d = pack(me), big = JSON.stringify(d).length > 55000, hid = document.hidden;
+  try { const r = await post<{ w: Wal }>('sync', { e, d }, hid && !big); settle(e); offline = false; if (me) wallet(r.w); } catch (x) { dirty = true; if ((x as ApiError).code === 0) offline = true; } busy = false;
 }
-export async function recover(username: string, code: string, newPw: string): Promise<{ ok: boolean; err?: string }> {
-  const a = accounts[username.trim().toLowerCase()] as (Account & { rec?: string }) | undefined;
-  if (!a || !a.rec) return { ok: false, err: 'No recovery data for that account' };
-  if (newPw.length < 6) return { ok: false, err: 'New password must be at least 6 characters' };
-  if (await derive(code.trim().toUpperCase(), a.salt) !== a.rec) return { ok: false, err: 'Recovery code is wrong' };
-  a.hash = await derive(newPw, a.salt); lsSet(KA, accounts); return { ok: true };
-}
-export function guest() { const n = 'guest' + rnd(2); me = fresh(n, 'Explorer ' + (100 + Math.floor(Math.random() * 900)), true, '', ''); me.newbie = true; accounts[n] = me; lsSet(KA, accounts); lsSet(KS, n); return me; }
-export function resume(): Account | null { const n = lsGet<string>(KS, ''); const a = n && accounts[n.toLowerCase()]; if (a) { me = a; checkDay(a); return a; } return null; }
-export function logout() { persist(); me = null; try { localStorage.removeItem(KS); } catch { /* ignore */ } }
+if (typeof document !== 'undefined') { setInterval(() => { if (dirty && Date.now() - lastS > 45000 && !document.hidden) void flush(); }, 5000); document.addEventListener('visibilitychange', () => { if (document.hidden) void flush(); }); addEventListener('pagehide', () => { void flush(); }); }
+export function saveGhost() { if (!me) return; const g = lsGet<Record<string, unknown>>(KG, {}); g[me.id] = me.ghosts; lsSet(KG, g); }
+/* purchases show at once and are undone if the server says no */
+const queue: (() => Promise<void>)[] = []; let run = false; async function pump() { if (run) return; run = true; while (queue.length) { while (busy) await new Promise(r => setTimeout(r, 60)); busy = true; try { await queue.shift()!(); } finally { busy = false; } } run = false; }
+function call(a: string, b: Record<string, unknown>) { return new Promise<any>((ok, bad) => { queue.push(async () => { const e = me ? taken() : undefined; try { const r = await post(a, { ...b, e }); if (['buy', 'set', 'ride', 'jour'].includes(a)) settle(e); if (r.w) wallet(r.w); ok(r); } catch (x) { bad(x); } }); void pump(); }); }
+const undo = (m: string) => (e: Error) => { dispatchEvent(new CustomEvent('mvx-note', { detail: `${m} ${e.message}` })); void post<Sess>('me').then(s => { if (me) wallet(s.w); }).catch(() => undefined); };
 export function owns(cat: CatKey, id: number) { return CAT[cat][id].price === 0 || !!me?.owned.includes(cat + ':' + id); }
-export function buy(cat: CatKey, id: number): boolean { if (!me || owns(cat, id)) return false; const p = CAT[cat][id].price; if (me.credits < p) return false; me.credits -= p; me.owned.push(cat + ':' + id); persist(); return true; }
-/* a set costs the missing parts minus 25 percent, rounded to a clean number */
-export function bundlePrice(b: Bundle) { const miss = bundleParts(b).filter(([k, id]) => !owns(k, id)).reduce((a, [k, id]) => a + CAT[k][id].price, 0); return Math.round(miss * 0.75 / 10) * 10; }
-export function buyBundle(b: Bundle) { const p = bundlePrice(b); if (!me || me.credits < p) return false; me.credits -= p; for (const [k, id] of bundleParts(b)) if (!owns(k, id)) me.owned.push(k + ':' + id); persist(); return true; }
+export function buy(cat: CatKey, id: number): boolean { if (!me || owns(cat, id) || me.credits < CAT[cat][id].price) return false; me.credits -= CAT[cat][id].price; me.owned.push(cat + ':' + id); cache(); call('buy', { c: cat, id }).catch(undo('Not bought.')); return true; }
+export const bundlePrice = (b: Bundle) => setPrice(b, owns);
+export function buyBundle(b: Bundle) { const p = bundlePrice(b); if (!me || me.credits < p) return false; me.credits -= p; for (const [k, id] of bundleParts(b)) if (!owns(k, id)) me.owned.push(k + ':' + id); cache(); call('set', { id: b.id }).catch(undo('Not bought.')); return true; }
+export function buyRide(id: number) { if (!me || me.rides.includes(id) || me.credits < RIDES[id].price) return false; me.credits -= RIDES[id].price; me.rides.push(id); cache(); call('ride', { id }).catch(undo('Not bought.')); return true; }
 export function achieve(id: string) { if (!me || me.achievements.includes(id)) return false; me.achievements.push(id); persist(); return true; }
-export function addReward(xp: number, credits: number) { if (!me) return; const l0 = level(me.xp); me.xp += xp; me.credits += credits; persist(); return level(me.xp) > l0; }
-
-/* ---------- free rewards: daily streak, play-time gifts, level journey ---------- */
-export const DAILY = [40, 60, 80, 100, 130, 160, 300], GIFTS: [number, number][] = [[3, 20], [8, 35], [15, 50], [25, 75], [40, 120]];
-export type JR = { l: number; c?: number; i?: [CatKey, number]; r?: number };
-export const JOURNEY: JR[] = [{ l: 2, c: 60 }, { l: 3, i: ['pet', 2] }, { l: 4, c: 90 }, { l: 5, i: ['glasses', 2] }, { l: 6, i: ['trail', 1] }, { l: 7, r: 2 }, { l: 8, i: ['topStyle', 9] }, { l: 9, c: 150 }, { l: 10, i: ['pet', 4] }, { l: 12, i: ['back', 4] }, { l: 14, r: 4 }, { l: 16, i: ['trail', 4] }, { l: 18, c: 400 }, { l: 20, i: ['pet', 7] }];
-const dayN = (s: string) => Math.floor(Date.parse(s + 'T00:00:00Z') / 864e5);
-export function dailyState() { const d = me!.daily, gap = d.last ? dayN(today()) - dayN(d.last) : 99; return { ready: gap > 0, day: gap === 1 ? d.streak % 7 : gap <= 0 ? (d.streak - 1) % 7 : 0, streak: gap > 1 ? 0 : d.streak }; }
-export function claimDaily() { const s = dailyState(); if (!me || !s.ready) return 0; me.daily = { last: today(), streak: s.streak + 1 }; const c = DAILY[s.day]; addReward(20, c); return c; }
-export function giftReady() { return me ? GIFTS.findIndex(([m], i) => !me!.gifts.got.includes(i) && me!.gifts.sec >= m * 60) : -1; }
-export function claimGift(i: number) { if (!me || me.gifts.got.includes(i) || me.gifts.sec < GIFTS[i][0] * 60) return 0; me.gifts.got.push(i); addReward(10, GIFTS[i][1]); return GIFTS[i][1]; }
+/* playing gives XP and, up to a daily limit, a little Mivo. gain says how much Mivo was really added. */
+export let gain = 0; export function addReward(xp: number, m: number) { if (!me) return false; gain = Math.max(0, Math.min(Math.round(m), DAY_MIVO - me.pm - me.pend.m)); const l0 = level(me.xp); me.xp += xp; me.credits += gain; me.pend.xp += xp; me.pend.m += gain; persist(); return level(me.xp) > l0; }
+export const plus = () => gain ? ` +${gain} Mivo` : '';
+export function dailyState() { const d = me!.daily, gap = d.last ? dayN(today()) - dayN(d.last) : 99; return { ready: gap > 0, day: gap === 1 ? d.streak % 7 : gap <= 0 ? (d.streak - 1 + 7) % 7 : 0, streak: gap > 1 ? 0 : d.streak }; }
+export const claimDaily = async () => (await call('daily', {})).got as number;
+export const giftSec = () => me ? Math.max(0, (Date.now() + skew - me.gifts.t0) / 1000) : 0;
+export function giftReady() { return me ? GIFTS.findIndex(([m], i) => !me!.gifts.got.includes(i) && giftSec() >= m * 60) : -1; }
+export const claimGift = async (i: number) => (await call('gift', { i })).got as number;
 export function journeyReady() { const l = me ? level(me.xp) : 0; return JOURNEY.findIndex(j => j.l <= l && !me!.journey.includes(j.l)); }
-export function claimJourney(i: number): string { const j = JOURNEY[i]; if (!me || !j || me.journey.includes(j.l) || level(me.xp) < j.l) return ''; me.journey.push(j.l); let t = ''; if (j.c) { me.credits += j.c; t = j.c + ' Mivo'; } if (j.i) { const [k, id] = j.i; if (owns(k, id)) { me.credits += 120; t = '120 Mivo'; } else { me.owned.push(k + ':' + id); t = CAT[k][id].name; } } if (j.r) { if (me.rides.includes(j.r)) { me.credits += 150; t = '150 Mivo'; } else { me.rides.push(j.r); t = RIDES[j.r].name; } } persist(); return t; }
-export function buyRide(id: number) { if (!me || me.rides.includes(id) || me.credits < RIDES[id].price) return false; me.credits -= RIDES[id].price; me.rides.push(id); persist(); return true; }
-let ps = 0; export function playTime(dt: number) { if (!me) return; if (me.gifts.day !== today()) checkDay(me); me.gifts.sec += dt; ps += dt; if (ps > 20) { ps = 0; persist(); } }
+export async function claimJourney(i: number): Promise<string> { const j = JOURNEY[i], r = await call('jour', { i: j.l }); return r.m ? r.m + ' Mivo' : j.i ? CAT[j.i[0]][j.i[1]].name : RIDES[j.r!].name; }
+export const claimMission = (k: string) => call('mis', { i: k });
 export const petLevel = (k: number) => Math.min(20, Math.floor(Math.sqrt((me?.petXp[k] || 0) / 25)) + 1);
 export function petProgress(k: number) { const x = me?.petXp[k] || 0, l = petLevel(k), a = 25 * (l - 1) ** 2, b = 25 * l * l; return l >= 20 ? 1 : (x - a) / (b - a); }

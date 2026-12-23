@@ -26,6 +26,8 @@ export const MAT = {
   rock: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true }),
   glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
 };
+/* painted lines lie flat on the ground, so they win over every ground layer */
+export const LINE = { std: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -40 }) };
 export type MatKey = keyof typeof MAT;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _c2 = new THREE.Color();
 export class Batch {
@@ -66,8 +68,10 @@ export function groundTex(kind: 'grass' | 'pave' | 'asphalt' | 'sand' | 'stone' 
 }
 /* world-space UV ground material so texture density never stretches */
 export function groundMat(kind: Parameters<typeof groundTex>[0], color: number, scale = 0.22, rough = 0.95) { const m = new THREE.MeshStandardMaterial({ map: groundTex(kind), color, roughness: rough }); m.userData.sc = scale; return m; }
+/* thin ground layers get their own depth bias, so paths and roads never flicker against the ground below them */
+const bias = (m: THREE.Material, y: number) => { if (y > 0.004) { const k = y > 0.3 ? 0.04 : y; m.polygonOffset = true; m.polygonOffsetFactor = -1 - k * 12; m.polygonOffsetUnits = -4 - k * 120; } };
 export function planarUV(g: THREE.BufferGeometry, sc: number) { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i) * sc; u[i * 2 + 1] = p.getZ(i) * sc; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; }
-export function ground(parent: THREE.Object3D, g: THREE.BufferGeometry, kind: Parameters<typeof groundTex>[0], color: number, y = 0, sc = 0.22) { const m = new THREE.Mesh(planarUV(g, sc), groundMat(kind, color)); m.position.y = y; m.receiveShadow = true; parent.add(m); return m; }
+export function ground(parent: THREE.Object3D, g: THREE.BufferGeometry, kind: Parameters<typeof groundTex>[0], color: number, y = 0, sc = 0.22) { const m = new THREE.Mesh(planarUV(g, sc), groundMat(kind, color)); bias(m.material as THREE.Material, y); m.position.y = y; m.receiveShadow = true; parent.add(m); return m; }
 export const flat = (g: THREE.BufferGeometry) => g.rotateX(-Math.PI / 2);
 /* wind-swayed instanced foliage */
 const windU = { uT: { value: 0 } }; export function windTick(t: number) { windU.uT.value = t; }
