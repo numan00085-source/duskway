@@ -24,6 +24,9 @@ const KEY = crypto.createHash('sha256').update((process.env.MVX_SECRET || TOK ||
 const mac = (s: string) => crypto.createHmac('sha256', KEY).update(s).digest('base64url');
 export const seal = (o: Omit<Tok, 'e'>) => { const s = Buffer.from(JSON.stringify({ ...o, e: Date.now() + 90 * 864e5 })).toString('base64url'); return s + '.' + mac(s); };
 export function open(k: unknown): Tok | null { if (typeof k !== 'string' || k.length > 600) return null; const [s, m] = k.split('.'); if (!s || !m) return null; const a = Buffer.from(m), b = Buffer.from(mac(s)); if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null; try { const o = JSON.parse(Buffer.from(s, 'base64url').toString()) as Tok; return o.e > Date.now() ? o : null; } catch { return null; } }
+/* short-lived signed note: "this Google account was checked", used while a new player picks a name */
+export const note = (g: string) => { const s = 'g.' + g + '.' + (Date.now() + 15 * 60000); return s + '.' + mac(s); };
+export function readNote(k: unknown): string | null { if (typeof k !== 'string' || k.length > 200) return null; const i = k.lastIndexOf('.'), s = k.slice(0, i), a = Buffer.from(k.slice(i + 1)), b = Buffer.from(mac(s)); if (i < 1 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null; const [t, g, e] = s.split('.'); return t === 'g' && +e > Date.now() ? g : null; }
 /* names that other players see */
 const BAD = /(f+u+c+k|s+h+i+t|b+i+t+c+h|n+i+g+g|c+u+n+t|f+a+g|r+a+p+e|p+o+r+n|s+e+x|d+i+c+k|p+u+s+s+y|w+h+o+r+e|n+a+z+i|h+i+t+l+e+r|k+k+k|a+n+a+l|c+o+c+k|s+l+u+t)/i;
 export const badName = (n: string) => BAD.test(n.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[_ ]/g, '')) || /\d{6,}/.test(n) || /(admin|moderator|mivoxera|duskway)/i.test(n);

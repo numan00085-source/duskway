@@ -95,6 +95,7 @@
     f.addEventListener('load',function(){setTimeout(fin,350)});setTimeout(fin,12000);
     p.appendChild(f);
     if(coarse)mobEnter(p)}});
+  if(/[?&]signed=1/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}var sb=document.querySelector('.player[data-src*="mivoxera"] [data-play]');if(sb)setTimeout(function(){sb.click()},300)}
   document.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){var p=document.querySelector('.player');
     if(coarse){if(!p.querySelector('iframe')){var pb=p.querySelector('[data-play]');if(pb){pb.click();return}}mobEnter(p);return}
     if(p.requestFullscreen)p.requestFullscreen()}});

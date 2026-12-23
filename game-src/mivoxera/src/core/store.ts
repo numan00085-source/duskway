@@ -4,7 +4,7 @@ import { post, setToken, token, ApiError } from './cloud';
 export { DAILY, GIFTS, JOURNEY, MISSION, MISSIONS, level }; export type { JR };
 export interface Tally { goals: number; tags: number; races: number; finds: number; best: Record<string, number>; got: Record<string, string[]> }
 export interface Account {
-  id: string; username: string; display: string; created: number; teen: boolean;
+  id: string; username: string; display: string; created: number; teen: boolean; google: boolean; pass: boolean;
   avatar: AvatarCfg; xp: number; credits: number; owned: string[]; presets: (AvatarCfg | null)[];
   obby: { best: Record<string, number>; runs: Record<string, number[]>; stars: number; done: number };
   missions: { day: string; claimed: string[]; stars: number; done: number; edits: number; jobs: number; blocks: number; treats: number; says: number; goals: number; tags: number; laps: number; finds: number };
@@ -15,7 +15,7 @@ export interface Account {
 }
 export interface Settings { gfx: 'low' | 'medium' | 'high'; sound: number; sens: number; online: boolean; voice: number }
 interface Wal { m: number; x: number; dl: string; ds: number; jr: number[]; own: string[]; rides: number[]; pm: number; t0: number; g: number[]; mi: string[]; day: string }
-interface Sess { k: string; id: string; n: string; u: string; t: number; c: number; w: Wal; d: Partial<Account> | null; rec?: string }
+interface Sess { k: string; id: string; n: string; u: string; t: number; c: number; g: number; p: number; w: Wal; d: Partial<Account> | null; rec?: string }
 const KM = 'mvx.me.v2', KT = 'mvx.settings.v1', KG = 'mvx.ghosts.v2';
 function lsGet<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } }
 function lsSet(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
@@ -25,7 +25,7 @@ export let me: Account | null = null; export let offline = false;
 export function levelProgress(xp: number) { const l = level(xp), a = 60 * (l - 1) ** 2, b = 60 * l * l; return (xp - a) / (b - a); }
 const day0 = () => ({ day: today(), claimed: [], stars: 0, done: 0, edits: 0, jobs: 0, blocks: 0, treats: 0, says: 0, goals: 0, tags: 0, laps: 0, finds: 0 });
 function fresh(): Account {
-  return { id: '', username: '', display: '', created: Date.now(), teen: false, avatar: { ...LOOKS[Math.floor(Math.random() * LOOKS.length)].cfg }, xp: 0, credits: 0, owned: [], presets: [null, null, null],
+  return { id: '', username: '', display: '', created: Date.now(), teen: false, google: false, pass: true, avatar: { ...LOOKS[Math.floor(Math.random() * LOOKS.length)].cfg }, xp: 0, credits: 0, owned: [], presets: [null, null, null],
     obby: { best: {}, runs: {}, stars: 0, done: 0 }, missions: day0(), achievements: [], favorites: [], recent: [], ghosts: {}, city: { found: [], jobs: 0, best: 0 }, builds: [null, null, null], hubStars: '',
     daily: { last: '', streak: 0 }, gifts: { t0: Date.now(), got: [] }, journey: [], ride: 1, rides: [0, 1], petXp: {}, petopia: { treats: 0, total: 0, bag: 0, paws: 0, zones: 1 }, tally: { goals: 0, tags: 0, races: 0, finds: 0, best: {}, got: {} }, newbie: true, look: 3, pm: 0, pend: { xp: 0, m: 0 } };
 }
@@ -36,10 +36,16 @@ function merge(d: Partial<Account> | null): Account { const a = fresh(); if (d) 
 let skew = 0; const dead = () => new Event('mvx-wallet');
 function wallet(w: Wal) { if (!me) return; me.credits = w.m + me.pend.m; me.xp = w.x + me.pend.xp; me.owned = w.own; me.rides = w.rides; me.daily = { last: w.dl, streak: w.ds }; me.journey = w.jr; me.gifts = { t0: w.t0 || Date.now(), got: w.g }; me.pm = w.pm; if (me.missions.day !== w.day) me.missions = { ...day0(), day: w.day }; me.missions.claimed = w.mi; for (const k of Object.keys(CAT) as CatKey[]) if (!owns(k, me.avatar[k])) me.avatar[k] = k === 'hair' ? 1 : 0; cache(); dispatchEvent(dead()); }
 const cache = () => { if (me) lsSet(KM, { ...me, ghosts: {} }); };
-function enter(s: Sess) { const old = lsGet<Account | null>(KM, null); setToken(s.k); me = merge(s.d); me.id = s.id; me.username = s.u; me.display = s.n; me.teen = !!s.t; me.created = s.c; if (old && old.id === s.id && old.pend) me.pend = old.pend; me.ghosts = lsGet<Record<string, Record<string, number[]>>>(KG, {})[s.id] || {}; offline = false; wallet(s.w); }
+function enter(s: Sess) { const old = lsGet<Account | null>(KM, null); setToken(s.k); me = merge(s.d); me.id = s.id; me.username = s.u; me.display = s.n; me.teen = !!s.t; me.google = !!s.g; me.pass = s.p !== 0; me.created = s.c; if (old && old.id === s.id && old.pend) me.pend = old.pend; me.ghosts = lsGet<Record<string, Record<string, number[]>>>(KG, {})[s.id] || {}; offline = false; wallet(s.w); }
 /* progress made before real accounts existed can move into the first account made on this device */
 function legacy() { const n = lsGet<string>('mvx.session.v1', ''), l = lsGet<Record<string, Partial<Account>>>('mvx.accounts.v1', {}), a = n && l[n.toLowerCase()]; if (!a) return null; const m = merge(a); m.newbie = true; for (const k of Object.keys(CAT) as CatKey[]) if (CAT[k][m.avatar[k]].price) m.avatar[k] = k === 'hair' ? 1 : 0; m.presets = [null, null, null]; return pack(m); }
-export async function register(u: string, n: string, p: string, teen: boolean) { const s = await post<Sess>('reg', { u, n, p, t: teen ? 1 : 0, d: legacy() }); enter(s); try { localStorage.removeItem('mvx.session.v1'); localStorage.removeItem('mvx.accounts.v1'); } catch { /* ignore */ } return s.rec!; }
+export async function register(u: string, n: string, p: string, teen: boolean) { const s = await post<Sess>('reg', { u, n, p, t: teen ? 1 : 0, d: legacy() }); enter(s); moved(); return s.rec!; }
+const moved = () => { try { localStorage.removeItem('mvx.session.v1'); localStorage.removeItem('mvx.accounts.v1'); } catch { /* ignore */ } };
+/* Google: returns '' when logged in, or a note that is needed to finish a new account */
+type GRes = Sess & { fresh?: number; tk?: string }; const gres = (s: GRes) => { if (s.fresh) return s.tk!; enter(s); return ''; };
+export const google = async (c: string) => gres(await post<GRes>('g', { c })); export const googleCode = async (x: string) => gres(await post<GRes>('gx', { x }));
+export async function googleNew(tk: string, n: string) { enter(await post<Sess>('greg', { tk, n, t: 1, d: legacy() })); moved(); }
+export async function googleLink(c: string) { await post('glink', { c }); if (me) { me.google = true; cache(); } } export async function googleUnlink() { await post('gun'); if (me) { me.google = false; cache(); } }
 export async function login(u: string, p: string) { enter(await post<Sess>('in', { u, p })); }
 export async function recover(u: string, c: string, p: string) { return (await post<{ rec: string }>('rec', { u, c, p })).rec; }
 export async function resume(): Promise<boolean> {
