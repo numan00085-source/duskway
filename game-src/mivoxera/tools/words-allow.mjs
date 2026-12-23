@@ -1,0 +1,2 @@
+import fs from 'fs';import {clean} from './f1.mjs';const pool=JSON.parse(fs.readFileSync('pool.json')),p='/home/claude/duskway/game-src/mivoxera/server/words.json',j=JSON.parse(fs.readFileSync(p));const t=Date.now();
+const ROOTOK=/(fuck|nigg|bitch|whore|pussy|porn|pizd|kurwa|хуи|хуе|хуя|пизд|чуд|bokachod|madarchod|siktir|orospu)/u;const a=pool.filter(x=>clean(x).hits&&!ROOTOK.test(x));j.a=[...a,'snigger','sniggers','niggardly','scunthorpe'];fs.writeFileSync(p,JSON.stringify(j));console.log('allowed',a.length,'of',pool.length,'ms',Date.now()-t,'bytes',fs.statSync(p).size);

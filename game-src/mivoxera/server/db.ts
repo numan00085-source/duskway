@@ -1,5 +1,5 @@
 /* Small Redis client over REST (the same free database that the like counter uses). MVX_MEM=1 keeps everything in memory for tests. */
-import crypto from 'node:crypto';
+import crypto from 'node:crypto'; import { isBad } from './filter';
 const URL_ = process.env.KV_REST_API_URL || '', TOK = process.env.KV_REST_API_TOKEN || '';
 type C = (string | number)[]; const G = globalThis as any, M: Map<string, any> = G.__mvM ||= new Map(), X: Map<string, number> = G.__mvX ||= new Map();
 function mem([op, k, ...a]: C): any {
@@ -9,7 +9,7 @@ function mem([op, k, ...a]: C): any {
     case 'SET': { if (v.includes('NX') && M.has(key)) return null; M.set(key, v[0]); const e = v.indexOf('EX'); e > 0 ? X.set(key, Date.now() + +v[e + 1] * 1000) : X.delete(key); return 'OK'; }
     case 'DEL': { let n = 0; for (const q of [key, ...v]) n += +M.delete(q); return n; } case 'INCR': { const n = +(M.get(key) || 0) + 1; M.set(key, String(n)); return n; } case 'EXPIRE': X.set(key, Date.now() + +v[0] * 1000); return 1;
     case 'HSET': { for (let i = 0; i < v.length; i += 2) h().set(v[i], v[i + 1]); return 1; } case 'HSETNX': if (h().has(v[0])) return 0; h().set(v[0], v[1]); return 1; case 'HGET': return h().get(v[0]) ?? null; case 'HDEL': { let n = 0; for (const q of v) n += +h().delete(q); return n; } case 'HGETALL': return [...h()].flat(); case 'HLEN': return h().size;
-    case 'HINCRBY': { const n = +(h().get(v[0]) || 0) + +v[1]; h().set(v[0], String(n)); return n; } case 'SADD': { const m = h(); let n = 0; for (const q of v) if (!m.has(q)) { m.set(q, '1'); n++; } return n; } case 'SISMEMBER': return +h().has(v[0]); case 'SMEMBERS': return [...h().keys()]; case 'SREM': { let n = 0; for (const q of v) n += +h().delete(q); return n; }
+    case 'HINCRBY': { const n = +(h().get(v[0]) || 0) + +v[1]; h().set(v[0], String(n)); return n; } case 'SADD': { const m = h(); let n = 0; for (const q of v) if (!m.has(q)) { m.set(q, '1'); n++; } return n; } case 'SCARD': return h().size; case 'SISMEMBER': return +h().has(v[0]); case 'SMEMBERS': return [...h().keys()]; case 'SREM': { let n = 0; for (const q of v) n += +h().delete(q); return n; }
   } throw new Error('mem ' + op);
 }
 export const MEM = !!process.env.MVX_MEM; export const ready = () => MEM || !!(URL_ && TOK);
@@ -29,6 +29,6 @@ export const note = (g: string) => { const s = 'g.' + g + '.' + (Date.now() + 15
 export function readNote(k: unknown): string | null { if (typeof k !== 'string' || k.length > 200) return null; const i = k.lastIndexOf('.'), s = k.slice(0, i), a = Buffer.from(k.slice(i + 1)), b = Buffer.from(mac(s)); if (i < 1 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null; const [t, g, e] = s.split('.'); return t === 'g' && +e > Date.now() ? g : null; }
 /* names that other players see */
 const BAD = /(f+u+c+k|s+h+i+t|b+i+t+c+h|n+i+g+g|c+u+n+t|f+a+g|r+a+p+e|p+o+r+n|s+e+x|d+i+c+k|p+u+s+s+y|w+h+o+r+e|n+a+z+i|h+i+t+l+e+r|k+k+k|a+n+a+l|c+o+c+k|s+l+u+t)/i;
-export const badName = (n: string) => BAD.test(n.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[_ ]/g, '')) || /\d{6,}/.test(n) || /(admin|moderator|mivoxera|duskway)/i.test(n);
+export const badName = (n: string) => isBad(n) || BAD.test(n.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[_ ]/g, '')) || /\d{6,}/.test(n) || /(admin|moderator|mivoxera|duskway)/i.test(n);
 export const tidy = (n: unknown) => String(n || '').replace(/[^A-Za-z0-9_ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 export const okOrigin = (o?: string) => { if (!o) return !process.env.VERCEL; try { const h = new URL(o).hostname; return h === 'duskway.vercel.app' || h === process.env.VERCEL_URL || h === process.env.VERCEL_PROJECT_PRODUCTION_URL || /^duskway[a-z0-9-]*\.vercel\.app$/.test(h) || (!process.env.VERCEL && /^(localhost|127\.0\.0\.1)$/.test(h)); } catch { return false; } };

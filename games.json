@@ -1020,22 +1020,22 @@
    ],
    [
     "Ride, emotes, photos",
-    "R to hop on your ride, V for the microphone, round buttons on the right side"
+    "R to hop on your ride, V for the microphone, Enter to chat, G to add the player next to you, round buttons on the right side"
    ]
   ],
   "faq": [
    ["What can I play in MIVOXERA?", "Seventeen worlds. Compete in Kickoff Stadium, Blaster Yard, Velocity Island, Sky Court, Color Drop, Lava Rise and Skybound Obby. Explore Nova City, Coral Bay, Frostpeak, Sunstone Canyon, Whisper Pines, Neon Heights and the Lunar Base. Raise pets in Petopia, build in Buildverse or relax on the Island."],
    ["Do I need an account?", "Yes, a free one. You choose a username and password, no email needed. You get a lasting player ID such as MVX-482K-917R and your progress follows you to every device."],
-   ["How do I add friends?", "Open Friends in the lobby and type a player ID. When both of you agree you can see where a friend plays, join with one tap and talk by voice."],
+   ["How do I add friends?", "Walk up to someone in a world and press G or tap Add friend, or type a player ID on the Friends page. When both of you agree you can see where a friend plays, join with one tap and talk by voice."],
    ["Is the multiplayer real?", "Yes. Player counts come from the live server. When a team or a race has empty places, computer players fill in, and their names always start with Bot."],
-   ["Is it safe for kids?", "There is no typing chat. Voice chat is off at first and works only between friends who are both 13 or older. You can hide or block any player."],
+   ["Is it safe for kids?", "Typing in the chat is for players of 13 or older, and bad words, links and phone numbers turn into stars. Younger players use ready-made phrases. Voice chat is off at first and works only between friends who are both 13 or older. You can hide, block or report any player."],
    ["What is Mivo?", "Mivo is the currency of MIVOXERA. You earn a little every day and spend it on characters, clothing, pets and rides. Buying Mivo is not open yet, and there are no random boxes."],
    ["Is it free?", "Yes, free in your browser with no download."]
   ],
   "thumb": "assets/games/mivoxera-thumb.jpg",
   "hero": "assets/games/mivoxera-hero.jpg",
   "embed": "embed/mivoxera/index.html",
-  "credits": "Created by Duskway.",
+  "credits": "Created by Duskway. The chat filter uses the open word list by LDNOOBW and contributors (CC BY 4.0).",
   "orient": "any"
  }
 ]

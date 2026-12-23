@@ -9,6 +9,7 @@ import { music } from './core/audio';
 import { Sky } from './game/sky';
 import { Net } from './game/net';
 import { grassLevel, clearLawns } from './game/kit';
+import { refreshSurfaces, goLite } from './game/surface';
 import { playIntro } from './ui/intro';
 import { openGate } from './ui/gate';
 import { createLoading } from './ui/loading';
@@ -25,12 +26,12 @@ interface Lv { px: number; sh: number; gr: number } const LV: Lv[] = [{ px: 3.4,
 const START = { low: 4, medium: 1, high: 0 } as const, QK = () => 'mvx.q.v2.' + S.settings.gfx; let lv = -1; const level = () => { if (lv < 0) { let v = NaN; try { v = parseInt(localStorage.getItem(QK()) || '', 10); } catch { /* ignore */ } lv = v >= 0 && v < LV.length ? v : START[S.settings.gfx]; } return lv; };
 const setLevel = (v: number) => { lv = v; try { localStorage.setItem(QK(), String(v)); } catch { /* ignore */ } grassLevel(LV[v].gr); resize(); };
 const pixels = () => { const a = Math.max(1, innerWidth * innerHeight), d = devicePixelRatio || 1; return Math.min(d > 1.6 ? d : 2, Math.max(a > 1.5e6 ? 0.85 : 1, Math.sqrt(LV[level()].px * 1e6 / a))); };
-const gfx = () => { const l = S.settings.gfx; return { shadows: l !== 'low', pr: pixels(), grass: l === 'low' ? 0 : l === 'medium' ? 9000 : 18000, bloom: l === 'high' }; };
+const gfx = () => { const l = S.settings.gfx; return { shadows: l !== 'low', pr: pixels(), grass: l === 'low' ? 0 : l === 'medium' ? 13000 : 26000, bloom: l === 'high' }; };
 let comp: EffectComposer | null = null; function resize() { renderer.setPixelRatio(gfx().pr); renderer.setSize(innerWidth, innerHeight, false); comp?.setPixelRatio(gfx().pr); comp?.setSize(innerWidth, innerHeight); } addEventListener('resize', resize); resize();
 const host = location.hostname, url = q.get('ws') && /^(localhost|127\.0\.0\.1)$/.test(host) ? q.get('ws')! : /^(localhost|127\.0\.0\.1)$/.test(host) ? '' : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/mvx/';
 const input = new Input(canvas, ui), net = new Net(url), voice = new Voice(net, toast); let world: World | null = null, last = performance.now(), busy = false, tm = 0;
 function toast(msg: string) { ui.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; ui.appendChild(t); clearTimeout(tm); tm = window.setTimeout(() => t.remove(), 3000); }
-const ctx: Ctx = { renderer, input, ui, net, voice, toast, gfx, go(w, o) { void load(w, o); },
+const ctx: Ctx = { renderer, input, ui, net, voice, toast, gfx, go(w, o) { void load(w, o); }, cam: () => world?.camera ?? null,
   /* draws one extra-sharp frame and hands it over as a picture */
   snap() { return new Promise((ok, no) => { if (!world) return no(new Error('no world')); const p = renderer.getPixelRatio(); renderer.setPixelRatio(Math.min(3, Math.max(2, 1600 / innerWidth))); renderer.setSize(innerWidth, innerHeight, false); renderer.shadowMap.needsUpdate = true; renderer.render(world.scene, world.camera); canvas.toBlob(b => { renderer.setPixelRatio(p); renderer.setSize(innerWidth, innerHeight, false); b ? ok(URL.createObjectURL(b)) : no(new Error('blob')); }, 'image/png'); }); } };
 const NAME = (w: WorldId) => WORLDS.find(x => x.id === w)?.name || 'Lobby';
@@ -40,7 +41,7 @@ function dispose(s: THREE.Scene) { s.traverse(o => { const m = o as THREE.Mesh; 
 async function load(w: WorldId, opt?: string, quiet = false) {
   if (busy) return; busy = true; const gt = openGate(ui, w, NAME(w), quiet || w === 'lobby'); await gt.open();
   try {
-    const make = await MAKE[w](); const old = world; world = null; old?.exit(); net.on = {}; input.noJump = false; input.grab = w !== 'lobby' && w !== 'build'; if (!input.grab && document.pointerLockElement) document.exitPointerLock(); if (old) dispose(old.scene); lv = -1; clearLawns(); grassLevel(LV[level()].gr); resize(); renderer.shadowMap.enabled = gfx().shadows; Sky.hdr = gfx().bloom; world = make(ctx, opt);
+    const make = await MAKE[w](); const old = world; world = null; old?.exit(); net.on = {}; input.noJump = false; input.grab = w !== 'lobby' && w !== 'build'; input.tipY = w === 'hub' ? 84 : 18; if (!input.grab && document.pointerLockElement) document.exitPointerLock(); if (old) dispose(old.scene); refreshSurfaces(); lv = -1; clearLawns(); grassLevel(LV[level()].gr); resize(); renderer.shadowMap.enabled = gfx().shadows; Sky.hdr = gfx().bloom; world = make(ctx, opt);
     comp = null; if (gfx().bloom) { comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(new RenderPass(world.scene, world.camera)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.28, 0.6, 0.95)); comp.addPass(new OutputPass()); resize(); }
     world.room ? net.enter(world.room, world.scene) : net.leave(); world.update(0.016); renderer.shadowMap.needsUpdate = true; renderer.render(world.scene, world.camera); music(TUNE[w] || 'build'); if (w !== 'lobby') Fr.setAt(w === 'obby' ? 'obby-' + (opt || 'easy') : w); (window as unknown as { __mvx: unknown }).__mvx = { ctx, setLevel, level, net, voice, Fr, get world() { return world; }, S, renderer };
   } catch (e) { console.error(e); gt.fail(); busy = false; return; }
@@ -52,7 +53,7 @@ let slow = 0, frames = 0, warm = 0, fc = 0, good = 0, top = 0; /* once a level w
 function loop() {
   requestAnimationFrame(loop); if (document.hidden) return; const n = performance.now(), raw = (n - last) / 1000, dt = Math.min(0.1, raw); last = n; if (!world) return; world.update(dt); input.frame(); const me2 = world.self ? world.self() : null; net.tick(dt, me2); if (me2) voice.tick(me2.x, me2.z); if (!world) return;
   renderer.shadowMap.needsUpdate = fc++ % LV[level()].sh === 0; comp ? comp.render(dt) : renderer.render(world.scene, world.camera);
-  if (n - warm > 2500 && raw < 0.5) { slow += raw; if (++frames === 60) { const f = 60 / slow; if (f < 38 && lv < LV.length - 1) { good = 0; top = Math.max(top, lv + 1); setLevel(lv + (f < 22 && lv < LV.length - 2 ? 2 : 1)); warm = n; } else if (f > 56 && lv > top) { if (++good > 12) { good = 0; setLevel(lv - 1); warm = n; } } else good = 0; slow = frames = 0; } }
+  if (n - warm > 2500 && raw < 0.5) { slow += raw; if (++frames === 60) { const f = 60 / slow; if (f < 38 && lv < LV.length - 1) { good = 0; top = Math.max(top, lv + 1); setLevel(lv + (f < 22 && lv < LV.length - 2 ? 2 : 1)); warm = n; if (lv >= 4) goLite(); } else if (f > 56 && lv > top) { if (++good > 12) { good = 0; setLevel(lv - 1); warm = n; } } else good = 0; slow = frames = 0; } }
 }
 async function boot() {
   if (!q.has('nointro')) await playIntro(ui); const L = createLoading(ui, renderer), nap = (ms: number) => new Promise(r => setTimeout(r, q.has('fast') ? 30 : ms));

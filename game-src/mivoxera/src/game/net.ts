@@ -14,10 +14,11 @@ export interface SelfState { x: number; y: number; z: number; f: number; a: ASta
 type Ev = { g: (d: number[], from: number) => void; act: (id: number, k: number, d: number[]) => void; sig: (id: number, d: string) => void; vc: (id: number, v: number) => void; join: (id: number) => void; left: (id: number) => void; race: (at: number, by: string) => void; fin: (id: number, n: string, ms: number) => void; change: () => void };
 /* Real multiplayer client. If the server cannot be reached everything keeps working solo and the UI says so. */
 export class Net {
-  status: 'off' | 'connecting' | 'online' = 'off'; reason = ''; id = 0; remotes = new Map<number, Remote>(); counts: Record<string, number> = {}; room = ''; offset = 0; talking = false; on: Partial<Ev> = {}; voice: Partial<Ev> = {}; makeVehicle: ((v: number) => THREE.Object3D) | null = null; private ws: WebSocket | null = null; private scene: THREE.Scene | null = null; private delay = 1200; private acc = 0; private last = ''; private keep = 0; private want = ''; private tm = 0; private idleAt = performance.now(); private blocked = new Set<string>(); private hideAt = 0; private fails = 0; private force = false;
+  status: 'off' | 'connecting' | 'online' = 'off'; reason = ''; id = 0; remotes = new Map<number, Remote>(); counts: Record<string, number> = {}; room = ''; offset = 0; talking = false; on: Partial<Ev> = {}; voice: Partial<Ev> = {}; soc: { chat?: (id: number, n: string, x: string, u: string) => void; no?: (why: string) => void; fq?: () => void } = {}; makeVehicle: ((v: number) => THREE.Object3D) | null = null; private ws: WebSocket | null = null; private scene: THREE.Scene | null = null; private delay = 1200; private acc = 0; private last = ''; private keep = 0; private want = ''; private tm = 0; private idleAt = performance.now(); private blocked = new Set<string>(); private hideAt = 0; private fails = 0; private force = false;
   constructor(private url: string) {
     try { (JSON.parse(localStorage.getItem('mvx.hidden.v1') || '[]') as string[]).forEach(x => this.blocked.add(x)); } catch { /* ignore */ }
     for (const e of ['pointerdown', 'keydown', 'touchstart']) addEventListener(e, () => { this.idleAt = performance.now(); if (this.want && this.status === 'off' && this.reason === 'idle') this.open(); }, { passive: true });
+    /* a friend request to someone in this world arrives at once */ addEventListener('mvx-fq', e => { const u = (e as CustomEvent<string>).detail; this.remotes.forEach(r => { if (r.uid === u) this.tx({ t: 'fq', to: r.id }); }); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.hideAt = window.setTimeout(() => this.drop('idle'), 30000); else { clearTimeout(this.hideAt); if (this.want && this.status === 'off') this.open(); } });
   }
   now() { return Date.now() + this.offset; }
@@ -33,7 +34,7 @@ export class Net {
   }
   private tx(o: unknown) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(o)); }
   private join() { if (this.want && S.me) this.tx({ t: 'join', room: this.want, n: S.me.display, k: token, av: packAv(S.me.avatar) }); }
-  sendAvatar() { if (S.me) this.tx({ t: 'av', av: packAv(S.me.avatar) }); } race() { this.tx({ t: 'race' }); } go() { this.tx({ t: 'go' }); } fin() { this.tx({ t: 'fin' }); } say(i: number) { this.tx({ t: 'say', i }); }
+  sendAvatar() { if (S.me) this.tx({ t: 'av', av: packAv(S.me.avatar) }); } race() { this.tx({ t: 'race' }); } go() { this.tx({ t: 'go' }); } fin() { this.tx({ t: 'fin' }); } say(i: number) { this.tx({ t: 'say', i }); } chat(x: string) { this.idleAt = performance.now(); this.tx({ t: 'chat', x }); } report(to: number) { this.tx({ t: 'rep', to }); }
   private add(o: { id: number; n: string; av: number[]; s: number[] | null; u?: string; vc?: number }) { if (!this.scene || o.id === this.id || this.remotes.has(o.id)) return; const cfg = unpackAv(o.av), av = new Avatar(cfg, o.n, false, 512), crew = new Crew(this.scene); crew.set(cfg.pet, cfg.trail); const r: Remote = { id: o.id, name: o.n, av, buf: [], hidden: this.blocked.has(o.n), vid: 0, cfg, gap: 100, crew, uid: o.u || '', vc: o.vc || 0, m: 0 }; av.root.visible = false; this.scene.add(av.root); this.remotes.set(o.id, r); if (o.s) this.push(r, o.s); }
   private push(r: Remote, s: number[]) { const lt = r.buf[r.buf.length - 1]?.t; if (lt) { const d = performance.now() - lt; if (d < 700) r.gap += (d - r.gap) * 0.15; } r.buf.push({ t: performance.now(), x: s[0], y: s[1], z: s[2], f: s[3], a: s[4], v: s[5] }); r.m = s[6] || 0; r.av.aim = !!(r.m & 1); if (r.buf.length > 20) r.buf.shift(); }
   private rm(id: number) { const r = this.remotes.get(id); if (!r) return; r.av.dispose(); r.crew.dispose(); r.veh?.removeFromParent(); this.remotes.delete(id); this.on.left?.(id); this.voice.left?.(id); }
@@ -48,6 +49,7 @@ export class Net {
     else if (m.t === 'w') { for (const q of m.w) { const r = this.remotes.get(q[0]); if (r) this.push(r, q.slice(1)); } }
     else if (m.t === 'av') { const r = this.remotes.get(m.id); if (r) { r.cfg = unpackAv(m.av); r.av.setCfg(r.cfg); r.crew.set(r.cfg.pet, r.cfg.trail); } }
     else if (m.t === 'say') { const r = this.remotes.get(m.id); if (r && !r.hidden && SAYS[m.i]) r.av.say(SAYS[m.i]); }
+    else if (m.t === 'chat') this.soc.chat?.(m.id, String(m.n), String(m.x), String(m.u || '')); else if (m.t === 'cno') this.soc.no?.(m.w); else if (m.t === 'fq') this.soc.fq?.();
     else if (m.t === 'g') this.on.g?.(m.d, m.id); else if (m.t === 'act') this.on.act?.(m.id, m.k, m.d); else if (m.t === 'sig') this.voice.sig?.(m.id, m.d); else if (m.t === 'vc') { const r = this.remotes.get(m.id); if (r) r.vc = m.v; this.voice.vc?.(m.id, m.v); }
     else if (m.t === 'fix') { this.force = true; this.last = ''; } else if (m.t === 'race') this.on.race?.(m.at - this.offset, m.by); else if (m.t === 'fin') this.on.fin?.(m.id, m.n, m.ms); else if (m.t === 'pong') { this.counts = m.n; this.on.change?.(); }
   }

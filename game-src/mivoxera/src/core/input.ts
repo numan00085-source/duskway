@@ -1,7 +1,7 @@
 import { settings } from './store';
 export class Input {
   /* true in worlds where one click captures the mouse, so that moving it turns the camera */
-  grab = false; private el!: HTMLElement; private tip!: HTMLElement; private shown = 0; private wasL = false; private mouse = matchMedia('(any-pointer: fine)').matches;
+  grab = false; tipY = 18; private el!: HTMLElement; private tip!: HTMLElement; private shown = 0; private wasL = false; private mouse = matchMedia('(any-pointer: fine)').matches;
   keys = new Set<string>(); mx = 0; mz = 0; jump = false; interact = false; yawD = 0; pitchD = 0; fire = false; private aiming = false; enabled = true; touch = false;
   private joy: { id: number; ox: number; oy: number } | null = null; private cam: { id: number; x: number; y: number } | null = null; private drag = false; private lx = 0; private ly = 0;
   constructor(el: HTMLElement, private ui: HTMLElement) {
@@ -28,7 +28,7 @@ export class Input {
   get held() { return document.pointerLockElement === this.el; }
   private lockAt = 0; private lock() { this.lockAt = performance.now(); try { void (this.el.requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined); } catch { /* no pointer lock here: holding and dragging still works */ } }
   /* a short line at the bottom that says how the mouse works right now */
-  private hint() { const h = this.held, now = performance.now(); if (h && !this.enabled) document.exitPointerLock(); if (h !== this.wasL) { this.wasL = h; if (h) { this.shown = now; this.drag = false; } } const on = this.mouse && !this.touch && this.enabled && (this.grab || this.aiming), t = !on ? '' : h ? (now - this.shown < 3500 ? 'Press <b>C</b> to get the cursor back' : '') : settings.grab || this.aiming ? '<b>Click</b> the world, then move the mouse to look around' : '<b>Hold</b> the mouse button and drag to look around'; if (this.tip.dataset.t !== t) { this.tip.dataset.t = t; if (t) this.tip.innerHTML = t; this.tip.classList.toggle('on', !!t); } }
+  private hint() { const h = this.held, now = performance.now(); if (h && !this.enabled) document.exitPointerLock(); if (h !== this.wasL) { this.wasL = h; if (h) { this.shown = now; this.drag = false; } } const on = this.mouse && !this.touch && this.enabled && this.grab && !this.aiming, t = !on ? '' : h ? (now - this.shown < 3500 ? 'Press <b>C</b> to get the cursor back' : '') : settings.grab || this.aiming ? '<b>Click</b> the world, then move the mouse to look around' : '<b>Hold</b> the mouse button and drag to look around'; if (this.tip.dataset.t !== t) { this.tip.dataset.t = t; if (t) { this.tip.innerHTML = t; this.tip.style.bottom = this.tipY + 'px'; } this.tip.classList.toggle('on', !!t); } }
   zoomD = 0; private jb!: HTMLElement; private ib!: HTMLElement; private jr!: HTMLElement; private jk!: HTMLElement;
   private mkTouchUI() {
     const d = document.createElement('div'); d.id = 'touchui'; d.style.cssText = 'display:none;position:fixed;inset:0;pointer-events:none;z-index:5';
@@ -45,6 +45,7 @@ export class Input {
   private moveJoy(dx: number, dy: number) { this.jk.style.left = 35 + dx * 35 + 'px'; this.jk.style.top = 35 + dy * 35 + 'px'; }
   private hideJoy() { this.jr.style.display = 'none'; }
   /* shooter controls: the mouse is captured and the left button fires */
+  get aims() { return this.aiming; }
   aim(on: boolean) { this.aiming = on; this.fire = false; if (!on && !this.grab && document.pointerLockElement) document.exitPointerLock(); }
   axis() {
     if (!this.enabled) return { x: 0, z: 0 };

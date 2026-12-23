@@ -13,5 +13,5 @@ export async function poll() {
 export function start() { clearInterval(timer); fresh = Date.now(); void poll(); timer = window.setInterval(() => { if (!document.hidden) void poll(); }, 90000); }
 export function setAt(w: string) { if (F.at === w) return; F.at = w; if (F.ready) void poll(); }
 const op = async (o: string, id: string) => { const r = await post<{ f: Rel }>('fr', { op: o, id }); if (r.f) F.rel[id] = r.f; else delete F.rel[id]; if (!F.cards[id]) await poll(); say('change'); return r.f; };
-export const add = (id: string) => op('add', id), accept = (id: string) => op('ok', id), remove = (id: string) => op('del', id), block = (id: string) => op('block', id);
+export const add = (id: string) => op('add', id).then(f => { dispatchEvent(new CustomEvent('mvx-fq', { detail: id })); return f; }), accept = (id: string) => op('ok', id), remove = (id: string) => op('del', id), block = (id: string) => op('block', id);
 export async function find(q: string) { const r = await post<{ c: Card; f: Rel; on: string | null; me: boolean }>('find', { q }); F.cards[r.c.i] = r.c; return r; }

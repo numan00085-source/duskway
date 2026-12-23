@@ -1,6 +1,7 @@
 /* MIVOXERA realtime server. Bundled to /api/mvx.js and served by Vercel Functions (Fluid compute WebSockets).
-   Holds rooms in memory of one function instance. No chat, no message text, no personal data: only display name, avatar numbers, position and emote. */
-const http = require('http'); const { WebSocketServer, WebSocket } = require('ws'); const { open, db, ready } = require('./db.ts');
+   Holds rooms in memory of one function instance. It passes on display name, avatar numbers, position, emotes and typed chat between players of 13 or older.
+   Every chat line goes through the word filter first. Chat text is never stored. */
+const http = require('http'); const { WebSocketServer, WebSocket } = require('ws'); const { open, db, ready } = require('./db.ts'); const { clean, isBad } = require('./filter.ts');
 const ROOMS = { hub: 24, petopia: 20, 'obby-easy': 16, 'obby-medium': 16, 'obby-hard': 16, city: 24, kick: 10, blast: 12, race: 10, frost: 16, coral: 16, pines: 16, neon: 16, canyon: 16, lava: 16, hoops: 12, tiles: 16, moon: 16, test: 4 };
 const VMAX = { hub: 24, petopia: 24, 'obby-easy': 20, 'obby-medium': 20, 'obby-hard': 20, city: 45, kick: 22, blast: 24, race: 62, frost: 50, coral: 40, pines: 26, neon: 40, canyon: 55, lava: 24, hoops: 22, tiles: 22, moon: 30, test: 20 };
 const MINRUN = { 'obby-easy': 20000, 'obby-medium': 35000, 'obby-hard': 50000 };
@@ -8,7 +9,7 @@ const LIMS = [8, 15, 10, 11, 19, 16, 7, 16, 18, 16, 12, 16, 16, 3, 8, 12, 6, 5, 
 const SAYS = 16; // quick phrases are numbers, never free text
 const BAD = /(f+u+c+k|s+h+i+t|b+i+t+c+h|n+i+g+g|c+u+n+t|f+a+g|r+a+p+e|p+o+r+n|s+e+x|d+i+c+k|p+u+s+s+y|w+h+o+r+e|n+a+z+i|h+i+t+l+e+r|k+k+k)/i;
 const rooms = new Map(), BASE = Math.floor(Math.random() * 2 ** 30) * 65536; let nid = 1;
-const cleanName = (n, id) => { n = String(n || '').replace(/[^A-Za-z0-9_ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18); const leet = n.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[_ ]/g, ''); return n.length < 2 || BAD.test(leet) || /\d{6,}/.test(n) ? 'Explorer ' + (100 + id % 899) : n; };
+const cleanName = (n, id) => { n = String(n || '').replace(/[^A-Za-z0-9_ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18); const leet = n.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[_ ]/g, ''); return n.length < 2 || BAD.test(leet) || isBad(n) || /\d{6,}/.test(n) ? 'Explorer ' + (100 + id % 899) : n; };
 const cleanAv = a => { if (Array.isArray(a) && a.length === 14) a = a.concat([0, 0, 0, 0, 0, 0]); return cleanAv2(a); };
 const cleanAv2 = a => Array.isArray(a) && a.length === LIMS.length && a.every((v, i) => Number.isInteger(v) && v >= 0 && v < LIMS[i]) ? a : null;
 const num = (v, m) => typeof v === 'number' && isFinite(v) && Math.abs(v) < m;
@@ -32,11 +33,28 @@ function hear(txt) {
   if (o.k === 'hello') { if (rooms.size) say({ k: 'ros', l: roster() }); } else if (o.k === 'ros') { const ids = new Set(o.l.map(x => x.id)); for (const q of [...far.values()]) if (q.i === o.i && !ids.has(q.id)) farDel(q.id); o.l.forEach(x => farAdd(o.i, x)); }
   else if (o.k === 'in') farAdd(o.i, o); else if (o.k === 'out') farDel(o.id); else if (o.k === 'av') { const q = far.get(o.id); if (q) { q.av = o.av; const r = here(q.key); if (r) cast(r, { t: 'av', id: o.id, av: o.av }); } }
   else if (o.k === 'say') { const r = here(o.key); if (r) cast(r, { t: 'say', id: o.id, i: o.n }); }
+  else if (o.k === 'chat') { const r = here(o.key); if (r) talk(r, { t: 'chat', id: o.id, n: o.n, x: o.x, u: o.u }, null); } else if (o.k === 'fq') { const r = here(o.key), c = r && r.c.get(o.to); if (c) send(c.ws, { t: 'fq', id: o.id }); }
   else if (o.k === 'mv') for (const [key, l] of o.m) { const r = here(key); for (const w of l) { const q = far.get(w[0]); if (q) q.s = w.slice(1); } if (r) cast(r, { t: 'w', w: l }); }
   else if (o.k === 'race') { const r = here(o.key); if (r) { r.race = Date.now(); for (const x of r.c.values()) x.run = o.at; cast(r, { t: 'race', at: o.at, by: o.by }); } } else if (o.k === 'fin') { const r = here(o.key); if (r) cast(r, { t: 'fin', id: o.id, n: o.n, ms: o.ms }); }
   else if (o.k === 'g') { const r = here(o.key); if (r) cast(r, { t: 'g', d: o.d, id: o.id }); } else if (o.k === 'act') { const r = here(o.key); if (r) { const m = { t: 'act', id: o.id, k: o.n, d: o.d }; if (o.to) { const c = r.c.get(o.to); if (c) send(c.ws, m); } else cast(r, m); } }
   else if (o.k === 'vc') { const q = far.get(o.id); if (q) { q.vc = o.v; const r = here(q.key); if (r) cast(r, { t: 'vc', id: o.id, v: o.v }); } } else if (o.k === 'sig') { const r = here(o.key), c = r && r.c.get(o.to); if (c && c.teen && c.vc) send(c.ws, { t: 'sig', id: o.id, d: o.d }); }
   if (fresh && o.k !== 'ros' && o.k !== 'hello' && o.k !== 'bye') say({ k: 'hello' }); if (o.k === 'bye') { seen.delete(o.i); for (const q of [...far.values()]) if (q.i === o.i) farDel(q.id); }
+}
+/* typed chat reaches only players of 13 or older */
+function talk(r, o, not) { const s = JSON.stringify(o); for (const c of r.c.values()) if (c !== not && c.teen) send(c.ws, s); }
+async function mutedTill(c) { if (c.mt === undefined) { c.mt = 0; try { if (ready() && c.uid) c.mt = +(await db(['GET', 'mvx:mute:' + c.uid]))[0] || 0; } catch { /* database away */ } } return c.mt; }
+async function chat(c, r, m, now) {
+  if (!c.teen || !c.uid || typeof m.x !== 'string') return; const raw = m.x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); if (!raw) return; const no = w => send(c.ws, { t: 'cno', w });
+  c.ct = Math.min(4, (c.ct ?? 4) + (now - (c.cl || now)) / 1800); c.cl = now; if (c.ct < 1) return no('slow'); c.ct--; if (raw.toLowerCase() === c.lastX && now - c.lastT < 20000) return no('same'); c.lastX = raw.toLowerCase(); c.lastT = now;
+  const till = await mutedTill(c); if (till > now) return no('mute'); if (c.room !== r) return; let q; try { q = clean(raw); } catch { return; } const x = q.text;
+  /* a player who keeps swearing gets a short break */
+  if (q.hits) { c.bad = (c.bad || []).filter(t => now - t < 120000); c.bad.push(now); if (c.bad.length >= 6) { c.bad = []; c.mt = now + 300000; no('break'); if (ready()) db(['SET', 'mvx:mute:' + c.uid, c.mt, 'EX', 300]).catch(() => {}); } }
+  c.said = now; talk(r, { t: 'chat', id: c.id, n: c.name, x, u: c.uid }, null); say({ k: 'chat', key: r.key, id: c.id, n: c.name, x, u: c.uid });
+}
+/* three different players reporting the same person within a day switch that person's chat off for a day; only player IDs are kept, never the text */
+async function report(c, r, m, now) {
+  if (!c.uid || !Number.isInteger(m.to) || now - (c.rpAt || 0) < 8000) return; const near = r.c.get(m.to), q = near || far.get(m.to); if (!q || !q.uid || q.uid === c.uid) return; c.rpAt = now; if (!ready()) return;
+  try { const k = 'mvx:rep:' + q.uid, [, , n] = await db(['SADD', k, c.uid], ['EXPIRE', k, 86400], ['SCARD', k]); if (n >= 3) { const t = now + 86400000; await db(['SET', 'mvx:mute:' + q.uid, t, 'EX', 86400], ['DEL', k]); if (near) { near.mt = t; send(near.ws, { t: 'cno', w: 'mute' }); } } } catch { /* database away */ }
 }
 function relayUp() {
   clearTimeout(idleT); if (!RURL || subC) return; const Redis = require('ioredis'), opt = { maxRetriesPerRequest: 2, connectTimeout: 5000, enableReadyCheck: false }; pubC = new Redis(RURL, opt); subC = new Redis(RURL, opt); pubC.on('error', () => {}); subC.on('error', () => {}); subC.on('message', (_c, t) => hear(t));
@@ -72,7 +90,7 @@ wss.on('connection', (ws, req) => {
   ws.on('message', d => {
     const now = Date.now(); c.tok = Math.min(70, c.tok + (now - c.last) * 0.042); c.last = now; if (--c.tok < 0) { if (c.tok < -80) ws.close(1008, 'rate'); return; }
     let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return; c.seen = now;
-    if (m.t === 'join') { if (!Object.prototype.hasOwnProperty.call(ROOMS, m.room)) return; const av = cleanAv(m.av); if (!av) return; const k = open(m.k); if (!k && process.env.VERCEL && m.room !== 'test') return ws.close(1008, 'login'); c.av = av; c.uid = k ? k.u : ''; c.teen = !!(k && k.t); c.vc = 0; c.name = k ? k.n : cleanName(m.n, c.id); if (k) for (const r of rooms.values()) for (const o of [...r.c.values()]) if (o !== c && o.uid === k.u) o.ws.close(4001, 'elsewhere'); return join(c, m.room); }
+    if (m.t === 'join') { if (!Object.prototype.hasOwnProperty.call(ROOMS, m.room)) return; const av = cleanAv(m.av); if (!av) return; const k = open(m.k); if (!k && process.env.VERCEL && m.room !== 'test') return ws.close(1008, 'login'); c.av = av; c.uid = k ? k.u : ''; c.teen = !!(k && k.t); c.vc = 0; if (c.muid !== c.uid) { c.muid = c.uid; c.mt = undefined; } c.name = k ? k.n : cleanName(m.n, c.id); if (k) for (const r of rooms.values()) for (const o of [...r.c.values()]) if (o !== c && o.uid === k.u) o.ws.close(4001, 'elsewhere'); return join(c, m.room); }
     if (m.t === 'ping') return send(ws, { t: 'pong', n: counts() });
     const r = c.room; if (!r) return;
     if (m.t === 's') { // [x,y,z,face,anim,vehicle,teleport]
@@ -85,6 +103,8 @@ wss.on('connection', (ws, req) => {
     else if (m.t === 'act') { if (!Number.isInteger(m.k) || m.k < 0 || m.k > 30 || !nums(m.d, 8)) return; const o = { t: 'act', id: c.id, k: m.k, d: m.d }; if (m.to) { const x = r.c.get(m.to); if (x) return send(x.ws, o); if (far.has(m.to)) say({ k: 'act', key: r.key, id: c.id, to: m.to, n: m.k, d: m.d }); } else { cast(r, o, c); if (farIn(r.key).length) say({ k: 'act', key: r.key, id: c.id, n: m.k, d: m.d }); } }
     else if (m.t === 'vc') { if (!c.teen) return; c.vc = m.v ? 1 : 0; cast(r, { t: 'vc', id: c.id, v: c.vc }, c); say({ k: 'vc', id: c.id, v: c.vc }); }
     else if (m.t === 'sig') void signal(c, r, m);
+    else if (m.t === 'chat') void chat(c, r, m, now); else if (m.t === 'rep') void report(c, r, m, now);
+    else if (m.t === 'fq') { if (!c.uid || !Number.isInteger(m.to) || now - (c.fqAt || 0) < 1500) return; c.fqAt = now; const x = r.c.get(m.to); if (x) send(x.ws, { t: 'fq', id: c.id }); else if (far.has(m.to)) say({ k: 'fq', key: r.key, id: c.id, to: m.to }); }
     else if (m.t === 'race' && MINRUN[r.type]) { if (now - r.race < 25000) return; r.race = now; for (const x of r.c.values()) x.run = now + 5000; cast(r, { t: 'race', at: now + 5000, by: c.name }); say({ k: 'race', key: r.key, at: now + 5000, by: c.name }); }
     else if (m.t === 'go' && MINRUN[r.type]) { if (c.run < now) c.run = now; }
     else if (m.t === 'fin' && MINRUN[r.type] && c.run) { const ms = now - c.run; c.run = 0; if (ms >= MINRUN[r.type]) { cast(r, { t: 'fin', id: c.id, n: c.name, ms }); say({ k: 'fin', key: r.key, id: c.id, n: c.name, ms }); } }
