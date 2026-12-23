@@ -9,7 +9,7 @@ function mem([op, k, ...a]: C): any {
     case 'SET': { if (v.includes('NX') && M.has(key)) return null; M.set(key, v[0]); const e = v.indexOf('EX'); e > 0 ? X.set(key, Date.now() + +v[e + 1] * 1000) : X.delete(key); return 'OK'; }
     case 'DEL': { let n = 0; for (const q of [key, ...v]) n += +M.delete(q); return n; } case 'INCR': { const n = +(M.get(key) || 0) + 1; M.set(key, String(n)); return n; } case 'EXPIRE': X.set(key, Date.now() + +v[0] * 1000); return 1;
     case 'HSET': { for (let i = 0; i < v.length; i += 2) h().set(v[i], v[i + 1]); return 1; } case 'HSETNX': if (h().has(v[0])) return 0; h().set(v[0], v[1]); return 1; case 'HGET': return h().get(v[0]) ?? null; case 'HDEL': { let n = 0; for (const q of v) n += +h().delete(q); return n; } case 'HGETALL': return [...h()].flat(); case 'HLEN': return h().size;
-    case 'HINCRBY': { const n = +(h().get(v[0]) || 0) + +v[1]; h().set(v[0], String(n)); return n; } case 'SADD': { const m = h(); let n = 0; for (const q of v) if (!m.has(q)) { m.set(q, '1'); n++; } return n; } case 'SMEMBERS': return [...h().keys()]; case 'SREM': { let n = 0; for (const q of v) n += +h().delete(q); return n; }
+    case 'HINCRBY': { const n = +(h().get(v[0]) || 0) + +v[1]; h().set(v[0], String(n)); return n; } case 'SADD': { const m = h(); let n = 0; for (const q of v) if (!m.has(q)) { m.set(q, '1'); n++; } return n; } case 'SISMEMBER': return +h().has(v[0]); case 'SMEMBERS': return [...h().keys()]; case 'SREM': { let n = 0; for (const q of v) n += +h().delete(q); return n; }
   } throw new Error('mem ' + op);
 }
 export const MEM = !!process.env.MVX_MEM; export const ready = () => MEM || !!(URL_ && TOK);
