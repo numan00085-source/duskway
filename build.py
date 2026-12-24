@@ -4,7 +4,7 @@ Add a game: put its files in embed/<slug>/ (entry index.html), add an entry to g
 games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],controls[[a,b]],faq[[q,a]],credits}"""
 import re, json, os, html, datetime, shutil, sys
 CFG = json.load(open("site-config.json"))
-SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskway.vercel.app").rstrip("/"),
+SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskwaygames.com").rstrip("/"),
             tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
 CATS = [("simulator","Simulator","simulator"),("car","Car & Racing","car"),("bike","Bike & Moto","bike"),("flying","Flying","flying"),
         ("sports","Sports","sports"),("action","Action","action"),("puzzle","Puzzle","puzzle"),("strategy","Strategy","strategy"),
@@ -304,7 +304,7 @@ if GID:
 try{var q=new URLSearchParams(location.search).get('back');if(q&&ok.test(q))localStorage.setItem(K,q);var s=localStorage.getItem(K);if(s&&ok.test(s))back=s}catch(e){}
 document.getElementById('k').href=back;
 if(h){try{localStorage.setItem('mvx.gx.v1',h[1]+'|'+Date.now());localStorage.removeItem(K)}catch(e){}document.getElementById('m').textContent='Taking you back to the game';location.replace(back+'?signed=1');return}
-var g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';g.onload=function(){google.accounts.id.initialize({client_id:'@@ID@@',ux_mode:'redirect',login_uri:'@@URL@@/api/mvxa/'});google.accounts.id.renderButton(document.getElementById('b'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'en',width:280})};g.onerror=function(){document.getElementById('m').textContent='Google sign-in could not load. Check your internet, or go back and use a username.'};document.head.appendChild(g)})();
+var g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';g.onload=function(){google.accounts.id.initialize({client_id:'@@ID@@',ux_mode:'redirect',login_uri:location.origin+'/api/mvxa/'});google.accounts.id.renderButton(document.getElementById('b'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'en',width:280})};g.onerror=function(){document.getElementById('m').textContent='Google sign-in could not load. Check your internet, or go back and use a username.'};document.head.appendChild(g)})();
 </script></body></html>""".replace("@@ID@@",GID).replace("@@URL@@",SITE["url"]))
 elif os.path.isdir("signin"): shutil.rmtree("signin")
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSitemap: {SITE['url']}/sitemap.xml\n")

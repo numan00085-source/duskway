@@ -82,7 +82,7 @@ async function signal(c, r, m) {
   if (near) { if (near.teen) send(near.ws, { t: 'sig', id: c.id, d: m.d }); } else say({ k: 'sig', key: r.key, id: c.id, to: m.to, d: m.d });
 }
 const server = http.createServer(async (req, res) => { if (/[?&]selftest=1/.test(req.url)) { const r = await selftest(); res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); return res.end(JSON.stringify(r)); } const now = counts(); res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify({ ok: true, n: now, v: 1 })); });
-const okOrigin = o => { if (!o) return !process.env.VERCEL; try { const h = new URL(o).hostname; return h === 'duskway.vercel.app' || h === process.env.VERCEL_URL || h === process.env.VERCEL_PROJECT_PRODUCTION_URL || /^duskway[a-z0-9-]*\.vercel\.app$/.test(h) || (!process.env.VERCEL && /^(localhost|127\.0\.0\.1)$/.test(h)); } catch { return false; } };
+const okOrigin = o => { if (!o) return !process.env.VERCEL; try { const h = new URL(o).hostname; return h === 'duskwaygames.com' || h === 'www.duskwaygames.com' || h === 'duskway.vercel.app' || h === process.env.VERCEL_URL || h === process.env.VERCEL_PROJECT_PRODUCTION_URL || /^duskway[a-z0-9-]*\.vercel\.app$/.test(h) || (!process.env.VERCEL && /^(localhost|127\.0\.0\.1)$/.test(h)); } catch { return false; } };
 const wss = new WebSocketServer({ server, maxPayload: 9000 });
 wss.on('connection', (ws, req) => {
   if (!okOrigin(req.headers.origin) || wss.clients.size > 200) return ws.close(1008, 'refused');

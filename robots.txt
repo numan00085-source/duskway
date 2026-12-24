@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /embed/
 
-Sitemap: https://duskway.vercel.app/sitemap.xml
+Sitemap: https://duskwaygames.com/sitemap.xml
