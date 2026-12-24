@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Neon Breaker</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -56,11 +56,11 @@ function pattern(l){var rows=Math.min(ROWS,3+Math.floor((l+1)/2)),p=[],t=(l-1)%5
 function loadLevel(){G.bricks=pattern(G.level);G.balls=[];G.ps=[];G.parts=[];G.bullets=[];G.launched=false;G.wide=0;G.slow=0;G.pad.laser=0;G.pad.tw=90;G.combo=0;newBall();say('Level '+G.level)}
 function newBall(){G.balls=[{x:G.pad.x,y:H-48,vx:0,vy:0,r:7,stuck:true,trail:[]}];G.launched=false}
 function say(t){G.msg=t;G.msgT=1.4}
-function start(){G.level=1;G.score=0;G.lives=3;G.state='play';$('ovS').classList.remove('on');$('ovE').classList.remove('on');loadLevel();if(AC&&AC.state==='suspended')AC.resume()}
+function start(){G.rv=0;if(window.DWReward)DWReward.clear();G.level=1;G.score=0;G.lives=3;G.state='play';$('ovS').classList.remove('on');$('ovE').classList.remove('on');loadLevel();if(AC&&AC.state==='suspended')AC.resume()}
 function launch(){if(G.state!=='play')return;if(G.balls.some(function(b){return b.stuck})){var sp=380+G.level*14;G.balls.forEach(function(b){if(b.stuck){b.stuck=false;var a=-Math.PI/2+(Math.random()-.5)*.5;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp}});G.launched=true;beep(400,.08)}else if(G.pad.laser>0){shoot()}}
 function shoot(){if(G.lt>0)return;G.lt=.22;G.bullets.push({x:G.pad.x-G.pad.w/2+6,y:H-40},{x:G.pad.x+G.pad.w/2-6,y:H-40});beep(900,.05,'square',.03)}
 function end(win){G.state='over';if(G.score>G.best){G.best=G.score;try{localStorage.setItem('nb_best',G.best)}catch(e){}}
-  $('eT').textContent=win?'You cleared it all!':'Game over';$('eP').textContent='Score '+G.score.toLocaleString()+'  ·  Level '+G.level+'  ·  Best '+G.best.toLocaleString();setTimeout(function(){$('ovE').classList.add('on')},500)}
+  $('eT').textContent=win?'You cleared it all!':'Game over';$('eP').textContent='Score '+G.score.toLocaleString()+'  ·  Level '+G.level+'  ·  Best '+G.best.toLocaleString();setTimeout(function(){if(G.state!=='over')return;$('ovE').classList.add('on');if(!win&&!G.rv)if(window.DWReward)DWReward.offer({at:$('bAg'),label:'Get 1 more life',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(G.state!=='over')return;G.rv=1;G.lives=1;G.state='play';G.pad.laser=0;G.wide=0;$('ovE').classList.remove('on');newBall();say('1 more life!')}})},500)}
 function burst(x,y,c,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,s=60+Math.random()*180;G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5+Math.random()*.4,c:c})}}
 function hitBrick(b,dmg){b.hp-=dmg||1;if(b.hp<=0){var i=G.bricks.indexOf(b);if(i>-1)G.bricks.splice(i,1);G.combo++;G.score+=10*b.max*Math.min(5,G.combo);burst(bx(b)+BW/2,by(b)+BH/2,b.col,10);beep(500+Math.min(G.combo,10)*40,.06);
     if(Math.random()<.13){var ty=['W','M','S','L'][Math.floor(Math.random()*4)];G.ps.push({x:bx(b)+BW/2,y:by(b),t:ty})}}else{beep(300,.05);burst(bx(b)+BW/2,by(b)+BH/2,'#fff',3)}}

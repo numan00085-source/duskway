@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Orb Pop</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -30,7 +30,7 @@ button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;s
 .ov{background:radial-gradient(ellipse at 50% 40%,#0b6b70aa,#031a1eee)}
 .card{background:linear-gradient(180deg,#0f8a86,#073b45);border-color:#7fe8d8}.card p{color:#c8f5ee}
 .brand span{color:#ffe27a}#tip{color:#e0fff8}
-</style></head><body>
+#bAgain,#bNext{background:linear-gradient(180deg,#ffe27a,#ffa63c)!important;color:#3a1a00!important;opacity:1!important}</style></head><body>
 <div id="app"><canvas id="c"></canvas>
 <div id="hud"><div class="brand">Orb <span>Pop</span></div>
  <div class="stats"><div>Level <b id="lv">1</b></div><div>Score <b id="sc">0</b></div><div>Best <b id="bs">0</b></div></div>
@@ -92,7 +92,7 @@ function newLevel(l){
   for(var i=0;i<rows;i++)for(var c=0;c<nCols(i);c++)G.grid[i][c]=Math.floor(Math.random()*n);
   G.cur=pick();G.next=pick();ui();
 }
-function newGame(){G.score=0;$('ovOver').classList.remove('on');$('ovWin').classList.remove('on');newLevel(1)}
+function newGame(){G.rv=0;if(window.DWReward)DWReward.clear();G.score=0;$('ovOver').classList.remove('on');$('ovWin').classList.remove('on');newLevel(1)}
 function ui(){$('lv').textContent=G.level;$('sc').textContent=G.score;$('bs').textContent=G.best;
   $('bSnd').innerHTML='<svg viewBox="0 0 24 24">'+(G.snd?'<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/>')+'</svg>'}
 function addScore(n){G.score+=n;if(G.score>G.best){G.best=G.score;try{localStorage.setItem('op_best',G.best)}catch(e){}}ui()}
@@ -139,7 +139,7 @@ function addRow(){
 }
 function burst(x,y,c){for(var i=0;i<9;i++){var a=Math.random()*6.28,s=60+Math.random()*180;G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,c:COLORS[c],life:.5+Math.random()*.3,t:0,r:G.r*(.12+Math.random()*.16)})}}
 function win(){sfx('win');var bonus=G.level*100;addScore(bonus);setTimeout(function(){$('tWin').textContent='Level '+G.level+' clear!';$('pWin').textContent='Bonus +'+bonus+'  ·  Score '+G.score;$('ovWin').classList.add('on')},500)}
-function lose(){sfx('lose');setTimeout(function(){$('pOver').textContent='Score '+G.score+' · Level '+G.level;$('ovOver').classList.add('on')},500)}
+function lose(){sfx('lose');setTimeout(function(){$('pOver').textContent='Score '+G.score+' · Level '+G.level;if(G.state!=='over')return;$('ovOver').classList.add('on');if(!G.rv)if(window.DWReward)DWReward.offer({at:$('bAgain'),label:'Clear the 4 lowest rows',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(G.state!=='over')return;G.rv=1;var low=-1;for(var i=0;i<G.grid.length;i++)if(G.grid[i].some(function(v){return v>=0}))low=i;G.grid.length=Math.max(1,low-3);G.drop=0;G.ball=null;G.cur=G.next;G.next=pick();G.state='ready';$('ovOver').classList.remove('on')}})},500)}
 // ---- loop
 function update(dt){
   G.t+=dt;if(G.shake>0)G.shake=Math.max(0,G.shake-dt*20);

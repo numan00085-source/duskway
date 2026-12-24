@@ -66,7 +66,7 @@
   }
   // click-to-play game frames + phone play mode (full-screen, per-game orientation)
   var coarse=matchMedia('(pointer:coarse)').matches||innerWidth<760;
-  var mobP=null;
+  var mobP=null,preroll=null;
   function mobExit(){var p=mobP;if(!p)return;mobP=null;p.classList.remove('mfs','adhold');document.documentElement.classList.remove('mfs-open');
     var x=p.querySelector('.mexit');if(x)x.remove();
     try{if(document.fullscreenElement){var q=document.exitFullscreen();q&&q.catch&&q.catch(function(){})}}catch(e){}
@@ -83,14 +83,16 @@
   document.addEventListener('fullscreenchange',function(){if(mobP&&!document.fullscreenElement&&!mobP.classList.contains('adhold')&&!mobP.__adwait)mobExit()});
   document.querySelectorAll('[data-play]').forEach(function(b){b.onclick=function(){
     sbOff();
-    var p=b.closest('.player'),src=p.getAttribute('data-src');var f=document.createElement('iframe');
-    f.src=src+(src.indexOf('?')<0?'?':'&')+'b='+Date.now().toString(36);f.allow='fullscreen; gamepad; autoplay; accelerometer'+(/mivoxera/.test(src)?'; microphone; clipboard-write':'');f.setAttribute('allowfullscreen','');f.title=p.getAttribute('data-title');
+    var p=b.closest('.player');if(p.__started)return;p.__started=true;
     var po=p.querySelector('.poster');po.classList.add('ld');var lv=po.querySelector('video');if(lv)lv.pause();var sp=document.createElement('i');sp.className='ldr';po.querySelector('.pb').appendChild(sp);
+    if(preroll&&!b.__direct)preroll(p,run);else run();
+    function run(){var src=p.getAttribute('data-src');var f=document.createElement('iframe');
+    f.src=src+(src.indexOf('?')<0?'?':'&')+'b='+Date.now().toString(36);f.allow='fullscreen; gamepad; autoplay; accelerometer'+(/mivoxera/.test(src)?'; microphone; clipboard-write':'');f.setAttribute('allowfullscreen','');f.title=p.getAttribute('data-title');
     var done=false,fin=function(){if(done)return;done=true;po.classList.add('out');setTimeout(function(){po.remove()},500);try{f.focus()}catch(e){}};
     f.addEventListener('load',function(){setTimeout(fin,350)});setTimeout(fin,12000);
     p.appendChild(f);
-    if(coarse)mobEnter(p)}});
-  if(/[?&]signed=1/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}var sb=document.querySelector('.player[data-src*="mivoxera"] [data-play]');if(sb)setTimeout(function(){sb.click()},300)}
+    if(coarse)mobEnter(p)}}});
+  if(/[?&]signed=1/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}var sb=document.querySelector('.player[data-src*="mivoxera"] [data-play]');if(sb)setTimeout(function(){sb.__direct=1;sb.click()},300)}
   // trailers: a quiet loop behind the play button, the full film with sound in a window
   (function(){
     var V=[].slice.call(document.querySelectorAll('video[data-loop]')),nc=navigator.connection||{},calm=matchMedia('(prefers-reduced-motion:reduce)').matches||nc.saveData||/2g/.test(nc.effectiveType||'');
@@ -127,27 +129,66 @@
       pgInit=new Promise(function(res,rej){var t=document.createElement('script');t.src='https://playgama.com/ads/v0.3.js?clid='+encodeURIComponent(V.clid);t.async=true;
         t.onload=function(){try{Promise.resolve(window.pgAds.init()).then(res,rej)}catch(e){rej(e)}};t.onerror=rej;document.head.appendChild(t)});
       pgInit.catch(function(){pgInit=null});return pgInit}
-    var held=null,heldAt=0,wait=null;
+    var held={},wait={};
     function L(){try{console.log.apply(console,['[Duskway ads]'].concat([].slice.call(arguments)))}catch(e){}}
-    // asks for a video in the background; cb(true) when one is ready to show. The game keeps running and stays in full screen meanwhile.
-    function pgGet(cb){
-      if(held&&held.state!=='closed'&&held.state!=='empty'&&Date.now()-heldAt<600000){cb(true);return}
-      held=null;if(wait){cb(false);return}
-      var told=false,tell=function(v){if(told)return;told=true;cb(v)},me=wait={},free=function(){if(wait===me)wait=null};
-      setTimeout(function(){free();tell(false)},15000);
-      pgLoad().then(function(){return window.pgAds.requestOutOfPageAd('interstitial')}).then(function(ad){
-        var got=function(){if(held===ad)return;free();held=ad;heldAt=Date.now();L('video ready');tell(true)};
+    // asks for an ad in the background; cb(true) when one is ready to show. The game keeps running and stays in full screen meanwhile.
+    function pgAsk(type,ms,cb){
+      var h=held[type];if(h&&h.ad.state!=='closed'&&h.ad.state!=='empty'&&Date.now()-h.at<600000){cb(true);return}
+      held[type]=null;var told=false,tell=function(v){if(told)return;told=true;cb(v)};setTimeout(function(){tell(false)},ms);
+      if(wait[type]){wait[type].push(tell);return}
+      var W=wait[type]=[tell],done=function(v){if(wait[type]!==W)return;wait[type]=null;W.forEach(function(f){f(v)})};
+      setTimeout(function(){done(false)},20000);
+      pgLoad().then(function(){var pl=document.querySelector('.player');try{window.pgAds.setGameId(pl&&pl.getAttribute('data-slug')||undefined)}catch(e){}return window.pgAds.requestOutOfPageAd(type)}).then(function(ad){
+        var got=function(){if(held[type]&&held[type].ad===ad)return;held[type]={ad:ad,at:Date.now()};L(type,'ready');done(true)};
         ad.addEventListener('ready',got);
-        ad.addEventListener('empty',function(){L('no video available, the game goes on');free();if(held===ad)held=null;tell(false)});
-        if(ad.state==='ready')got();else if(ad.state==='empty'){free();tell(false)}
-      }).catch(function(e){L('error',e&&e.message||e);free();tell(false)})}
-    function pgShow(end){
-      var ad=held,fin=false;held=null;
-      function finish(noad){if(fin)return;fin=true;end(noad)}
-      if(!ad){finish(true);return}
-      ad.addEventListener('closed',function(){L('closed');lastAd=Date.now();finish()});
-      try{ad.show();lastAd=Date.now();L('showing')}catch(e){L('show error',e);finish(true)}}
+        ad.addEventListener('empty',function(){L(type,'none available');if(held[type]&&held[type].ad===ad)held[type]=null;done(false)});
+        if(ad.state==='ready')got();else if(ad.state==='empty')done(false);
+      }).catch(function(e){L('error',e&&e.message||e);done(false)})}
+    function pgGet(cb){pgAsk('interstitial',15000,cb)}
+    // shows the waiting ad; end(noad, given)
+    function pgPlay(type,end){
+      var h=held[type],fin=false,given=false;held[type]=null;
+      function finish(noad){if(fin)return;fin=true;end(noad,given)}
+      if(!h){finish(true);return}
+      h.ad.addEventListener('rewarded',function(){given=true;L('rewarded')});
+      h.ad.addEventListener('closed',function(){L(type,'closed');lastAd=Date.now();finish()});
+      try{h.ad.show();lastAd=Date.now();L(type,'showing')}catch(e){L('show error',e);finish(true)}}
+    function pgShow(end){pgPlay('interstitial',end)}
     function ping(a){(a||[]).forEach(function(u){try{new Image().src=u}catch(e){}})}
+    function fsNow(){return document.fullscreenElement||document.webkitFullscreenElement}
+    function leaveFs(p,iframe,cb){var tries=0;if(!fsNow()){cb(true);return}
+      (function tryExit(){
+        if(!fsNow()){setTimeout(function(){cb(true)},150);return}
+        if(tries++>=5){L('could not leave fullscreen, skipping this ad');cb(false);return}
+        try{iframe.contentWindow.postMessage({dw:'exitfs'},'*')}catch(e){}
+        try{var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(e){L('exit failed: '+(e&&e.message))})}catch(e){L('exit threw')}
+        setTimeout(tryExit,350)})()}
+    function backFs(p,title,label,cb){var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;r.innerHTML='<div class="vl"></div><button></button>';
+      r.firstChild.textContent=title;r.lastChild.textContent=label;p.appendChild(r);
+      r.lastChild.onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}cb()}}
+    // an ad before a game: never before the very first game on this browser, and at most one every 10 minutes. If none is ready within 3 seconds the game simply starts.
+    if(PG)preroll=function(p,start){
+      var test=/[?&]dwtest=1/.test(location.search),s={n:0,t:0};try{s=JSON.parse(localStorage.getItem('dw_pre'))||s}catch(e){}
+      function keep(){try{localStorage.setItem('dw_pre',JSON.stringify(s))}catch(e){}}
+      s.n++;keep();if(!test&&(s.n<2||Date.now()-s.t<600000)){start();return}
+      pgAsk('interstitial_preroll',3000,function(yes){
+        if(!yes||document.hidden||!p.isConnected){start();return}
+        s.t=Date.now();keep();var box=document.createElement('div');box.className='vbreak vpg';box.innerHTML='<div class="vl">AD · your game starts next</div>';p.appendChild(box);p.__adwait=true;p.classList.add('adhold');
+        pgPlay('interstitial_preroll',function(noad){p.__adwait=false;p.classList.remove('adhold');box.remove();
+          if(!noad&&coarse){var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;r.innerHTML='<div class="vl">READY</div><button>Start the game</button>';p.appendChild(r);r.lastChild.onclick=function(){r.remove();start()}}else start()})})};
+    // "watch a video, get one more life": the game asks, the player decides. Not offered when this round ends with an ordinary ad anyway.
+    if(PG)addEventListener('message',function(e){var d=e.data;if(!d||d.dw!=='rw'||!d.q)return;
+      var p=document.querySelector('.player'),f=p&&p.querySelector('iframe');if(!f||e.source!==f.contentWindow)return;
+      function say(a){try{f.contentWindow.postMessage({dw:'rw',a:a},'*')}catch(x){}}
+      if(d.q==='get'){var sl=p.getAttribute('data-slug'),n=Math.max(1,+((V.rounds_by||{})[sl])||2);
+        if(busy||((rcount[sl]||0)+1>=n&&Date.now()-lastM>=45000)){say('none');return}
+        pgAsk('rewarded',12000,function(y){say(y?'ready':'none')});return}
+      if(d.q==='show'){if(busy||!held.rewarded){say('none');return}busy=true;var wasFs=!!fsNow();p.__adwait=true;p.classList.add('adhold');
+        try{f.contentWindow.postMessage({dw:'ask'},'*')}catch(x){}
+        leaveFs(p,f,function(ok){var fin=function(noad,given){p.__adwait=false;p.classList.remove('adhold');busy=false;if(!noad){played=0;lastM=Date.now()}
+            try{f.contentWindow.postMessage({dw:'noad'},'*')}catch(x){}setTimeout(function(){say(given?'given':'none')},60)};
+          if(!ok){fin(true,false);return}
+          pgPlay('rewarded',function(noad,given){if(wasFs)backFs(p,given?'THANKS! YOUR REWARD IS READY':'NO REWARD THIS TIME','Continue in fullscreen',function(){fin(noad,given)});else fin(noad,given)})})}});
     function showBreak(p,round){
       if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
       if(!PG){ask();return}
@@ -166,20 +207,8 @@
       function end(noad){if(done)return;done=true;p.__adwait=false;p.classList.remove('adhold');box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
       if(PG){
         var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;p.__adwait=true;p.classList.add('adhold');
-        function run(){pgShow(function(noad){
-          if(!wasFs){end(noad);return}
-          var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;
-          r.innerHTML='<div class="vl">'+(noad===true?'BACK TO THE GAME':'AD FINISHED')+'</div><button>Continue in fullscreen</button>';
-          p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}})}
-        if(wasFs){
-          var L2=function(m){try{console.log('[Duskway ads]',m)}catch(e){}},tries=0,fsOf=function(){return document.fullscreenElement||document.webkitFullscreenElement};
-          (function tryExit(){
-            if(!fsOf()){setTimeout(run,150);return}
-            if(tries++>=5){L2('could not leave fullscreen, skipping this ad');var b=function(){end(true)};b();return}
-            try{iframe.contentWindow.postMessage({dw:'exitfs'},'*')}catch(e){}
-            try{var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(e){L2('exit failed: '+(e&&e.message))})}catch(e){L2('exit threw')}
-            setTimeout(tryExit,350)})()}
-        else run();
+        leaveFs(p,iframe,function(ok){if(!ok){end(true);return}pgShow(function(noad){
+          if(wasFs)backFs(p,noad===true?'BACK TO THE GAME':'AD FINISHED','Continue in fullscreen',function(){end(noad)});else end(noad)})});
         return}
       var to=setTimeout(end,9000);
       pick_(V.vast).then(function(ad){

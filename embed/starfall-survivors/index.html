@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Starfall Survivors</title>
 <style>
@@ -229,9 +229,9 @@ function updHud(f){$('xpF').style.width=(S.xp/S.need*100)+'%';$('lvT').textConte
 /* ===== flow ===== */
 function toTitle(){S.st='title';S.demo=true;resetGame();P.hp=P.mhp=9999;if(BANNER){UPG.ob=3;UPG.lt=2;UPG.nv=1;UPG.ms=1;for(var i=0;i<44;i++){var a=Math.random()*TAU,r=rnd(120,520),ty=Math.random()<.14?'brute':Math.random()<.2?'spitter':Math.random()<.3?'swarmer':'crawler';spawnEnemy(ty,Math.cos(a)*r,Math.sin(a)*r)}for(var j=0;j<3;j++)mt.push({x:rnd(-300,300),y:rnd(-100,250),w:rnd(.6,1.4),L:1.4,R:72});for(var k=0;k<14;k++)dropGem(rnd(-200,200),rnd(-100,200),k%3?0:1)}show('ovS',true);show('ovEnd',false);$('hud').classList.remove('on');$('wB').textContent=fmt(S.best);$('wK').textContent=S.totalK}
 function show(id,on){$(id).classList.toggle('on',on)}
-function startRun(){initAudio();startMusic();sfx('ui');S.demo=false;resetGame();S.st='play';show('ovS',false);show('ovEnd',false);$('cards').classList.remove('on');$('hud').classList.add('on');$('boss').style.display='none';banner('SURVIVE UNTIL DAWN')}
+function startRun(){S.rv=0;if(window.DWReward)DWReward.clear();initAudio();startMusic();sfx('ui');S.demo=false;resetGame();S.st='play';show('ovS',false);show('ovEnd',false);$('cards').classList.remove('on');$('hud').classList.add('on');$('boss').style.display='none';banner('SURVIVE UNTIL DAWN')}
 function die(){S.st='dead';S.endT=0;sfx('die');S.shake=.8;addPt(P.x,P.y,50,'#7ae8ff',320,.9,5,true)}
-function endGame(win){S.st='end';var t=Math.floor(S.t),nb=t>S.best;if(nb){S.best=t;lss('sf_best',t)}S.totalK+=S.kills;lss('sf_kills',S.totalK);$('eD').textContent=fmt(S.t);$('eK').textContent=S.kills;$('eL').textContent=S.lvl;$('eB').textContent=fmt(S.best);$('eN').textContent=win?'You made it to dawn!':nb?'New best time! ★︎':'';$('eT').textContent=win?'Dawn breaks!':(t<60?'Swarmed!':t<240?'Good fight!':'Starfall legend!');show('ovEnd',true);$('hud').classList.remove('on');$('boss').style.display='none'}
+function endGame(win){S.st='end';var t=Math.floor(S.t),nb=t>S.best;if(nb){S.best=t;lss('sf_best',t)}S.totalK+=S.kills;lss('sf_kills',S.totalK);$('eD').textContent=fmt(S.t);$('eK').textContent=S.kills;$('eL').textContent=S.lvl;$('eB').textContent=fmt(S.best);$('eN').textContent=win?'You made it to dawn!':nb?'New best time! ★︎':'';$('eT').textContent=win?'Dawn breaks!':(t<60?'Swarmed!':t<240?'Good fight!':'Starfall legend!');show('ovEnd',true);$('hud').classList.remove('on');$('boss').style.display='none';if(!win&&!S.rv)if(window.DWReward)DWReward.offer({at:$('bAg'),label:'Get up again',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(S.st!=='end')return;S.rv=1;S.totalK-=S.kills;lss('sf_kills',S.totalK);P.hp=Math.ceil(P.mhp*.6);P.iframe=3;for(var i=en.length-1;i>=0;i--)if(en[i].t!=='boss'&&Math.hypot(en[i].x-P.x,en[i].y-P.y)<420)en.splice(i,1);keys={};S.st='play';show('ovEnd',false);$('hud').classList.add('on');if(S.bossAlive)$('boss').style.display='block';banner('BACK IN THE FIGHT')}})}
 $('bGo').addEventListener('click',function(e){e.stopPropagation();startRun()});
 $('ovS').addEventListener('click',function(){if(S.st==='title')startRun()});
 $('bAg').addEventListener('click',function(e){e.stopPropagation();startRun()});

@@ -118,7 +118,7 @@
       "src": "https://bauval.org/21/8de0dca9a9e1372d0ca7f641625df611"
     },
     "social_bar": {
-      "enabled": true,
+      "enabled": false,
       "src": "https://bauval.org/14/2c969d42d1f92df1da319ece9a015f5c"
     }
   },
