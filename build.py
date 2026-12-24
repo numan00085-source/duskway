@@ -217,7 +217,7 @@ write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Fl
 {hero_block()}
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
 <div class="wrap">{ad("leaderboard")}</div><section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section><div class="wrap">{ad("leaderboard")}</div>
-<section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, and almost every game starts without an account.</p></div><div><b>Built for Chromebooks</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>No accounts, no chat, no personal data collected by our games.</p></div></div></div></section>''' + foot())
+<section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, and almost every game starts without an account.</p></div><div><b>Built for Chromebooks</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>Most games need no account, and no game asks for your real name, email or phone number.</p></div></div></div></section>''' + foot())
 
 # ---------- games index ----------
 chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{ic(i,20)} {E(n)}</button>' for s,n,i in acats())
