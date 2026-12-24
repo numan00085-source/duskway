@@ -112,15 +112,6 @@
         "mivoxera": 2
       }
     },
-    "monetag_inpage": {
-      "enabled": true,
-      "zone": "12543146",
-      "src": "https://nap5k.com/tag.min.js"
-    },
-    "social_bar": {
-      "enabled": true,
-      "src": "https://bauval.org/14/0fb45cd47f12b8dbb486f7572d3deca7"
-    },
     "native": {
       "enabled": true,
       "id": "container-61799284844262b40e9cd90df3d1867c",

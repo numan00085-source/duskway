@@ -1060,7 +1060,7 @@
   "orient": "any"
  },
  {
-  "slug": "ruinwatch",
+  "slug": "ruinwatch", "ad_when": "round",
   "title": "RUINWATCH",
   "short": "Battle royale: solo, duo or squad",
   "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Play solo, or make a duo or squad and bring your friends in with a team code. Stay inside the shrinking zone, share a jeep, dance together when it is quiet, and be the last team standing.",

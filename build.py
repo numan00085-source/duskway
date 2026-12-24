@@ -284,8 +284,10 @@ open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xm
 # ad-break shim: add to every game page except those with their own pause (dusk-pass)
 import glob,re as _re
 for _f in glob.glob("embed/*/index.html"):
-    if "/dusk-pass/" in _f: continue
     _h=open(_f).read()
+    if "/dusk-pass/" in _f or "/ruinwatch/" in _f:   # these pause themselves
+        if "/assets/dwgame.js" in _h: open(_f,"w").write(_h.replace('<script src="/assets/dwgame.js"></script>',''))
+        continue
     if "/assets/dwgame.js" in _h: continue
     _h2=_re.sub(r"(<head[^>]*>)",r'\1<script src="/assets/dwgame.js"></script>',_h,count=1,flags=_re.I)
     if _h2==_h: _h2='<script src="/assets/dwgame.js"></script>'+_h
@@ -309,7 +311,7 @@ open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\n\nSi
 open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
 os.makedirs("api",exist_ok=True); json.dump([g["slug"] for g in GAMES],open("api/_slugs.json","w"))
 # ---- AD RULES ENFORCER: every game (current and future) must follow the site ad rules ----
-OWN_PAUSE={"dusk-pass"}   # games with their own ad-pause handler (reply to {dw:'ask'})
+OWN_PAUSE={"dusk-pass","ruinwatch"}   # games with their own ad-pause handler (reply to {dw:'ask'})
 _ads=CFG["ads"]; _v=_ads.setdefault("video",{}); _eb=_v.setdefault("every_by",{}); _dflt=int(_v.get("every_min",8) or 8)
 _sl=_v.get("slugs") or []
 _problems=[]; _rows=[]
@@ -319,13 +321,15 @@ for _g in GAMES:
     _rb=_v.setdefault("rounds_by",{})
     if "ad_rounds" in _g: _rb[_s]=int(_g["ad_rounds"])      # optional per-game override: show an ad every N finished rounds
     _rb.setdefault(_s,2)
+    if _g.get("ad_when")=="round": _v.setdefault("round_only",[]); _s in _v["round_only"] or _v["round_only"].append(_s)   # ads only after a match, never during one
     _eb.setdefault(_s,_dflt)                                # new game with no setting -> site default, automatically
     if _sl and "*" not in _sl and _s not in _sl: _sl.append(_s)
     _ef=_g["embed"] if _g["embed"].endswith(".html") else _g["embed"].rstrip("/")+"/index.html"
     _ef=_ef.lstrip("/")
     try: _eh=open(_ef).read()
     except Exception: _problems.append(f"{_s}: embed file {_ef} missing"); continue
-    _shim=("/assets/dwgame.js" in _eh) or (_s in OWN_PAUSE and "dw" in _eh+open(os.path.join(os.path.dirname(_ef),"game.js")).read() if os.path.exists(os.path.join(os.path.dirname(_ef),"game.js")) else False)
+    _shim="/assets/dwgame.js" in _eh
+    if _s in OWN_PAUSE: _shim=any('"ask"' in open(_q,errors="ignore").read() or "'ask'" in open(_q,errors="ignore").read() for _q in glob.glob(os.path.join(os.path.dirname(_ef),"*.js"))+glob.glob(os.path.join(os.path.dirname(_ef),"assets","*.js")))
     if "/assets/dwround.js" not in _eh and _s!="quartet-clash": _problems.append(f"{_s}: round-end detector missing (dwround.js)")
     if not _shim: _problems.append(f"{_s}: no ad-pause handler (dwgame.js missing)")
     _pp=open(f"play/{_s}/index.html").read() if os.path.exists(f"play/{_s}/index.html") else ""

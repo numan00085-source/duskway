@@ -20,44 +20,22 @@
     if(useHtml){f.srcdoc='<!doctype html><body style="margin:0">'+s.html+'</body>'}else f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
     el.appendChild(f);el.classList.add('on');markSeen();
   }
-  // Monetag In-Page Push (small corner banner). Game pages on desktop only; never on phones, never for owner/opt-out.
-  function monetag(){var m=cfg.monetag_inpage;if(!m||!m.enabled||!m.zone||!m.src)return;
-    if(!document.querySelector('.player')||matchMedia('(pointer:coarse)').matches||innerWidth<760)return;
-    // frequency cap per visitor: show the Monetag corner banners at most once every 15 min, so people don't keep seeing the same ones
-    try{var lt=+localStorage.getItem('dw_mt')||0;if(Date.now()-lt<15*60000)return;localStorage.setItem('dw_mt',String(Date.now()))}catch(e){}
-    var s=document.createElement('script');s.dataset.zone=m.zone;s.src=m.src;s.async=true;document.body.appendChild(s);
-    // make Monetag's corner banners smaller (CSS zoom on whatever fixed/shadow element it adds; 40 s window)
-    var seenN=new WeakSet(),t0=Date.now(),skip=/gtoast|gmodal|side-nav|shell|top|gbar|player|prose|layout|wrap|sticky-col|ad\b/;
-    function zoomIt(n){seenN.add(n);n.style.zoom='0.66'}
-    function shrink(){
-      Array.prototype.forEach.call(document.body.children,function(n){
-        if(seenN.has(n)||n===s||/^(SCRIPT|STYLE|MAIN|HEADER|ASIDE|FOOTER|NOSCRIPT)$/.test(n.tagName)||n.id==='consent'||skip.test(n.className||''))return;
-        if(n.shadowRoot){zoomIt(n);return}
-        var cs=getComputedStyle(n);if(cs.position==='fixed'){var r=n.getBoundingClientRect();if(r.width>0&&r.width<560&&r.left>innerWidth*0.4)zoomIt(n)}});
-      var els=document.querySelectorAll('body div,body aside,body section');
-      for(var i=0;i<els.length;i++){var n=els[i];if(seenN.has(n)||n.closest('.shell,.side-nav,#consent,.gtoast,.gmodal,.player'))continue;
-        if(n.parentElement!==document.body&&!(n.parentElement&&n.parentElement.parentElement===document.body))continue;
-        var cs2=getComputedStyle(n);if(cs2.position!=='fixed')continue;var r2=n.getBoundingClientRect();
-        if(r2.width>150&&r2.width<560&&r2.right>innerWidth*0.6&&r2.top<400)zoomIt(n)}}
-    var iv=setInterval(function(){shrink();if(Date.now()-t0>40000)clearInterval(iv)},600)}
-  // Adsterra Social Bar: small corner bar. Not on phones/tablets while a game page is open (keeps the game clear), not for owner/opt-out.
-  function socialBar(){var m=cfg.social_bar;if(!m||!m.enabled||!m.src)return;
-    var touch=matchMedia('(pointer:coarse)').matches||innerWidth<760;if(touch&&document.querySelector('.player'))return;
-    var before=new Set(Array.prototype.slice.call(document.body.children));
-    var s=document.createElement('script');s.src=m.src;s.async=true;s.setAttribute('data-cfasync','false');document.body.appendChild(s);
-    var t0=Date.now(),iv=setInterval(function(){
-      Array.prototype.forEach.call(document.body.children,function(n){
-        if(before.has(n)||n===s||/^(SCRIPT|STYLE)$/.test(n.tagName)||n.dataset.dwz)return;
-        var cs=getComputedStyle(n);if(cs.position!=='fixed')return;n.dataset.dwz='1';n.style.zoom='0.82'});
-      if(Date.now()-t0>30000)clearInterval(iv)},700)}
   // Adsterra Native Banner (one per page): loads when it scrolls near the screen
   function nativeAd(){var m=cfg.native;if(!m||!m.enabled||!m.src)return;var el=document.querySelector('.nat[data-native]');if(!el)return;
     function go(){if(el.classList.contains('on'))return;el.classList.add('on');var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.setAttribute('fetchpriority','high');s.src=m.src;document.body.appendChild(s)}
     if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();go()}})},{rootMargin:'400px'});io.observe(el)}else go()}
+  // No pop-up style ads: only our own parts may sit on top of a game while it fills the screen (the video break takes the game out of full screen first)
+  document.querySelectorAll('.player').forEach(function(p){new MutationObserver(function(ms){
+    if((document.fullscreenElement||document.webkitFullscreenElement)!==p&&!p.classList.contains('mfs'))return;
+    ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&!(n.tagName==='IFRAME'&&n.title===p.getAttribute('data-title'))&&!/(^| )(poster|vbreak|mexit)( |$)/.test(n.className||''))n.remove()})})}).observe(p,{childList:true})});
+  // older visits may have signed this browser up for an ad network's notifications: cancel that, and drop any service worker that is not ours
+  if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){
+    var w=r.active||r.waiting||r.installing;if(r.pushManager)r.pushManager.getSubscription().then(function(s){if(s)s.unsubscribe()}).catch(function(){});
+    if(w&&new URL(w.scriptURL).pathname!=='/sw.js'&&new URL(r.scope).pathname==='/')r.unregister()})}).catch(function(){});
   function initAds(){
     try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
-    monetag();socialBar();nativeAd();
+    nativeAd();
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }
@@ -132,20 +110,34 @@
       pgInit=new Promise(function(res,rej){var t=document.createElement('script');t.src='https://playgama.com/ads/v0.3.js?clid='+encodeURIComponent(V.clid);t.async=true;
         t.onload=function(){try{Promise.resolve(window.pgAds.init()).then(res,rej)}catch(e){rej(e)}};t.onerror=rej;document.head.appendChild(t)});
       pgInit.catch(function(){pgInit=null});return pgInit}
+    var held=null,heldAt=0,wait=null;
+    function L(){try{console.log.apply(console,['[Duskway ads]'].concat([].slice.call(arguments)))}catch(e){}}
+    // asks for a video in the background; cb(true) when one is ready to show. The game keeps running and stays in full screen meanwhile.
+    function pgGet(cb){
+      if(held&&held.state!=='closed'&&held.state!=='empty'&&Date.now()-heldAt<600000){cb(true);return}
+      held=null;if(wait){cb(false);return}
+      var told=false,tell=function(v){if(told)return;told=true;cb(v)},me=wait={},free=function(){if(wait===me)wait=null};
+      setTimeout(function(){free();tell(false)},15000);
+      pgLoad().then(function(){return window.pgAds.requestOutOfPageAd('interstitial')}).then(function(ad){
+        var got=function(){if(held===ad)return;free();held=ad;heldAt=Date.now();L('video ready');tell(true)};
+        ad.addEventListener('ready',got);
+        ad.addEventListener('empty',function(){L('no video available, the game goes on');free();if(held===ad)held=null;tell(false)});
+        if(ad.state==='ready')got();else if(ad.state==='empty'){free();tell(false)}
+      }).catch(function(e){L('error',e&&e.message||e);free();tell(false)})}
     function pgShow(end){
-      var fin=false,shown=false,L=function(){try{console.log.apply(console,['[Duskway ads]'].concat([].slice.call(arguments)))}catch(e){}};
-      var wait=setTimeout(function(){L('timeout: no ready/empty in 9s');finish()},9000);
-      function finish(noad){if(fin)return;fin=true;clearTimeout(wait);end(noad&&!shown)}
-      function go(ad){clearTimeout(wait);shown=true;L('showing');try{ad.show()}catch(e){L('show error',e);shown=false;finish(true)}}
-      pgLoad().then(function(){L('sdk ready, requesting interstitial');return window.pgAds.requestOutOfPageAd('interstitial')}).then(function(ad){
-        ad.addEventListener('ready',function(){L('ready');go(ad)});
-        ad.addEventListener('empty',function(){L('empty (no ad available)');finish(true)});
-        ad.addEventListener('closed',function(){L('closed');finish()});
-        if(ad.state==='ready')go(ad);
-      }).catch(function(e){L('error',e&&e.message||e);finish(true)})}
+      var ad=held,fin=false;held=null;
+      function finish(noad){if(fin)return;fin=true;end(noad)}
+      if(!ad){finish(true);return}
+      ad.addEventListener('closed',function(){L('closed');lastAd=Date.now();finish()});
+      try{ad.show();lastAd=Date.now();L('showing')}catch(e){L('show error',e);finish(true)}}
     function ping(a){(a||[]).forEach(function(u){try{new Image().src=u}catch(e){}})}
-    function showBreak(p){
+    function showBreak(p,round){
       if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
+      if(!PG){ask();return}
+      var t0=Date.now();
+      // no video: nothing happens on screen, try again in two minutes. A video that comes too late after a round waits for the next pause.
+      pgGet(function(yes){if(!yes||document.hidden||!iframe.isConnected||(round&&!onlyRound(p)&&Date.now()-t0>4000)){busy=false;if(!yes)played=Math.min(played,Math.max(0,cur-120));return}ask()});
+      function ask(){
       var asked=false;function onAns(e){if(!e.data||e.data.dw!=='ans'||asked)return;asked=true;removeEventListener('message',onAns);clearTimeout(ta);if(e.data.can)go();else{busy=false;played=Math.max(0,cur-60)}}
       addEventListener('message',onAns);var ta=setTimeout(function(){removeEventListener('message',onAns);busy=false;played=Math.max(0,cur-60)},800);
       try{iframe.contentWindow.postMessage({dw:'ask'},'*')}catch(e){busy=false;played=Math.max(0,cur-60);return}
@@ -157,22 +149,11 @@
       function end(noad){if(done)return;done=true;p.__adwait=false;p.classList.remove('adhold');box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
       if(PG){
         var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;p.__adwait=true;p.classList.add('adhold');
-        function fallback(cb){
-          var s=cfg.slots&&cfg.slots.rectangle;if(!s||!s.key||!s.src){cb();return}
-          var fb=document.createElement('div');fb.className='vbreak vfb';fb.style.zIndex=31;
-          fb.innerHTML='<div class="vl">AD &middot; your game is paused</div><div class="vfbox"></div><button disabled>Continue in 5</button>';
-          var fr=document.createElement('iframe');fr.width=s.w;fr.height=s.h;fr.setAttribute('scrolling','no');fr.title='Advertisement';
-          fr.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
-          fb.querySelector('.vfbox').appendChild(fr);p.appendChild(fb);
-          var btn=fb.querySelector('button'),sec=5,t=setInterval(function(){sec--;if(sec>0)btn.textContent='Continue in '+sec;else{clearInterval(t);btn.disabled=false;btn.textContent='Continue'}},1000);
-          btn.onclick=function(){if(btn.disabled)return;fb.remove();cb()}}
-        function run(){pgShow(function(noad0){
-          if(noad0===true)fallback(function(){after(noad0)});else after(noad0)});
-          function after(noad){
+        function run(){pgShow(function(noad){
           if(!wasFs){end(noad);return}
           var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;
           r.innerHTML='<div class="vl">'+(noad===true?'BACK TO THE GAME':'AD FINISHED')+'</div><button>Continue in fullscreen</button>';
-          p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}}}
+          p.appendChild(r);r.querySelector('button').onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}end(noad)}})}
         if(wasFs){
           var L2=function(m){try{console.log('[Duskway ads]',m)}catch(e){}},tries=0,fsOf=function(){return document.fullscreenElement||document.webkitFullscreenElement};
           (function tryExit(){
@@ -194,17 +175,22 @@
         b.onclick=function(){if(!b.disabled){ping(ad.tr.skip);end()}};
       }).catch(end);
       }
+      }
     }
+    // games that must never stop in the middle (a live match with friends): only after a match, and not more often than their own minutes
+    var lastAd=Date.now();function onlyRound(p){return (V.round_only||[]).indexOf(p.getAttribute('data-slug'))>=0}
+    function every(sl){return /[?&]dwtest=1/.test(location.search)?EVERY:Math.max(1,+(V.every_by||{})[sl]||+V.every_min||10)*60}
     function pick_(u){return xml(u).then(function(d){return pick(d,0)})}
     // round-end ad break: games post {dw:'round'} (or {dw:'match'}) when a round ends; every Nth finished round gets an ad (N per game in rounds_by)
     var lastM=0,rcount={};
     addEventListener('message',function(e){var d=e.data;if(!d||(d.dw!=='round'&&d.dw!=='match'))return;var p=document.querySelector('.player');if(!p||!p.querySelector('iframe')||e.source!==p.querySelector('iframe').contentWindow)return;
+      if(onlyRound(p)){if(!busy&&Date.now()-lastAd>every(p.getAttribute('data-slug'))*1000)showBreak(p,true);return}
       var sl=p.getAttribute('data-slug'),n=Math.max(1,+((V.rounds_by||{})[sl])||2);rcount[sl]=(rcount[sl]||0)+1;
-      if(rcount[sl]<n||busy)return;var now=Date.now();if(now-lastM<45000)return;rcount[sl]=0;lastM=now;showBreak(p)});
+      if(rcount[sl]<n||busy)return;var now=Date.now();if(now-lastM<45000)return;rcount[sl]=0;lastM=now;showBreak(p,true)});
     setInterval(function(){
       var p=document.querySelector('.player');if(!p||document.hidden||busy)return;
       var f=p.querySelector('iframe');if(!f||ok.indexOf(p.getAttribute('data-slug'))<0&&ok.indexOf('*')<0)return;
-      var sl=p.getAttribute('data-slug'),by=V.every_by||{},ev=/[?&]dwtest=1/.test(location.search)?EVERY:Math.max(1,+by[sl]||+V.every_min||10)*60;
+      if(onlyRound(p))return;var ev=every(p.getAttribute('data-slug'));
       cur=ev;played++;if(played>=ev)showBreak(p);
     },1000);
   })();
