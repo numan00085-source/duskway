@@ -319,7 +319,7 @@ OWN_PAUSE={"dusk-pass","ruinwatch"}   # games with their own ad-pause handler (r
 _ads=CFG["ads"]; _v=_ads.setdefault("video",{}); _eb=_v.setdefault("every_by",{}); _dflt=int(_v.get("every_min",8) or 8)
 _sl=_v.get("slugs") or []
 _problems=[]; _rows=[]
-_todo=[]; BEFORE_REWARDS={"hue-sort","merge-orbit","hoop-rush","classic-solitaire","night-highway","daily-grid","tiny-defense","spot-kick","mine-field","dusk-pass","quartet-clash","frostline","rooftop-rush","dune-climber","beat-jumper","mivoxera","ruinwatch"}   # made before the reward rule
+_todo=[]; BEFORE_REWARDS={"hue-sort","classic-solitaire","daily-grid","spot-kick","dusk-pass","quartet-clash","beat-jumper","mivoxera","ruinwatch"}   # made before the reward rule
 for _g in GAMES:
     _s=_g["slug"]
     if "ad_every" in _g: _eb[_s]=int(_g["ad_every"])      # optional per-game override in games.json (minutes)

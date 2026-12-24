@@ -49,7 +49,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "merge-orbit",
+  "slug": "merge-orbit", "reward": "clear the 4 smallest orbs",
   "title": "Merge Orbit",
   "short": "Merge puzzle",
   "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
@@ -151,7 +151,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "hoop-rush",
+  "slug": "hoop-rush", "reward": "15 more seconds",
   "title": "Hoop Rush",
   "short": "Basketball arcade",
   "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
@@ -253,7 +253,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "night-highway",
+  "slug": "night-highway", "reward": "one more life",
   "title": "Night Highway",
   "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
   "tagline": "Endless highway racer at dusk",
@@ -426,7 +426,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "tiny-defense",
+  "slug": "tiny-defense", "reward": "10 more lives",
   "title": "Tiny Defense",
   "short": "Build towers, upgrade them and stop 20 waves of critters.",
   "tagline": "Compact tower defense strategy",
@@ -514,7 +514,7 @@
   "orient": "any"
  },
  {
-  "slug": "mine-field",
+  "slug": "mine-field", "reward": "defuse the mine",
   "title": "Mine Field",
   "short": "The classic mine-clearing logic puzzle with three board sizes.",
   "tagline": "Classic mine-clearing logic puzzle",
@@ -704,7 +704,7 @@
   "orient": "any"
  },
  {
-  "slug": "frostline",
+  "slug": "frostline", "reward": "keep sliding from the crash",
   "title": "Snow Frostline",
   "short": "Downhill fox sled rush",
   "tagline": "Ride a fox in a Santa hat through 100 Christmas levels, each in a brand-new snowy place. Dodge pines, rocks and snowmen, grab gifts to earn in-game dollars, and from level 51 take off and fly like Santa with reindeer.",
@@ -765,7 +765,7 @@
   "orient": "any"
  },
  {
-  "slug": "rooftop-rush",
+  "slug": "rooftop-rush", "reward": "keep running from the crash",
   "title": "Rooftop Rush",
   "short": "3D rooftop runner",
   "tagline": "Sprint across sunset city rooftops. Swap lanes, jump gaps, slide under gates, grab coins, magnets and shields, and see how far you can run.",
@@ -822,7 +822,7 @@
   "orient": "any"
  },
  {
-  "slug": "dune-climber",
+  "slug": "dune-climber", "reward": "full tank, keep driving",
   "title": "Dune Climber",
   "short": "Mountain hill-climb driving",
   "tagline": "Drive a rugged 4x4 over green mountain hills and wooden rope bridges at golden hour. Hold the gas, grab coins and fuel cans, land flips for bonus coins and upgrade your engine, tank and tires.",

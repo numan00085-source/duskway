@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hoop Rush</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -50,9 +50,9 @@ function placeHoop(instant){
   if(lv===1&&!G.made){nx=(minX+maxX)/2;ny=440}
   h.tx=nx;h.ty=ny;if(instant){h.x=nx;h.y=ny}
 }
-function start(){G.score=0;G.time=60;G.streak=0;G.shots=0;G.made=0;G.level=1;G.state='play';G.ftxt=[];G.parts=[];newBall();placeHoop(true);$('ovStart').classList.remove('on');$('ovEnd').classList.remove('on')}
+function start(){G.rv=0;if(window.DWReward)DWReward.clear();G.score=0;G.time=60;G.streak=0;G.shots=0;G.made=0;G.level=1;G.state='play';G.ftxt=[];G.parts=[];newBall();placeHoop(true);$('ovStart').classList.remove('on');$('ovEnd').classList.remove('on')}
 function end(){G.state='over';sfx.end();if(G.score>G.best){G.best=G.score;try{localStorage.setItem('hr_best',G.best)}catch(e){}}
-  $('fs').textContent=G.score;$('fp').textContent='Baskets: '+G.made+' of '+G.shots+' shots'+(G.score>=G.best&&G.score>0?'  ·  New best!':'  ·  Best '+G.best);setTimeout(function(){$('ovEnd').classList.add('on')},500)}
+  $('fs').textContent=G.score;$('fp').textContent='Baskets: '+G.made+' of '+G.shots+' shots'+(G.score>=G.best&&G.score>0?'  ·  New best!':'  ·  Best '+G.best);setTimeout(function(){if(G.state!=='over')return;$('ovEnd').classList.add('on');if(!G.rv&&window.DWReward)DWReward.offer({at:$('bAgain'),label:'Get 15 more seconds',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(G.state!=='over')return;G.rv=1;G.time=15;G.drag=null;newBall();G.state='play';$('ovEnd').classList.remove('on')}})},500)}
 function launch(vx,vy){if(G.state!=='play'||!G.ball||G.ball.live)return;var b=G.ball;b.vx=vx;b.vy=vy;b.live=true;b.w=vx*.004;G.shots++;sfx.shoot()}
 function ptsToWorld(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/G.k,y:(e.clientY-r.top)/G.k-G.oy}}
 // ---- physics

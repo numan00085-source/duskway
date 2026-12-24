@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dune Climber</title>
 <style>
@@ -171,9 +171,9 @@ function deco(x0,x1){var out=[],c0=Math.floor(x0/5),c1=Math.floor(x1/5);for(var 
 var hud=$('hud');
 function show(id,on){$(id).classList.toggle('on',on)}
 function toTitle(){S.st='title';reset();show('ovS',true);show('ovEnd',false);hud.classList.remove('on');show('pG',false);show('pB',false);$('wC').textContent=S.wallet;$('wB').textContent=Math.floor(S.best);renderShop()}
-function startRun(){initAudio();startMusic();inten=1;sfx('ui');reset();S.st='play';show('ovS',false);show('ovEnd',false);hud.classList.add('on');show('pG',true);show('pB',true)}
+function startRun(){S.rv=0;if(window.DWReward)DWReward.clear();initAudio();startMusic();inten=1;sfx('ui');reset();S.st='play';show('ovS',false);show('ovEnd',false);hud.classList.add('on');show('pG',true);show('pB',true)}
 function crash(why){if(S.st!=='play')return;S.st='crash';endT=0;shake=.7;sfx('crash');inten=0;S.why=why;for(var i=0;i<40;i++)parts.push({k:'fire',x:car.x,y:car.y+.6,vx:rnd(-8,8),vy:rnd(0,10),l:rnd(.4,1),m:1})}
-function endGame(){S.st='end';var d=Math.floor(S.dist),nb=d>S.best;if(nb){S.best=d;lss('dc_best',d)}S.wallet+=S.coins;lss('dc_coins',S.wallet);$('eD').textContent=d+' m';$('eC').textContent=S.coins;$('eB').textContent=Math.floor(S.best)+' m';$('eN').textContent=nb?'★ New best! ★':'';$('eT').textContent=S.why==='fuel'?'Out of fuel!':(d<80?'Wipeout!':d<400?'Nice drive!':'Dune legend!');show('ovEnd',true);hud.classList.remove('on');show('pG',false);show('pB',false)}
+function endGame(){S.st='end';var d=Math.floor(S.dist),nb=d>S.best;if(nb){S.best=d;lss('dc_best',d)}S.wallet+=S.coins;lss('dc_coins',S.wallet);$('eD').textContent=d+' m';$('eC').textContent=S.coins;$('eB').textContent=Math.floor(S.best)+' m';$('eN').textContent=nb?'★ New best! ★':'';$('eT').textContent=S.why==='fuel'?'Out of fuel!':(d<80?'Wipeout!':d<400?'Nice drive!':'Dune legend!');show('ovEnd',true);hud.classList.remove('on');show('pG',false);show('pB',false);if(!S.rv&&window.DWReward)DWReward.offer({at:$('bAg'),label:'Full tank, keep driving',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(S.st!=='end')return;S.rv=1;S.wallet-=S.coins;var bx=car.x,bs=9;for(var q=-8;q<=2;q+=.5){var x=Math.max(2,car.x+q),m=Math.abs(slope(x))+Math.abs(slope(x+1.2))+Math.abs(slope(x-1.2));if(m<bs){bs=m;bx=x}}car.x=bx;car.y=hAt(bx)+1.3;car.a=Math.atan(slope(bx));car.vx=car.vy=car.w=0;S.fuel=1;flipT=0;idle=0;shake=0;endT=0;airT=0;spinAcc=0;kG=kB=pG=pB=false;acc=0;inten=1;S.st='play';startMusic();show('ovEnd',false);hud.classList.add('on');show('pG',true);show('pB',true)}})}
 $('bGo').addEventListener('click',function(e){e.stopPropagation();startRun()});
 $('ovS').addEventListener('click',function(e){if(S.st==='title'&&!e.target.closest('.up'))startRun()});
 $('bAg').addEventListener('click',function(e){e.stopPropagation();startRun()});

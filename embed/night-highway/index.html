@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Night Highway</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -65,10 +65,10 @@ function reset(){
   G.cars.forEach(function(c){var s=c.seg;var i=s.cars.indexOf(c);if(i>-1)s.cars.splice(i,1)});G.cars=[];G.spawnZ=800;G.msg=null;
   G.laneSpd=[.22,.3,.38,.27].sort(function(){return Math.random()-.5});
 }
-function start(){audioStart();if(AC&&AC.state==='suspended')AC.resume();reset();G.state='play';$('ovStart').classList.remove('on');$('ovEnd').classList.remove('on')}
+function start(){G.rv=0;if(window.DWReward)DWReward.clear();audioStart();if(AC&&AC.state==='suspended')AC.resume();reset();G.state='play';$('ovStart').classList.remove('on');$('ovEnd').classList.remove('on')}
 function over(){G.state='over';beep(120,.5,'sawtooth',.08,40);if(P.score>G.best){G.best=Math.floor(P.score);try{localStorage.setItem('nh_best',G.best)}catch(e){}}
   $('fs').textContent=Math.floor(P.score).toLocaleString();$('fp').textContent=(P.dist/1000).toFixed(1)+' km  ·  '+P.near+' near misses'+(Math.floor(P.score)>=G.best&&P.score>0?'  ·  New best!':'  ·  Best '+G.best.toLocaleString());
-  setTimeout(function(){$('ovEnd').classList.add('on')},700)}
+  setTimeout(function(){if(G.state!=='over')return;$('ovEnd').classList.add('on');if(!G.rv&&window.DWReward)DWReward.offer({at:$('bAgain'),label:'Get 1 more life',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(G.state!=='over')return;G.rv=1;P.lives=1;P.inv=3;P.shake=0;P.x=0;P.speed=0;P.nitro=1;P.combo=0;G.keys={};G.touchL=G.touchR=G.nitroBtn=false;for(var i=G.cars.length-1;i>=0;i--){var c=G.cars[i],d=c.z-P.pos;if(d<segLen*70){var k=c.seg.cars.indexOf(c);if(k>-1)c.seg.cars.splice(k,1);G.cars.splice(i,1)}}G.state='play';$('ovEnd').classList.remove('on');say('Back on the road!')}})},700)}
 function say(t){G.msg=t;G.msgT=1.2}
 
 function spawn(){

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rooftop Rush</title>
 <style>
@@ -261,10 +261,10 @@ addEventListener('pointerdown',pd);addEventListener('pointerup',pu);addEventList
 var hudEl=$('hud');
 function show(id,on){$(id).classList.toggle('on',on)}
 function toTitle(){S.st='title';reset();show('ovS',true);show('ovEnd',false);hudEl.classList.remove('on');$('wC').textContent=S.wallet;$('wB').textContent=Math.floor(S.best)}
-function startRun(){initAudio();startMusic();inten=1;sfx('ui');reset();S.st='play';show('ovS',false);show('ovEnd',false);hudEl.classList.add('on');$('hB').textContent=Math.floor(S.best)}
+function startRun(){S.rv=0;if(window.DWReward)DWReward.clear();initAudio();startMusic();inten=1;sfx('ui');reset();S.st='play';show('ovS',false);show('ovEnd',false);hudEl.classList.add('on');$('hB').textContent=Math.floor(S.best)}
 function crash(why){if(S.st!=='play')return;S.st='crash';S.crashT=0;S.shake=.6;sfx(why==='fall'?'fall':'crash');inten=0;if(why!=='fall')burst(S.x,1.2,0,40,7,0xff7a3a)}
 function showEnd(){S.st='end';var d=Math.floor(S.dist),nb=d>S.best;if(nb){S.best=d;lss('rr_best',d)}S.wallet+=S.coins;lss('rr_coins',S.wallet);
- $('eD').textContent=d+' m';$('eC').textContent=S.coins;$('eB').textContent=Math.floor(S.best)+' m';$('eN').textContent=nb?'★︎ New best! ★︎':'';$('eT').textContent=d<100?'Wipeout!':d<400?'Nice run!':d<900?'Rooftop hero!':'LEGEND!';show('ovEnd',true);hudEl.classList.remove('on')}
+ $('eD').textContent=d+' m';$('eC').textContent=S.coins;$('eB').textContent=Math.floor(S.best)+' m';$('eN').textContent=nb?'★︎ New best! ★︎':'';$('eT').textContent=d<100?'Wipeout!':d<400?'Nice run!':d<900?'Rooftop hero!':'LEGEND!';show('ovEnd',true);hudEl.classList.remove('on');if(!S.rv&&window.DWReward)DWReward.offer({at:$('bAg'),label:'Keep running from here',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(S.st!=='end')return;S.rv=1;S.wallet-=S.coins;if(!groundUnder()){var n=1e9;chunks.forEach(function(c){var f=c.g.position.z+CL/2;if(f<0)n=Math.min(n,-f)});if(n<1e9)chunks.forEach(function(c){c.g.position.z+=n+4})}var u=null;chunks.forEach(function(c){var z=c.g.position.z;if(z-CL/2<=0&&z+CL/2>=0)u=c});if(u){var e=u.g.position.z-CL/2+16;if(e>0)chunks.forEach(function(c){c.g.position.z-=e})}chunks.forEach(function(c){for(var i=c.obs.length-1;i>=0;i--){var z=c.g.position.z+c.obs[i].z;if(z>-55){c.g.remove(c.obs[i].m);c.obs.splice(i,1)}}});runT*=.6;S.y=0;S.vy=0;S.grounded=true;S.fall=false;S.slide=0;S.shake=0;S.crashT=0;S.sh=4;S.x=laneX[laneTarget];coyote=.1;body.rotation.set(0,0,0);S.st='play';startMusic();show('ovEnd',false);hudEl.classList.add('on')}})}
 $('bGo').addEventListener('click',function(e){e.stopPropagation();startRun()});
 $('ovS').addEventListener('click',function(e){if(S.st==='title')startRun()});
 $('bAg').addEventListener('click',function(e){e.stopPropagation();startRun()});

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tiny Defense</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -58,9 +58,9 @@ function waveList(w){var q=[],hpm=1+(w-1)*.22+Math.pow(w,1.5)*.04,add=function(k
   // interleave
   q.sort(function(){return Math.random()-.5});return q}
 function nextWave(){if(G.waveOn||G.state!=='play')return;G.wave++;G.spawnQ=waveList(G.wave);G.waveOn=true;G.spawnT=.5;say('Wave '+G.wave)}
-function start(){G.state='play';G.gold=130;G.lives=20;G.wave=0;G.towers=[];G.en=[];G.bul=[];G.parts=[];G.sel=null;G.waveOn=false;G.spawnQ=[];G.nextT=3;G.speed=1;$('ovS').classList.remove('on');$('ovE').classList.remove('on');if(AC&&AC.state==='suspended')AC.resume();ui()}
+function start(){G.rv=0;if(window.DWReward)DWReward.clear();G.state='play';G.gold=130;G.lives=20;G.wave=0;G.towers=[];G.en=[];G.bul=[];G.parts=[];G.sel=null;G.waveOn=false;G.spawnQ=[];G.nextT=3;G.speed=1;$('ovS').classList.remove('on');$('ovE').classList.remove('on');if(AC&&AC.state==='suspended')AC.resume();ui()}
 function end(win){G.state='over';if(G.wave>G.best){G.best=G.wave;try{localStorage.setItem('td_best',G.best)}catch(e){}}
-  $('eT').textContent=win?'Victory!':'Overrun!';$('eP').textContent=win?'All 20 waves defeated.':'You reached wave '+G.wave+'  ·  Best '+G.best;setTimeout(function(){$('ovE').classList.add('on')},600)}
+  $('eT').textContent=win?'Victory!':'Overrun!';$('eP').textContent=win?'All 20 waves defeated.':'You reached wave '+G.wave+'  ·  Best '+G.best;setTimeout(function(){if(G.state!=='over')return;$('ovE').classList.add('on');if(!G.rv&&!win&&window.DWReward)DWReward.offer({at:$('bAg'),label:'Get 10 more lives',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(G.state!=='over')return;G.rv=1;G.lives=10;G.state='play';$('ovE').classList.remove('on');say('Hold the line!');ui()}})},600)}
 // ---- ui
 function ui(){var b=$('bar');b.innerHTML='';
   Object.keys(TW).forEach(function(k){var t=TW[k],d=document.createElement('button');d.className='tw'+(G.pick===k&&!G.sel?' on':'')+(G.gold<t.cost?' dis':'');d.innerHTML='<span class="dot" style="background:'+t.c+'"></span><b>'+t.n+'</b><small>$'+t.cost+'</small>';d.onclick=function(){G.pick=k;G.sel=null;ui()};b.appendChild(d)});

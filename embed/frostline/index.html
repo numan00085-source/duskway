@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Frostline</title><link rel="icon" href="data:,">
+<!doctype html><html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Frostline</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:linear-gradient(#0f1650 0%,#26307f 20%,#5a54a8 33%,#c58bbd 42%,#ffc9c2 47%,#e9eefc 48%)}
@@ -451,8 +451,8 @@ function reset(){clearWorld();S.x=0;S.vx=0;S.vy=0;S.z=0;S.v=0;S.dist=0;S.gifts=0
  for(var i=0;i<22;i++)addDecor();finishObj=makeFinish(S.fly);finishObj.position.z=finishZ;scene.add(finishObj)}
 function setSel(n){selLv=Math.max(1,Math.min(unlocked,n));$('lvN').textContent=selLv;$('lvName').textContent=placeName(selLv)+(selLv>50?' · Flight':'');$('lvPrev').disabled=selLv<=1;$('lvNext').disabled=selLv>=unlocked;LV=selLv;applyLevel(0);reset()}
 function showOnly(id){['ovS','ovWin','ovEnd'].forEach(function(k){$(k).classList.toggle('on',k===id)});var inGame=!id;$('hud').classList.toggle('off',!inGame);$('prog').classList.toggle('off',!inGame)}
-function toTitle(){S.st='title';setSel(Math.min(selLv,unlocked));showOnly('ovS');$('hud').classList.add('off');$('prog').classList.add('off')}
-function startLevel(lv){audio();if(AC&&AC.state==='suspended')AC.resume();startMusic();var py=S.y;LV=lv;applyLevel(lv);reset();S.y=Math.min(py,10);S.st='play';S.v=15;showOnly(null);
+function toTitle(){if(window.DWReward)DWReward.clear();S.st='title';setSel(Math.min(selLv,unlocked));showOnly('ovS');$('hud').classList.add('off');$('prog').classList.add('off')}
+function startLevel(lv){S.rv=0;if(window.DWReward)DWReward.clear();audio();if(AC&&AC.state==='suspended')AC.resume();startMusic();var py=S.y;LV=lv;applyLevel(lv);reset();S.y=Math.min(py,10);S.st='play';S.v=15;showOnly(null);
  $('hL').textContent=lv;$('hP').textContent=placeName(lv);updHud();
  toast('Level '+lv+' · '+placeName(lv),'#fff',2200);
  if(lv===1)$('hint').textContent='Drag or press ← → to steer · grab gifts for dollars';else if(lv===51)$('hint').textContent='FLIGHT MODE: ↑ ↓ (or drag up/down) to change altitude';else $('hint').textContent=S.fly?'↑ ↓ altitude · ← → steer':'';
@@ -463,7 +463,7 @@ function crash(why){if(S.st!=='play')return;S.st='crash';S.t=0;sfx('crash');emit
  var d=Math.floor(S.dist),isB=d>S.best;if(isB){S.best=d;try{localStorage.setItem('fl_best',d)}catch(e){}}
  $('eT').textContent=CR[why]||'Wiped out!';$('eL').textContent=LV;$('eD').textContent=d+' / '+LEN+' m';$('eG').textContent=$$(S.cash);$('wS').textContent=$$(S.wallet);
  $('eP').textContent=placeName(LV)+' · Wallet '+$$(S.wallet)+' · Red gifts $5, blue $10, gold $25';
- setTimeout(function(){$('ovEnd').classList.add('on')},900)}
+ setTimeout(function(){if(S.st!=='crash')return;$('ovEnd').classList.add('on');if(!S.rv&&window.DWReward)DWReward.offer({at:$('bM1'),label:'Keep sliding from here',note:'Watch a short video ad to continue this run. One time per game.',give:function(){if(S.st!=='crash')return;S.rv=1;for(var i=objs.length-1;i>=0;i--){var o=objs[i];if(o.t!=='gift'&&o.t!=='ramp'&&o.t!=='ice'&&o.z>S.z-60){scene.remove(o.g);objs.splice(i,1)}}S.x=Math.max(-TW+1,Math.min(TW-1,S.x));S.vx=0;S.vy=0;S.v=12;S.fall=0;S.bank=0;S.air=false;S.boost=0;if(S.fly){S.y=8;S.ty=8}else S.y=0;ptr=null;ptrY=null;keys.L=keys.R=keys.U=keys.Dn=0;P.rotation.set(0,0,0);S.st='play';showOnly(null);toast('Go!','#8fe3ff')}})},900)}
 function win(){if(S.st!=='play')return;S.st='win';S.winT=0;sfx('gift');setTimeout(function(){sfx('gift')},180);setTimeout(function(){sfx('gift')},360);
  var ratio=S.gifts/Math.max(1,spawned),stars=ratio>=.6?3:(ratio>=.3?2:1),bonus=10+LV*2+stars*5;S.cash+=bonus;S.wallet+=bonus;saveW();
  if(LV>=unlocked&&LV<100){unlocked=LV+1;saveL()}
