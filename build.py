@@ -4,6 +4,7 @@ Add a game: put its files in embed/<slug>/ (entry index.html), add an entry to g
 games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],controls[[a,b]],faq[[q,a]],credits}"""
 import re, json, os, html, datetime, shutil, sys
 CFG = json.load(open("site-config.json"))
+VERIFY = "".join(f'<meta name="{html.escape(m["name"])}" content="{html.escape(m["content"])}" />' for m in CFG.get("verify_meta",[]))   # ownership tags for ad networks
 GA4 = str((CFG.get("analytics") or {}).get("ga4","")).strip()
 SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskwaygames.com").rstrip("/"),
             tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
@@ -61,7 +62,7 @@ def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False, man=
     rb = '<meta name="robots" content="noindex,follow">' if noindex else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">{rb}
-<meta name="theme-color" content="#0e1120"><link rel="manifest" href="{man}"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">{app or app_head("duskway-site","Duskway","site")}
+{VERIFY}<meta name="theme-color" content="#0e1120"><link rel="manifest" href="{man}"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">{app or app_head("duskway-site","Duskway","site")}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE['url']}/{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
 <link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''

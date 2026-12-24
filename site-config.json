@@ -134,5 +134,12 @@
   ],
   "analytics": {
     "ga4": "G-KT6VB690CG"
-  }
+  },
+  "verify_meta": [
+    {
+      "for": "HilltopAds",
+      "name": "8a6ea3009fdde8f5d268a48dadad1887bb522c79",
+      "content": "8a6ea3009fdde8f5d268a48dadad1887bb522c79"
+    }
+  ]
 }
