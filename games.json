@@ -1062,14 +1062,15 @@
  {
   "slug": "ruinwatch",
   "title": "RUINWATCH",
-  "short": "Battle royale on a ruined island",
-  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Forty soldiers drop onto a green island with a ruined city, mountains and beaches. Stay inside the shrinking zone, drive a jeep, switch between first and third person and be the last one standing.",
+  "short": "Battle royale: solo, duo or squad",
+  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Play solo, or make a duo or squad and bring your friends in with a team code. Stay inside the shrinking zone, share a jeep, dance together when it is quiet, and be the last team standing.",
   "category": "action",
   "badges": [
    "3D",
    "Battle royale",
    "Shooter",
-   "Offline bots"
+   "Solo, duo, squad",
+   "Play with friends"
   ],
   "controls": [
    [
@@ -1109,18 +1110,34 @@
     "V"
    ],
    [
+    "Moves",
+    "Hold B, point, let go (touch: dancer button). F joins a friend who is dancing"
+   ],
+   [
     "Map, backpack",
     "M and Tab"
    ]
   ],
   "faq": [
    [
-    "Am I playing against real people?",
-    "No. The other 39 soldiers are computer bots, so a match starts right away and nobody has to wait. You can set their skill to Easy, Normal or Hard."
+    "How do I play with friends?",
+    "Press Start and choose Duo or Squad. One of you presses Create a team and sends the six-letter code to the others. They choose Duo or Squad too, type the code and press Join. The one who made the team starts the match for everybody."
    ],
    [
-    "How do I win?",
-    "Be the last soldier standing. Land, find a gun and armor, and keep inside the circle on the map as it closes."
+    "Are the enemies real people?",
+    "No. Your friends are real, every enemy is a computer bot, so a match starts right away. If there are fewer of you than the team has places, bots fill the rest. You can set the skill of the bots to Easy, Normal or Hard."
+   ],
+   [
+    "Can we hurt each other?",
+    "No. Your shots, grenades and jeep never hurt your own team."
+   ],
+   [
+    "How do we win?",
+    "Be the last team standing. Land, find a gun and armor, and keep inside the circle on the map as it closes."
+   ],
+   [
+    "What happens if the host leaves?",
+    "The others keep playing the same match, each with the bots that are left."
    ],
    [
     "It runs slowly. What can I do?",
@@ -1146,6 +1163,10 @@
   "credits": "Created by Duskway. Plants by LOLIPOP (CC BY 4.0, changed). Bark by EZ-Tree. Surfaces and sky from ambientCG and Poly Haven (CC0). Full list: /embed/ruinwatch/credits.txt",
   "orient": "landscape",
   "rating": "Teen",
-  "hero_logo": true
+  "hero_logo": true,
+  "trailer": "assets/video/ruinwatch-trailer.mp4",
+  "loop": "assets/video/ruinwatch-loop.mp4",
+  "logo": "assets/games/ruinwatch-logo.webp",
+  "trailer_s": 41
  }
 ]
