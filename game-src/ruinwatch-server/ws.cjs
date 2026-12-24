@@ -1,7 +1,7 @@
 /* RUINWATCH team server. Bundled to /api/ruin.js (Vercel Functions, WebSocket).
    It only introduces friends who share a team code: every message goes to the others in the same team and nothing is stored.
    Once the players are linked directly, the match itself no longer passes through here. */
-const http = require('http'); const { WebSocketServer } = require('ws');
+const http = require('http'); const { WebSocketServer, WebSocket } = require('ws');
 const rooms = new Map(), CODE = /^[A-HJ-NP-Z2-9]{6}$/, ME = Math.random().toString(36).slice(2, 10);
 const send = (ws, s) => { if (ws.readyState === 1 && ws.bufferedAmount < 262144) ws.send(s); };
 /* friends can land on two copies of this function; those copies talk over the site's Redis */
@@ -14,7 +14,14 @@ function relayUp() {
 function relayDown() { if (!subC) return; const a = pubC, b = subC; if (used % 100) a.incrby(MKEY(), (used % 100) * 2).catch(() => {}); used = 0; pubC = subC = up = null; setTimeout(() => { a.quit().catch(() => {}); b.disconnect(); }, 300); }
 function far(code, o) { if (!pubC) return; o.i = ME; o.c = code; pubC.publish('ruin1', JSON.stringify(o)).catch(() => {}); if (++used % 100 === 0) pubC.incrby(MKEY(), 200).then(v => { over = +v > BUDGET; }).catch(() => {}); }
 function leave(c) { const r = c.r; if (!r) return; c.r = null; r.c.delete(c); const o = { t: 'bye', f: c.p }; local(c.code, o); far(c.code, o); if (!r.c.size) { rooms.delete(c.code); if (!rooms.size) { clearTimeout(idle); idle = setTimeout(relayDown, 5000); } } }
-const server = http.createServer((q, s) => { let n = 0; for (const r of rooms.values()) n += r.c.size; s.setHeader('Content-Type', 'application/json'); s.setHeader('Cache-Control', 'no-store'); s.end(JSON.stringify({ ok: true, teams: rooms.size, players: n, relay: !!RURL, v: 1 })); });
+/* /api/ruin/?selftest=1 : the server meets itself through its own public address as two friends with one code. At most once a minute. */
+let test = { at: 0, p: null };
+function selftest() {
+  if (test.p && Date.now() - test.at < 60000) return test.p; test.at = Date.now(); const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'localhost:' + (process.env.PORT || 8795), url = (process.env.VERCEL ? 'wss://' : 'ws://') + host + '/api/ruin/', AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', code = Array.from({ length: 6 }, () => AB[Math.random() * AB.length | 0]).join(''), o = { connected: 0, joined: 0, guestHeard: false, hostHeard: false, sameCopy: false, relay: !!RURL, ms: 0, error: '' }, t0 = Date.now();
+  return test.p = new Promise(done => { const W = [], end = () => { clearTimeout(tm); o.ms = Date.now() - t0; W.forEach(w => { try { w.terminate(); } catch { /* closed */ } }); done(o); }, tm = setTimeout(end, 9000);
+    const open = i => { const w = new WebSocket(url, { headers: { Origin: 'https://' + host } }); W.push(w); w.on('open', () => { o.connected++; w.send(JSON.stringify({ t: 'join', c: code, p: 'selftest' + i })); }); w.on('error', e => { o.error = String(e.message).slice(0, 120); if (!i) end(); }); w.on('message', d => { const m = JSON.parse(d); if (m.t === 'ok') { o.joined++; if (!i) open(1); else w.send(JSON.stringify({ t: 'm', d: { a: 'hey' } })); } if (m.t === 'm' && !i) { o.hostHeard = m.d.a === 'hey'; const r = rooms.get(code); o.sameCopy = !!r && r.c.size === 2; w.send(JSON.stringify({ t: 'm', to: m.f, d: { a: 'in' } })); } if (m.t === 'm' && i) { o.guestHeard = m.d.a === 'in'; end(); } }); }; open(0); });
+}
+const server = http.createServer(async (q, s) => { if (/[?&]selftest=1/.test(q.url)) { const r = await selftest(); s.setHeader('Content-Type', 'application/json'); s.setHeader('Cache-Control', 'no-store'); return s.end(JSON.stringify(r)); } let n = 0; for (const r of rooms.values()) n += r.c.size; s.setHeader('Content-Type', 'application/json'); s.setHeader('Cache-Control', 'no-store'); s.end(JSON.stringify({ ok: true, teams: rooms.size, players: n, relay: !!RURL, v: 1 })); });
 const okOrigin = o => { if (!o) return !process.env.VERCEL; try { const h = new URL(o).hostname; return h === 'duskway.vercel.app' || h === process.env.VERCEL_URL || h === process.env.VERCEL_PROJECT_PRODUCTION_URL || (!process.env.VERCEL && /^(localhost|127\.0\.0\.1)$/.test(h)); } catch { return false; } };
 const wss = new WebSocketServer({ server, maxPayload: 24000 });
 wss.on('connection', (ws, req) => {
