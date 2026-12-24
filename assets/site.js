@@ -1,7 +1,5 @@
 (function(){
   var cfg=window.DUSKWAY_ADS||{enabled:false,slots:{}};
-  // the old address keeps its own Adsterra codes, so each address is counted under its own name
-  (function(o){if(!o||location.hostname!==o.host)return;if(o.social_bar)cfg.social_bar=o.social_bar;if(o.native)cfg.native=o.native;for(var k in o.slots||{})if(cfg.slots[k]){cfg.slots[k].key=o.slots[k].key;cfg.slots[k].src=o.slots[k].src}})(cfg.old_site);
   function optedOut(){try{return localStorage.getItem('dw_optout')==='1'}catch(e){return false}}
   // owner device: visit /?noads=1 once to never load ads (or count views) on this browser; /?noads=0 undoes it
   try{var q=location.search.match(/[?&]noads=([01])/);if(q){if(q[1]==='1')localStorage.setItem('dw_me','1');else{['dw_me','dw_optout','dw_adseen','dw_notice'].forEach(function(k){localStorage.removeItem(k)})}}}catch(e){}

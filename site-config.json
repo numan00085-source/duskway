@@ -19,28 +19,28 @@
         "h": 90,
         "key": "ed37d8d65f44d6212938fbab4405311f",
         "src": "https://bauval.org/22/ed37d8d65f44d6212938fbab4405311f",
-        "html": "<ins style=\"width: 728px;height:90px\" data-width=\"728\" data-height=\"90\" class=\"qcc5d0a7096\" data-domain=\"//data527.click\" data-affquery=\"/ef51f7a06e8e25500859/cc5d0a7096/?placementName=duskwayleaderboard\"><script src=\"//data527.click/js/responsive.js\" async></script></ins>"
+        "html": ""
       },
       "mobile": {
         "w": 320,
         "h": 50,
         "key": "d33fccfbcb4701280a3fa06280688645",
         "src": "https://bauval.org/22/d33fccfbcb4701280a3fa06280688645",
-        "html": "<ins style=\"width: 320px;height:50px\" data-width=\"320\" data-height=\"50\" class=\"yb291841921\" data-domain=\"//data527.click\" data-affquery=\"/728f2f73728701bfa958/b291841921/?placementName=duskwaysidebar\"><script src=\"//data527.click/js/responsive.js\" async></script></ins>"
+        "html": ""
       },
       "rectangle": {
         "w": 300,
         "h": 250,
         "key": "2ad347ff0538ef3613959e9d0d54f375",
         "src": "https://bauval.org/22/2ad347ff0538ef3613959e9d0d54f375",
-        "html": "<ins style=\"width: 300px;height:250px\" data-width=\"300\" data-height=\"250\" class=\"p3b7c993317\" data-domain=\"//data527.click\" data-affquery=\"/a9f67ee370d6d8bf4012/3b7c993317/?placementName=duskwaysidebar\"><script src=\"//data527.click/js/responsive.js\" async></script></ins>"
+        "html": ""
       },
       "rectangle2": {
         "w": 300,
         "h": 250,
-        "key": "",
-        "src": "",
-        "html": "<ins style=\"width: 300px;height:250px\" data-width=\"300\" data-height=\"250\" class=\"p3b7c993317\" data-domain=\"//data527.click\" data-affquery=\"/a9f67ee370d6d8bf4012/3b7c993317/?placementName=duskwaysidebar\"><script src=\"//data527.click/js/responsive.js\" async></script></ins>"
+        "key": "2ad347ff0538ef3613959e9d0d54f375",
+        "src": "https://bauval.org/22/2ad347ff0538ef3613959e9d0d54f375",
+        "html": ""
       },
       "skyscraper": {
         "w": 160,
@@ -120,40 +120,6 @@
     "social_bar": {
       "enabled": true,
       "src": "https://bauval.org/14/2c969d42d1f92df1da319ece9a015f5c"
-    },
-    "old_site": {
-      "host": "duskway.vercel.app",
-      "social_bar": {
-        "enabled": true,
-        "src": "https://bauval.org/14/0fb45cd47f12b8dbb486f7572d3deca7"
-      },
-      "native": {
-        "enabled": true,
-        "id": "container-61799284844262b40e9cd90df3d1867c",
-        "src": "https://bauval.org/21/61799284844262b40e9cd90df3d1867c"
-      },
-      "slots": {
-        "leaderboard": {
-          "key": "5400806a30f6058cf41be3b909614b6a",
-          "src": "https://bauval.org/22/5400806a30f6058cf41be3b909614b6a"
-        },
-        "mobile": {
-          "key": "6f11b7d744e6c4728c116372275ad9ce",
-          "src": "https://bauval.org/22/6f11b7d744e6c4728c116372275ad9ce"
-        },
-        "rectangle": {
-          "key": "9763c321f588d1fe8655941cd741fa9a",
-          "src": "https://bauval.org/22/9763c321f588d1fe8655941cd741fa9a"
-        },
-        "skyscraper": {
-          "key": "aa95d93b945ef4144e34bf2a8ead6938",
-          "src": "https://bauval.org/22/aa95d93b945ef4144e34bf2a8ead6938"
-        },
-        "banner468": {
-          "key": "294899516c26e3c8b7895106c0ccf815",
-          "src": "https://bauval.org/22/294899516c26e3c8b7895106c0ccf815"
-        }
-      }
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",
