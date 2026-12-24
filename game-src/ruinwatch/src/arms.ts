@@ -14,7 +14,7 @@ export const GUNS:Record<string,Gun>={
 export const ITEM:Record<string,{name:string;n?:number;kind:string;max?:number;icon:string}>={
   am1:{name:'Rifle ammo',n:30,kind:'ammo',icon:'ammo'},am2:{name:'Heavy ammo',n:20,kind:'ammo',icon:'ammo'},am3:{name:'Light ammo',n:30,kind:'ammo',icon:'ammo'},am4:{name:'Shells',n:8,kind:'ammo',icon:'shell'},
   band:{name:'Bandages',n:2,kind:'heal',icon:'band'},med:{name:'First aid kit',n:1,kind:'heal',icon:'med'},drink:{name:'Energy drink',n:1,kind:'heal',icon:'drink'},
-  frag:{name:'Grenade',n:1,kind:'throw',icon:'frag'},smoke:{name:'Smoke',n:1,kind:'throw',icon:'smoke'},
+  frag:{name:'Grenade',n:1,kind:'throw',icon:'frag'},smoke:{name:'Smoke',n:1,kind:'throw',icon:'smoke'},wall:{name:'Guard wall',n:1,kind:'throw',icon:'wall'},
   vest1:{name:'Light vest',kind:'vest',icon:'vest'},vest2:{name:'Combat vest',kind:'vest',icon:'vest'},vest3:{name:'Heavy vest',kind:'vest',icon:'vest'},helm1:{name:'Light helmet',kind:'helm',icon:'helm'},helm2:{name:'Combat helmet',kind:'helm',icon:'helm'},helm3:{name:'Heavy helmet',kind:'helm',icon:'helm'},
   bag:{name:'Backpack',kind:'bag',icon:'bag'},scope:{name:'4x scope',kind:'scope',icon:'scope'}
 };

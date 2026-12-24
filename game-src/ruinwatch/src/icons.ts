@@ -1,6 +1,7 @@
 /** original line icons for the game screen */
 const s=(d:string,v=24)=>`<svg viewBox="0 0 ${v} ${v}" aria-hidden="true">${d}</svg>`;const L='fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
 export const IC:Record<string,string>={
+  wall:s(`<path d="M3.4 20.4V11l2.6-3.600 2.600 3.600V6l3.400-4 3.400 4v5l2.600-3.600L20.600 11v9.400z" ${L}/><path d="M8.600 11v9.400M15.400 11v9.400M12 7.600v4" ${L}/>`),
   real:s(`<circle cx="12" cy="7.4" r="4.2" fill="currentColor"/><path d="M4 21c.4-5 3.6-7.6 8-7.6s7.600 2.600 8 7.600z" fill="currentColor"/>`),
   hello:s(`<circle cx="9" cy="6" r="2.5" ${L}/><path d="M9 9.6v6l-2.4 5M9 15.6l2.6 5M9 11l-3 3.4M9 10.8l4.8.4 2.2-5.4M18.4 3.4a4 4 0 011.6 3M17.6 8.4l1.6.6" ${L}/>`),
   salute:s(`<circle cx="12" cy="6.4" r="2.6" ${L}/><path d="M12 10v6l-1.6 5M12 16l1.6 5M12 10.6l4.8 1-2-5.6M12 10.6l-3.6 1.8.2 4" ${L}/>`),

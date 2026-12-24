@@ -1,12 +1,21 @@
 import * as THREE from 'three';
-import {HALF,N,CELL,H,ground,slope,fbm,noise,rng,ss,lerp,clamp,solid,FL,NW,SEA} from './core';
+import {wipe,HALF,N,CELL,H,ground,slope,fbm,noise,rng,ss,lerp,clamp,solid,FL,NW,SEA} from './core';
 import {box,shape,quad,S,RGB,Face,tiles,fine,TN,TS,base} from './mesher';
-const R=rng(90210);const rr=(a:number,b:number)=>a+(b-a)*R();
-export interface Place{n:string;x:number;z:number;r:number;y?:number;lab?:boolean}
-export const PLACES:Place[]=[{n:'Greyhall',x:20,z:10,r:150},{n:'Millbrook',x:-330,z:-270,r:74},{n:'Foundry',x:340,z:-60,r:92},{n:'Camp Sable',x:60,z:355,r:88},{n:'Orchard Farm',x:-300,z:250,r:62},{n:'Saltmarsh',x:330,z:290,r:66},{n:'North Quarry',x:130,z:-350,r:62},{n:'Mast Hill',x:-240,z:-20,r:26},{n:'Lighthouse',x:-60,z:-500,r:22}];
-export const ROADS:number[][][]=[];
+let rnd=rng(90210);const R=()=>rnd();const rr=(a:number,b:number)=>a+(b-a)*R();
+/** out = a lonely mark on the map where no team of bots is sent */
+export interface Place{n:string;x:number;z:number;r:number;y?:number;out?:boolean}
+export const PLACES:Place[]=[];const GREY:Place[]=[{n:'Greyhall',x:20,z:10,r:150},{n:'Millbrook',x:-330,z:-270,r:74},{n:'Foundry',x:340,z:-60,r:92},{n:'Camp Sable',x:60,z:355,r:88},{n:'Orchard Farm',x:-300,z:250,r:62},{n:'Saltmarsh',x:330,z:290,r:66},{n:'North Quarry',x:130,z:-350,r:62},{n:'Mast Hill',x:-240,z:-20,r:26,out:true},{n:'Lighthouse',x:-60,z:-500,r:22,out:true}];
+export const PAVE:number[][]=[];export const ROADS:number[][][]=[];let RP:number[][]|null=null;
 export interface Spot{x:number;y:number;z:number;q:number;g:boolean}
 export const SPOTS:Spot[]=[];export const TREES:{x:number;z:number;s:number;k:number;a:number}[]=[];export const SMOKE:{x:number;y:number;z:number;s:number}[]=[];export const CARS:{x:number;z:number;a:number}[]=[];
+/** how the island looks: dirt = paths instead of streets, gold = autumn trees, lush = greener ground, bloom = more flowers, shore = plants close to the water */
+export const LOOK={id:0,dirt:0,gold:0,lush:0,bloom:0,shore:2.2,sat:1.10,warm:[58,46],near:.42};
+/** wheels and sails that turn */
+export const SPIN:{g:THREE.BufferGeometry;x:number;y:number;z:number;ax:'x'|'z';w:number}[]=[];
+/** white spray at a waterfall, the falls themselves, and still water for lilies */
+export const MIST:{x:number;y:number;z:number;s:number}[]=[];export const FALLS:{x:number;z0:number;w:number;top:number}[]=[];export const BROOK:number[][][]=[];export const LILY:number[][]=[];
+/** an empty sea again */
+export function reset(seed:number,L:Place[]){for(const a of[PLACES,ROADS,SPOTS,TREES,SMOKE,CARS,PAVE,SPIN,MIST,FALLS,BROOK,LILY,taken] as any[][])a.length=0;RP=null;rnd=rng(seed);wipe();for(const p of L)PLACES.push({...p})}
 const spot=(x,y,z,q=0)=>SPOTS.push({x,y,z,q,g:y-ground(x,z)<1.2});
 const taken:{x:number;z:number;r:number}[]=[];const free=(x,z,r)=>taken.every(t=>Math.hypot(t.x-x,t.z-z)>t.r+r);
 // ---------- land ----------
@@ -21,10 +30,12 @@ function land(){
     H[j*(N+1)+i]=y}
   const c=PLACES[0];const road=(...p:number[][])=>ROADS.push(p);
   road([-10,-120],[-6,-160],[36,-215],[92,-262],[130,-300]);road([-116,-24],[-150,-30],[-200,-90],[-262,-190],[-330,-222]);road([152,28],[190,24],[232,2],[262,-40],[300,-50]);road([44,144],[42,180],[32,222],[52,268]);road([-116,80],[-140,88],[-190,130],[-248,190],[-290,205]);road([340,30],[352,110],[338,180],[330,232]);road([140,340],[205,330],[270,318]);road([-262,-190],[-190,-300],[-110,-400],[-62,-480]);road([-190,130],[-225,60],[-238,8]);road([-240,280],[-140,330],[-28,352]);
-  // roads cut into the land
+  cut()}
+/** roads cut into the land */
+function cut(w=5.5,e=17,low=-99){
   for(const r of ROADS){const q=curve(r);const hs=q.map(p=>ground(p[0],p[1]));for(let k=0;k<14;k++)for(let i=1;i<hs.length-1;i++)hs[i]=(hs[i-1]+hs[i]*2+hs[i+1])/4;
-    const W=new Map<number,[number,number]>();q.forEach((p,k)=>{const i0=Math.round((p[0]+HALF)/CELL),j0=Math.round((p[1]+HALF)/CELL);for(let j=j0-4;j<=j0+4;j++)for(let i=i0-4;i<=i0+4;i++){if(i<0||j<0||i>N||j>N)continue;const d=Math.hypot(i*CELL-HALF-p[0],j*CELL-HALF-p[1]),id=j*(N+1)+i,o=W.get(id);if(!o||d<o[0])W.set(id,[d,hs[k]])}});
-    W.forEach(([d,h],id)=>{H[id]=lerp(H[id],h,1-ss(5.5,17,d))})}
+    const W=new Map<number,[number,number]>();q.forEach((p,k)=>{const i0=Math.round((p[0]+HALF)/CELL),j0=Math.round((p[1]+HALF)/CELL);for(let j=j0-4;j<=j0+4;j++)for(let i=i0-4;i<=i0+4;i++){if(i<0||j<0||i>N||j>N)continue;const d=Math.hypot(i*CELL-HALF-p[0],j*CELL-HALF-p[1]),id=j*(N+1)+i,o=W.get(id);if(H[id]<low||hs[k]<low)continue;if(!o||d<o[0])W.set(id,[d,hs[k]])}});
+    W.forEach(([d,h],id)=>{H[id]=lerp(H[id],h,1-ss(w,e,d))})}
 }
 export function curve(r:number[][],st=3){const c=new THREE.CatmullRomCurve3(r.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');return c.getSpacedPoints(Math.ceil(c.getLength()/st)).map(v=>[v.x,v.z])}
 // ---------- building kit: works in its own frame, turned by quarter turns ----------
@@ -95,11 +106,11 @@ function pitched(k:K,w,d,y,h,ov=.45,c:RGB=[1,1,1],m=S.tile){const W=w/2+ov,D=d/2
 function gable(k:K,w,d,y,h,f:Face,fi:Face){for(const s of[-1,1]){const X=s*w/2;const P=[[X,y,d/2],[X,y,-d/2],[X,y+h,0],[X,y+h,0]];const Q=[[X-s*.2,y,-d/2],[X-s*.2,y,d/2],[X-s*.2,y+h,0],[X-s*.2,y+h,0]];if(s>0){k.quad(P,f.m,f.c);k.quad(Q,fi.m,fi.c,.45)}else{k.quad([P[1],P[0],P[2],P[3]],f.m,f.c);k.quad([Q[1],Q[0],Q[2],Q[3]],fi.m,fi.c,.45)}}}
 export function house(x,z,r,o:any={}){
   const w=o.w||rr(8.4,10.5),d=o.d||rr(7.6,9),fl=o.f||(R()<.55?2:1),fh=2.95,y=o.y??ground(x,z)+.22,t=.24;const dm=o.ruin?ruin(w,d,fl*fh+.6,o.ruin,R()*90):null;const k=new K(x,z,y,r,dm);
-  const brick=R()<.42,c=TINT[(R()*7)|0];const fo:Face={m:brick?S.brick:S.plas,c:brick?[1,1,1]:c},fi:Face={m:S.inner,c:TINT[(R()*7)|0],ao:.60};const X=w/2,Z=d/2;
+  const brick=R()<.42,c=TINT[(R()*7)|0];const fo:Face=o.fo||{m:brick?S.brick:S.plas,c:brick?[1,1,1]:c},fi:Face=o.fi||{m:S.inner,c:TINT[(R()*7)|0],ao:.60};const X=w/2,Z=d/2;
   k.box(-X-.12,-1.6,-Z-.12,X+.12,0,Z+.12,[{m:S.conc},{m:S.conc},null,{m:R()<.5?S.plank:S.floor,ao:.5},{m:S.conc},{m:S.conc}]);k.nav(-X,-Z,X,Z,0);
   const sx=X-t/2-1.12,stL=4.1,sz0=-Z+t+.95;// stair on the +x wall going toward +z
   const px=rr(-.8,.6);
-  for(let f=0;f<fl;f++){const Y=f*fh;const door=(u,w=1.15):Hole=>({a:u-w/2,b:u+w/2,y0:Y,y1:Y+2.15,door:true});const fr:RGB=[.82,.8,.74];
+  for(let f=0;f<fl;f++){const Y=f*fh;const door=(u,w=1.15):Hole=>({a:u-w/2,b:u+w/2,y0:Y,y1:Y+2.15,door:true});const fr:RGB=o.fr||[.82,.8,.74];
     const front=wins(-X+.6,X-.6,Y,3),back=wins(-X+.6,X-.6,Y,3);if(!f){front[1]=door(0,1.25);back[0]=door((-X+.6)*.66,1.2)}
     k.wall(0,Z,-X-t/2,X+t/2,Y,fh,t,1,fo,fi,front,fr);k.wall(0,-Z,-X-t/2,X+t/2,Y,fh,t,-1,fo,fi,back,fr);const sd=wins(-Z+.4,Z-.4,Y,2);k.wall(1,-X,-Z+t/2,Z-t/2,Y,fh,t,-1,fo,fi,sd,fr);k.wall(1,X,-Z+t/2,Z-t/2,Y,fh,t,1,fo,fi,fl>1?[wins(-Z+.4,Z-.4,Y,2)[1]]:wins(-Z+.4,Z-.4,Y,2),fr);
     // inside: one wall across, one along
@@ -108,7 +119,7 @@ export function house(x,z,r,o:any={}){
     room(k,-X+.3,mz+.2,X-1.6,Z-.3,Y,f?1:0);room(k,-X+.3,-Z+.3,px-.2,mz-.2,Y,1);
   }
   {const g:Face={m:S.paint,c:[.62,.62,.6]};for(const[a,b]of[[-X+.3,Z+.17],[X-.3,-Z-.17]]){const h=dm?dm(a*.96,b*.96):fl*fh;if(h>2)k.box(a-.045,.1,b-.045,a+.045,Math.min(h-.2,fl*fh),b+.045,g,false)}if(!dm&&R()<.6){const a=-X*.55;k.box(a-.75,.02,Z+.35,a+.75,.40,Z+.42,{m:S.plank},false);k.box(a-.75,.40,Z+.32,a+.75,.45,Z+.72,{m:S.plank},false);k.box(a-.68,0,Z+.36,a-.60,.4,Z+.68,{m:S.plank},false);k.box(a+.60,0,Z+.36,a+.68,.4,Z+.68,{m:S.plank},false)}if(!dm&&fl==2){k.box(-1.3,fh-.35,Z+.12,1.3,fh-.25,Z+1.3,{m:S.tile},false);for(const a of[-1.2,1.2])k.box(a-.05,0,Z+1.15,a+.05,fh-.35,Z+1.25,{m:S.plank},false)}}
-  const Y=fl*fh;if(dm){heapNear(k,w,d,2)}else if(o.flat){for(const s of[-1,1]){k.box(-X-.16,Y-.2,s*Z-.16,X+.16,Y+.5,s*Z+.16,fo);k.box(s*X-.16,Y-.2,-Z+.16,s*X+.16,Y+.5,Z-.16,fo)}}else{const h=rr(1.9,2.6);k.floor(-X+t/2,-Z+t/2,X-t/2,Z-t/2,Y+.02,.12,{m:S.plank,ao:.3},{m:S.inner,ao:.38});gable(k,w+t,d+t,Y,h,fo,fi);pitched(k,w,d,Y,h,.5,R()<.6?[1,1,1]:[.62,.68,.72]);const cx=-X*.5;k.box(cx-.3,Y+.4,-1.0,cx+.3,Y+h+.75,-.4,{m:S.brick})}
+  const Y=fl*fh;if(dm){heapNear(k,w,d,2)}else if(o.flat){for(const s of[-1,1]){k.box(-X-.16,Y-.2,s*Z-.16,X+.16,Y+.5,s*Z+.16,fo);k.box(s*X-.16,Y-.2,-Z+.16,s*X+.16,Y+.5,Z-.16,fo)}}else{const h=rr(1.9,2.6);k.floor(-X+t/2,-Z+t/2,X-t/2,Z-t/2,Y+.02,.12,{m:S.plank,ao:.3},{m:S.inner,ao:.38});gable(k,w+t,d+t,Y,h,fo,fi);pitched(k,w,d,Y,h,o.ov||.5,o.rc||(R()<.6?[1,1,1]:[.62,.68,.72]),o.rm??S.tile);const cx=-X*.5;k.box(cx-.3,Y+.4,-1.0,cx+.3,Y+h+.75,-.4,o.fo?{m:S.bag,c:[.85,.87,.95]}:{m:S.brick});if(o.deco)o.deco(k,X,Z,Y,h,fh,fl)}
   k.box(-1,-.6,Z+.12,1,-.02,Z+1.1,{m:S.conc});k.box((-X+.6)*.66-.8,-.6,-Z-1,(-X+.6)*.66+.8,-.02,-Z-.12,{m:S.conc});taken.push({x,z,r:Math.max(w,d)*.72})}
 function heapNear(k:K,w,d,n){for(let i=0;i<n;i++){const s=R()<.5?-1:1,a=R()<.5;const X=a?s*(w/2+1.2):rr(-w/2,w/2),Z=a?rr(-d/2,d/2):s*(d/2+1.2);if(Math.abs(X)<1.8||Math.abs(X+w*.33)<1.6)continue;const p=k.p(X,Z);heap(p[0],p[1],rr(1.5,2.7),rr(.7,1.4))}}
 const drum=new THREE.CylinderGeometry(.29,.29,.88,16),tyre=new THREE.TorusGeometry(.30,.11,8,18).rotateX(Math.PI/2);
@@ -152,11 +163,11 @@ export function tower(x,z,o:any={}){const w=o.w||15,d=o.d||13,fl=o.f||11,fh=3.3,
   // bent bars on top
   for(let i=0;i<16;i++){const a=rr(-X,X),b=rr(-Z,Z),tp=Math.min(fl*fh,k.top(a,b));const p=k.p(a,b);beam([p[0],y+tp-.3,p[1]],[p[0]+rr(-.7,.7),y+tp+rr(.8,2.3),p[1]+rr(-.7,.7)],.035,S.paint,[.42,.32,.26])}
   heapNear(k,w,d,6);taken.push({x,z,r:Math.hypot(w,d)*.55})}
-export function warehouse(x,z,r,o:any={}){const w=o.w||26,d=o.d||15,h=o.h||6.4,t=.18,y=ground(x,z)+.14,X=w/2,Z=d/2,k=new K(x,z,y,r);const c=CC[(R()*5)|0],mix_:RGB=[lerp(c[0],.8,.45),lerp(c[1],.8,.45),lerp(c[2],.8,.45)];const fo:Face={m:S.corr,c:mix_},fi:Face={m:S.corr,c:lite(mix_,.8),ao:.85},co:Face={m:S.conc};
+export function warehouse(x,z,r,o:any={}){const w=o.w||26,d=o.d||15,h=o.h||6.4,t=.18,y=ground(x,z)+.14,X=w/2,Z=d/2,k=new K(x,z,y,r);const c=CC[(R()*5)|0],mix_:RGB=o.c||[lerp(c[0],.8,.45),lerp(c[1],.8,.45),lerp(c[2],.8,.45)];const wm_=o.m??S.corr;const fo:Face={m:wm_,c:mix_},fi:Face={m:wm_,c:lite(mix_,.8),ao:.85},co:Face={m:S.conc};
   k.box(-X-.2,-1.6,-Z-.2,X+.2,0,Z+.2,[co,co,null,{m:S.conc,ao:.8,c:[.86,.85,.83]},co,co]);k.nav(-X,-Z,X,Z,0);const D=(u,W,H=3.6):Hole=>({a:u-W/2,b:u+W/2,y0:0,y1:H,door:true});const hi=(n,a,b)=>wins(a,b,h-2.1,n,1.9,.9,.4);
   k.wall(0,Z,-X,X,0,h,t,1,fo,fi,[D(-X*.5,4.4),D(X*.55,1.4,2.3),...hi(5,-X+1,X-1)],[.4,.4,.4]);k.wall(0,-Z,-X,X,0,h,t,-1,fo,fi,[D(X*.45,4.4),D(-X*.6,1.4,2.3),...hi(5,-X+1,X-1)],[.4,.4,.4]);for(const s of[-1,1])k.wall(1,s*X,-Z+t/2,Z-t/2,0,h,t,s,fo,fi,[D(0,s>0?1.4:4,s>0?2.3:3.6)],[.4,.4,.4]);
   const fr:Face={m:S.paint,c:[.45,.46,.47],ao:.6};for(let i=0;i<=5;i++){const cx=lerp(-X+.25,X-.25,i/5);for(const s of[-1,1])k.box(cx-.11,0,s*(Z-.28)-.11,cx+.11,h,s*(Z-.28)+.11,fr);k.box(cx-.09,h-.1,-Z+.2,cx+.09,h+.12,Z-.2,fr,false)}
-  gable(k,w+t,d+t,h,1.9,fo,fi);pitched(k,w,d,h,1.9,.3,lite(mix_,.95),S.corr);
+  gable(k,w+t,d+t,h,1.9,fo,fi);pitched(k,w,d,h,1.9,.3,o.rc||lite(mix_,.95),o.rm??S.corr);
   // loft with stairs
   const lz=-Z+3.4,lx0=-X+.2,lx1=-X+10;k.floor(lx0,-Z+.2,lx1,lz,3.1,.16,{m:S.plank,ao:.6},{m:S.plank,ao:.35});k.stairs(lx1,-Z+1.9,lx1+4.6,-Z+3.3,0,3.1,2,S.paint,.6,[.5,.5,.52]);for(let i=0;i<3;i++)k.box(lerp(lx0+.3,lx1-.3,i/2)-.09,0,lz-.2,lerp(lx0+.3,lx1-.3,i/2)+.09,3,lz-.02,fr);k.box(lx0,4,lz-.05,lx1-.0,4.06,lz,fr,false);k.box(lx0,3.55,lz-.05,lx1,3.6,lz,fr,false);
   k.spot(-X+2.5,3.12,-Z+1.6,2);k.spot(-X+6,3.12,-Z+1.6,2);
@@ -168,10 +179,10 @@ function tent(x,z,r,l=7){const k=new K(x,z,ground(x,z)+.03,r),c:RGB=[.62,.64,.48
   for(let i=0;i<3;i++)for(const s of[-1,1]){const A=k.p(-l/2,s*w*(1-i/3)),B=k.p(l/2,s*w*(1-(i+1)/3));solid(Math.min(A[0],B[0]),k.y+h*i/3,Math.min(A[1],B[1]),Math.max(A[0],B[0]),k.y+h*(i+.8)/3+.15,Math.max(A[1],B[1]),0,S.bag)}k.spot(-1.4,0,.2,1);k.spot(1,0,-.2,1);k.box(-l/2+.4,0,.6,-l/2+1.5,.6,1.3,{m:S.plank,ao:.5});taken.push({x,z,r:4.6})}
 function fence(x0,z0,x1,z1,gap:number[][]=[]){const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/3);const al=Math.abs(x1-x0)>Math.abs(z1-z0);for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,X=lerp(x0,x1,a),Z=lerp(z0,z1,a),X2=lerp(x0,x1,b),Z2=lerp(z0,z1,b);if(gap.some(g=>Math.hypot((X+X2)/2-g[0],(Z+Z2)/2-g[1])<g[2]))continue;const y=Math.min(ground(X,Z),ground(X2,Z2))-.3,f:Face={m:S.conc,c:[1.02,1,.97]};box(Math.min(X,X2)-(al?0:.09),y,Math.min(Z,Z2)-(al?.09:0),Math.max(X,X2)+(al?0:.09),y+2.6,Math.max(Z,Z2)+(al?.09:0),f);box(X-.16,y,Z-.16,X+.16,y+2.85,Z+.16,f,false)}}
 function plankFence(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/2.4),al=Math.abs(x1-x0)>Math.abs(z1-z0);for(let i=0;i<n;i++){if(R()<.14)continue;const X=lerp(x0,x1,i/n),Z=lerp(z0,z1,i/n),X2=lerp(x0,x1,(i+1)/n),Z2=lerp(z0,z1,(i+1)/n),y=(ground(X,Z)+ground(X2,Z2))/2;const f:Face={m:S.plank,c:[.9,.85,.76]};box(Math.min(X,X2)-(al?0:.04),y-.3,Math.min(Z,Z2)-(al?.04:0),Math.max(X,X2)+(al?0:.04),y+1.05,Math.max(Z,Z2)+(al?.04:0),f)}}
-export const PAVE:number[][]=[];// x0,z0,x1,z1,kind   (streets and yards for the ground paint)
+// PAVE: x0,z0,x1,z1,kind   (streets and yards for the ground paint)
 /** builds the island in small bites, so the loading screen keeps moving */
 export function* buildMap():Generator<void>{
-  land();
+  reset(90210,GREY);Object.assign(LOOK,{id:0,dirt:0,gold:0,lush:0,bloom:0,shore:2.2,sat:1.10,warm:[58,46],near:.42});land();
   yield;// ---- the ruined city ----
   const c=PLACES[0];const st=[-112,-62,-10,44,96,146].map(v=>v+c.x-20),sz=[-126,-74,-24,28,80,130].map(v=>v+c.z-10);
   for(const v of st)PAVE.push([v-4.6,c.z-138,v+4.6,c.z+140,1]);for(const v of sz)PAVE.push([c.x-142,v-4.6,c.x+140,v+4.6,1]);PAVE.push([c.x-136,c.z-134,c.x+134,c.z+136,2]);
@@ -236,6 +247,8 @@ export function* buildMap():Generator<void>{
   for(const[x,z]of[[-318,-218],[262,-18],[26,236],[-262,196],[336,206],[60,-240],[-150,-52],[200,16],[-120,-392],[176,334],[10,150],[-60,340],[-236,20],[112,-300]])CARS.push({x:x+rr(-3,3),z:z+rr(-3,3),a:R()*6.28});
 }
 function flat(x,z,r){const i0=Math.floor((x-r-8+HALF)/CELL),i1=Math.ceil((x+r+8+HALF)/CELL),j0=Math.floor((z-r-8+HALF)/CELL),j1=Math.ceil((z+r+8+HALF)/CELL),y=ground(x,z);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*CELL-HALF-x,j*CELL-HALF-z);const k=j*(N+1)+i;H[k]=lerp(H[k],y,1-ss(r,r+8,d))}}
-let RP:number[][]|null=null;export function roadD(x,z){if(!RP)RP=ROADS.flatMap(r=>curve(r,4));let m=1e9;for(const p of RP){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<m)m=d}return Math.sqrt(m)}
-const inP=(x,z,m)=>PLACES.some(p=>p.n!='Mast Hill'&&p.n!='Lighthouse'&&Math.hypot(x-p.x,z-p.z)<p.r+m-(p.n=='North Quarry'?16:0));
+export function roadD(x,z){if(!RP)RP=ROADS.flatMap(r=>curve(r,4));let m=1e9;for(const p of RP){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<m)m=d}return Math.sqrt(m)}
+const inP=(x,z,m)=>PLACES.some(p=>!p.out&&Math.hypot(x-p.x,z-p.z)<p.r+m-(p.n=='North Quarry'?16:0));
 export const inPlace=(x,z)=>PLACES.find(p=>Math.hypot(x-p.x,z-p.z)<p.r+12);
+
+export {R,rr,spot,taken,free,K,cut,wins,pitched,gable,rock,rocks,crate,container,barrel,pallet,bags,beam,heap,plankFence,tent,guard,at3,flat,inP,ruin,lite,lamp};export type {Hole};

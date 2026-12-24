@@ -16,7 +16,7 @@ export class Sync{buf=new Map<Fighter,Snap[]>();off:number[]=[];tb=0;tp=0;tz=0;n
   private pickTeam(n:number){const G=this.G,z=G.size,N=Math.ceil(G.F.length/z);const used=new Map<number,number>();for(const p of this.parties.values())used.set(p.t,(used.get(p.t)||0)+p.n);const seats=(t:number)=>{let k=0;for(let i=t*z;i<t*z+z;i++)if(this.free(i))k++;return k};
     if(z>1)for(const[t,u]of used)if(u+n<=z&&seats(t)>=n)return t;let b=-1,bj=-1;for(let t=1;t<N;t++){if(used.has(t)||seats(t)<Math.min(z,G.F.length-t*z))continue;const j=G.F[t*z].ai?.jump||0;if(j>bj){bj=j;b=t}}return b}
   admit(p:string,d:any){const G=this.G;if(!this.door||G.state=='idle'||G.route.t>Sync.CLOSE)return -1;const y=String(d.y||p).slice(0,24);let q=this.parties.get(y);if(!q){const n=clamp(d.q|0||1,1,G.size);let all=0;for(const o of this.parties.values())all+=o.n;if(all+n>Sync.MOST)return -1;const t=this.pickTeam(n);if(t<0)return -1;this.parties.set(y,q={t,n,ids:[]});this.hold(t,n)}
-    const z=G.size;for(let i=q.t*z;i<q.t*z+z;i++)if(this.free(i)){let n=cleanName(d.n)||'Player',k=n,j=2;const has=(s:string)=>G.F.some(f=>f.human&&f.name.toLowerCase()==s.toLowerCase())||[...this.kept.values()].some(v=>v.n.toLowerCase()==s.toLowerCase());while(has(k))k=n.slice(0,15)+' '+j++;this.kept.set(i,{n:k,c:(d.c|0)&3,y});q.ids.push(i);this.hold(q.t,q.n);return i}return -1}
+    const z=G.size;for(let i=q.t*z;i<q.t*z+z;i++)if(this.free(i)){let n=cleanName(d.n)||'Player',k=n,j=2;const has=(s:string)=>G.F.some(f=>f.human&&f.name.toLowerCase()==s.toLowerCase())||[...this.kept.values()].some(v=>v.n.toLowerCase()==s.toLowerCase());while(has(k))k=n.slice(0,15)+' '+j++;this.kept.set(i,{n:k,c:(d.c|0)&1023,y});q.ids.push(i);this.hold(q.t,q.n);return i}return -1}
   /** somebody is ready to come aboard: tell him everything that has happened, and tell the others about him */
   private aboard(i:number){const G=this.G,k=this.kept.get(i),f=G.F[i];if(!f)return;if(k){if(!f.alive||f.mode!='plane'){this.net.to(i,{e:'quit'});return}this.kept.delete(i);G.enlist(i,k.n,k.c);f.net=true;this.net.but(i,{e:'add',i,n:k.n,c:k.c});G.hud?.say(f.team==G.me.team?k.n+' is on your team':k.n+' is on the plane');G.hud?.crowd()}else if(!f.human)return;
     const gone:number[]=[];for(let q=1;q<=this.n0;q++)if(!G.ids.has(q))gone.push(q);const more:any[]=[];for(const d of G.ids.values())if(d.id!>this.n0)more.push(Sync.line(d));
@@ -59,12 +59,15 @@ export class Sync{buf=new Map<Fighter,Snap[]>();off:number[]=[];tb=0;tp=0;tz=0;n
   ev(from:number,o:any){const G=this.G,F=G.F,f=F[o.i];switch(o.e){
     case'hit':if(this.host&&f&&f.alive&&o.d>0&&o.d<400){const by=F[from];if(!by||!by.human||by.team==f.team)break;/* people decide about their own body; the host only carries the news */if(f.net){if(f.human)this.net.to(f.id,{e:'dmg',i:f.id,d:o.d,b:from,w:o.w,h:o.h})}else G.damage(f,+o.d,by,String(o.w).slice(0,20),!!o.h)}break;
     case'want':if(this.host)this.aboard(from);break;
-    case'add':if(!this.host&&from==0&&f&&f!==G.me&&!f.human){G.enlist(o.i,cleanName(o.n)||'Player',(o.c|0)&3);f.net=true;G.hud?.say(f.name+(f.team==G.me.team?' is on your team':' is on the plane'));G.hud?.crowd()}break;
+    case'add':if(!this.host&&from==0&&f&&f!==G.me&&!f.human){G.enlist(o.i,cleanName(o.n)||'Player',(o.c|0)&1023);f.net=true;G.hud?.say(f.name+(f.team==G.me.team?' is on your team':' is on the plane'));G.hud?.crowd()}break;
     case'dmg':if(f===G.me&&F[o.b]&&F[o.b].team!=f.team)G.damage(f,clamp(+o.d,0,200),F[o.b],String(o.w).slice(0,20),!!o.h);break;
     case'die':if(f&&f.alive&&f.net){if(from!=0&&f.id!=from)break;for(const q of o.dr||[])this.drop(q);G.die(f,F[o.b]||null,String(o.w).slice(0,20),!!o.h,true)}break;
     case'tk':{const d=G.ids.get(o.d);if(d&&!d.gone){if(o.n>0)d.n=o.n;else G.vanish(d)}break}
     case'dr':for(const q of o.l||[])this.drop(q);break;
     case'gr':if(F[from]&&(o.k=='frag'||o.k=='smoke'))G.lob(o.k,F[o.i]||F[from],o.p,o.t);break;
+    case'wl':if(f&&(f.id==from||from==0&&!f.human)&&Array.isArray(o.p)){const p=o.p.map(Number);if(p.every(Number.isFinite))G.walls.put({id:o.w|0,x:p[0],y:p[1],z:p[2],a:p[3],d:o.d|0,own:f.id})}break;
+    case'wd':if(this.host){const w=G.walls.list.find(w=>w.id==o.w);if(w)G.walls.hurt(w,clamp(+o.d||0,0,400))}break;
+    case'wu':if(from==0&&!this.host){const w=G.walls.list.find(w=>w.id==o.w);if(w)G.walls.set(w,Math.min(w.hp,+o.h||0))}break;
     case'em':if(f&&f.net&&(f.id==from||from==0)){if(o.k)f.emote(o.k|0,+o.t||0,true);else f.still(true)}break;
     case'lv':{const c=G.cars[o.c];if(c&&f&&f.net){if(c.seats[0]===f||!c.drv){c.x=+o.p[0];c.y=+o.p[1];c.z=+o.p[2];c.yaw=+o.p[3];c.v=0}this.carB.delete(o.c)}break}
     case'cd':if(this.host&&G.cars[o.c])G.cars[o.c].hurt(clamp(+o.d,0,200));break;
@@ -72,7 +75,7 @@ export class Sync{buf=new Map<Fighter,Snap[]>();off:number[]=[];tb=0;tp=0;tz=0;n
     case'zn':if(from==0&&!this.host){if(o.rt!=null){if(Math.abs(G.route.t-o.rt)>.35)G.route.t=o.rt;delete o.rt}delete o.e;delete o.f;const Z=G.zone as any,i=Z.i,mv=Z.mv;const t=Z.t,x=Z.x,z=Z.z,r=Z.r;Object.assign(Z,o);if(i==Z.i&&mv==Z.mv&&Math.abs(t-Z.t)<.5){Z.t=t;Z.x=x;Z.z=z;Z.r=r}if(!mv&&Z.mv)G.hud?.say('The safe zone is closing',true);else if(i!=Z.i&&Z.next)G.hud?.say('A new safe zone is on the map')}break;
     case'rdy':if(this.host)this.net.to(from,{e:'beg'});break;
     case'gone':this.left(o.i);break}}
-  drop(q:any[]){const G=this.G;if(!Array.isArray(q)||G.ids.has(q[0]))return;const[id,k,x,y,z,n,l,mag,sc]=q;if(typeof k!='string'||!(k in GUNS||/^(am[1-4]|band|med|drink|frag|smoke|vest|helm|bag|scope)$/.test(k)))return;G.drop(k,+x,+y,+z,+n||1,+l||1,mag??undefined,!!sc,id)}
+  drop(q:any[]){const G=this.G;if(!Array.isArray(q)||G.ids.has(q[0]))return;const[id,k,x,y,z,n,l,mag,sc]=q;if(typeof k!='string'||!(k in GUNS||/^(am[1-4]|band|med|drink|frag|smoke|wall|vest|helm|bag|scope)$/.test(k)))return;G.drop(k,+x,+y,+z,+n||1,+l||1,mag??undefined,!!sc,id)}
   static line(d:Drop){const r=(v:number)=>Math.round(v*100)/100;return[d.id,d.k,r(d.x),r(d.y+.1),r(d.z),d.n,d.l,d.mag??null,d.scope?1:0]}
   /** a friend is gone; if it was the host, the match goes on without the others */
   left(s:number){const G=this.G;if(this.gone||G.state=='idle')return;const f=G.F[s];

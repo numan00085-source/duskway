@@ -5,7 +5,7 @@ const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 export let lib:any=null;
 /** scarf colours a player can choose: dawn red, sea, violet, moss */
-export const SCARF=[0xb02430,0x1fa79a,0x7d55d6,0x86a82c];
+export const SCARF=[0xb02430,0x1fa79a,0x7d55d6,0x86a82c,0xe08a1c,0x3a86dc,0xddd6c6,0xf0c04a];
 const SPN=['Spine','Spine1','Spine2','Neck'];
 /** outfits: jacket, trousers, second and third camo colours, webbing, helmet */
 const LOOKS:any[]=[null,

@@ -15,8 +15,8 @@ function relayUp() {
 function relayDown() { if (!subC) return; const a = pubC, b = subC; if (used % 100) a.incrby(MKEY(), (used % 100) * 2).catch(() => {}); used = 0; pubC = subC = up = null; setTimeout(() => { a.quit().catch(() => {}); b.disconnect(); }, 300); }
 function far(code, o) { if (!pubC) return; o.i = ME; o.c = code; pubC.publish('ruin1', JSON.stringify(o)).catch(() => {}); if (++used % 100 === 0) pubC.incrby(MKEY(), 200).then(v => { over = +v > BUDGET; }).catch(() => {}); }
 function leave(c) { if (c.made) { shut(c.mode, c.made); c.made = ''; } const r = c.r; if (!r) return; c.r = null; r.c.delete(c); const o = { t: 'bye', f: c.p }; local(c.code, o); far(c.code, o); if (!r.c.size) { rooms.delete(c.code); if (!rooms.size) { clearTimeout(idle); idle = setTimeout(relayDown, 5000); } } }
-/* one open match per mode. Shared through Redis, so it does not matter which copy of this function somebody reaches */
-const MODES = { solo: 1, duo: 2, squad: 4, test: 1 }, OPEN = 24000, SEATS = 16, open = new Map(), mk = m => 'ruin:mm:1:' + m;
+/* one open match per mode and map (a 1 at the end is the second map). Shared through Redis, so it does not matter which copy of this function somebody reaches */
+const MODES = { solo: 1, duo: 2, squad: 4, solo1: 1, duo1: 2, squad1: 4, test: 1 }, OPEN = 24000, SEATS = 16, open = new Map(), mk = m => 'ruin:mm:1:' + m;
 const LUA = `local v=redis.call('GET',KEYS[1]) local now=tonumber(ARGV[1]) if v then local o=cjson.decode(v) if o.x>now and o.c~=ARGV[4] and o.n+tonumber(ARGV[2])<=${SEATS} then o.n=o.n+tonumber(ARGV[2]) redis.call('SET',KEYS[1],cjson.encode(o),'PX',math.max(1,math.floor(o.x-now))) return {o.c,0} end end redis.call('SET',KEYS[1],cjson.encode({c=ARGV[3],n=tonumber(ARGV[2]),x=now+${OPEN}}),'PX',${OPEN}) return {ARGV[3],1}`;
 const newCode = () => 'm' + Array.from(require('crypto').randomBytes(11), b => (b % 36).toString(36)).join('');
 async function find(mode, n, not) {

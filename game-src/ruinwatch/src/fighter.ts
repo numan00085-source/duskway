@@ -8,7 +8,7 @@ export interface Slot{g:Gun;mag:number;scope?:boolean}
 const v1=new THREE.Vector3(),v2=new THREE.Vector3();
 export class Fighter{
   b:Body={x:0,y:0,z:0,vx:0,vy:0,vz:0,on:false,h:1.8,r:.33};s:Soldier;yaw=0;pitch=0;hp=100;boost=0;alive=true;kills=0;dmg=0;name='';bot=true;place=0;
-  slots:(Slot|null)[]=[null,null,null];cur=-1;ammo:Record<string,number>={am1:0,am2:0,am3:0,am4:0};it:Record<string,number>={band:0,med:0,drink:0,frag:0,smoke:0};vest:{l:number;h:number}|null=null;helm:{l:number;h:number}|null=null;bag=false;
+  slots:(Slot|null)[]=[null,null,null];cur=-1;ammo:Record<string,number>={am1:0,am2:0,am3:0,am4:0};it:Record<string,number>={band:0,med:0,drink:0,frag:0,smoke:0,wall:0};vest:{l:number;h:number}|null=null;helm:{l:number;h:number}|null=null;bag=false;
   // what this fighter wants to do now
   mx=0;mz=0;sprint=false;crouch=false;aim=false;fire=false;mode:'plane'|'fall'|'chute'|'ground'|'car'|'dead'='plane';
   cool=0;rel=0;relT=0;rec=0;bloom=0;heal:{k:string;t:number;T:number}|null=null;swapT=0;stepT=0;deadT=0;vault:null|{t:number;y0:number;y1:number;x0:number;z0:number;x1:number;z1:number;T:number}=null;lastHit=0;by:Fighter|null=null;sw=false;vis=true;dist=0;acc=0;noise=0;fired=false;car:any=null;cook=0;smooth=0;dy=0;chT=0;bank=0;landT=0;dive=0;ly=0;hv=0;throwK='';throwT=0;ai:any=null;tag:any=null;px=0;pz=0;
@@ -25,7 +25,7 @@ export class Fighter{
   equip(i:number){if(i==this.cur||(i>=0&&!this.slots[i]))return;this.cur=i;this.rel=0;this.swapT=.35;this.cook=0;this.show();if(!this.bot){Snd.click(640,.1);Snd.click(980,.08,.12)}}
   startReload(){const g=this.gun;if(!g||this.rel>0||g.mag>=g.g.mag||!this.ammo[g.g.ammo]||this.heal)return;this.rel=this.relT=g.g.reload;if(this.dist<20)Snd.reload(g.g.id,g.g.reload)}
   useHeal(k?:string){if(this.heal||this.mode!='ground')return false;if(!k)k=this.hp<=60&&this.it.med?'med':this.it.band&&this.hp<75?'band':this.it.med&&this.hp<92?'med':this.it.drink?'drink':this.it.band&&this.hp<75?'band':undefined;if(!k||!this.it[k])return false;if(k=='band'&&this.hp>=75)return false;if(k=='med'&&this.hp>=99)return false;const T=k=='med'?5.5:k=='band'?3.2:2.8;this.heal={k,t:0,T};this.rel=0;return true}
-  room(k:string){const cap=this.bag?1.6:1;return({am1:150,am2:100,am3:150,am4:32,band:10,med:3,drink:5,frag:4,smoke:4}[k]||0)*cap-(k in this.ammo?this.ammo[k]:this.it[k]||0)}
+  room(k:string){const cap=this.bag?1.6:1;return({am1:150,am2:100,am3:150,am4:32,band:10,med:3,drink:5,frag:4,smoke:4,wall:3}[k]||0)*cap-(k in this.ammo?this.ammo[k]:this.it[k]||0)}
   eye(o=v1){const h=this.s.c*(-.42)+1.58;return o.set(this.b.x,this.b.y+h,this.b.z)}
   jump(){const b=this.b;if(this.mode!='ground'||this.vault||!b.on)return;{const m=Math.hypot(this.mx,this.mz);if((m<.1||(this.mx*-Math.sin(this.yaw)+this.mz*-Math.cos(this.yaw))/m>.35)&&this.tryVault())return}b.vy=6.2;b.on=false;this.crouch=false}
   /** climb onto or over what is in front */
@@ -34,7 +34,7 @@ export class Fighter{
     // over a thin wall, or stand on top
     const X2=b.x+fx*(hit+1.05),Z2=b.z+fz*(hit+1.05),far=floorAt(X2,Z2,top+.1,.1);const over=top-far>.45;this.vault={t:0,T:.34+up*.24,y0:b.y,y1:top+.02,x0:b.x,z0:b.z,x1:over?X2:X,z1:over?Z2:Z};this.rel=0;if(this.dist<25)Snd.step(5,b.x,b.y,b.z,.8);return true}
   /** clocks that run for everybody, here or far away */
-  pre(dt:number){this.fired=false;this.cool=Math.max(0,this.cool-dt);this.swapT=Math.max(0,this.swapT-dt);this.noise=Math.max(0,this.noise-dt*1.2);this.bloom*=Math.exp(-dt*5.5);this.rec*=Math.exp(-dt*13);this.throwT=Math.max(0,this.throwT-dt);this.landT=Math.max(0,this.landT-dt);
+  pre(dt:number){this.fired=false;this.cool=Math.max(0,this.cool-dt);this.swapT=Math.max(0,this.swapT-dt);this.noise=Math.max(0,this.noise-dt*1.2);this.bloom*=Math.exp(-dt*5.5);this.rec*=Math.exp(-dt*13);this.throwT=Math.max(0,this.throwT-dt);this.wallT=Math.max(0,this.wallT-dt);this.landT=Math.max(0,this.landT-dt);
     if(this.em){const e=EM[this.em-1],o=this.emT;this.emT+=dt;if(this.mode!='ground'||!this.alive)this.still(this.net);else if(e.d&&this.emT>e.d)this.still(this.net);else if(this.dist<34){const b=this.b;if(e.k=='groove'||e.k=='shuffle'){const k=Math.floor(this.emT/BEAT*2);if(k!=Math.floor(o/BEAT*2)&&this.G.beatAt!=k){this.G.beatAt=k;Snd.beat(k,b.x,b.y+1,b.z)}}else if(e.k=='clap'&&Math.floor(this.emT*2.9+.5)!=Math.floor(o*2.9+.5))Snd.clap(b.x,b.y+1.3,b.z)}}}
   /** steps heard on the ground they fall on */
   feet(dt:number,v:number){const b=this.b,G=this.G;if(b.on&&v>1.2){this.stepT+=v*dt;if(this.stepT>(v>5?2.0:1.55)){this.stepT=0;const l=v>5?1:this.crouch?.22:v<3?.4:.7;this.noise=Math.max(this.noise,l*.45);if(this.dist<34)Snd.step(G.surfAt(b.x,b.y,b.z),this.bot?b.x:undefined,b.y,b.z,l)}}}
@@ -70,7 +70,7 @@ export class Fighter{
     const rx=-fz,rz=fx;const lat=m>.1?this.mx*rx+this.mz*rz:0;this.bank+=(clamp(lat*.9+this.tv_*.16,-1,1)-this.bank)*(1-Math.exp(-dt*2.4));
     b.on=false;b.h=1.7;slide(b,b.vx*dt,b.vz*dt);const y1=b.y+b.vy*dt;const f=Math.max(SEA-1.3,floorAt(b.x,b.z,b.y+.3));if(fall&&y1-Math.max(0,ground(b.x,b.z))<72)this.open();
     if(y1<=f+.02){b.y=f;b.on=true;this.mode='ground';this.landT=.55;this.downT=this.G.t;b.vy=0;b.vx*=.6;b.vz*=.6;this.G.shedChute(this);if(this.dist<30)Snd.thump(.8);this.crouch=false}else b.y=y1}
-  tv_=0;emHp=0;
+  wallT=0;design=0;lv=0;mer:{v:number;t:number}|null=null;tv_=0;emHp=0;
   open(){if(this.mode!='fall')return;this.mode='chute';this.chT=0;const c=this.G.newChute();this.G.chutes.set(this,c);c.position.set(0,0,0);c.rotation.set(0,0,0);c.visible=c.children[1].visible=true;this.s.g.add(c);c.scale.set(.05,.3,.05);if(!this.bot)Snd.flap()}
   /** pose and place the drawn soldier */
   draw(dt:number,cam:THREE.Vector3,frustum:THREE.Frustum){

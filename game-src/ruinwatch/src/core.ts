@@ -17,6 +17,8 @@ export function unsolid(id:number){const o=id*7;for(let i=gi(B[o]);i<=gi(B[o+3])
 const rampY=(o:number,x:number,z:number)=>{const t=B[o+6],u=t==1?(x-B[o])/(B[o+3]-B[o]):t==2?(B[o+3]-x)/(B[o+3]-B[o]):t==3?(z-B[o+2])/(B[o+5]-B[o+2]):(B[o+5]-z)/(B[o+5]-B[o+2]);return B[o+1]+(B[o+4]-B[o+1])*clamp(u,0,1)};
 /** highest floor under a point, no higher than `top` */
 export function floorAt(x:number,z:number,top:number,r=.22){let h=ground(x,z);if(h>top&&h>top+3)h=h;const i0=gi(x-r),i1=gi(x+r),j0=gi(z-r),j1=gi(z+r);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const id of grid[j*GW+i]){const o=id*7;if(B[o+6]==5||(B[o+3]-B[o]<.56&&B[o+5]-B[o+2]<.56))continue;if(x+r<B[o]||x-r>B[o+3]||z+r<B[o+2]||z-r>B[o+5])continue;const y=B[o+6]?rampY(o,x,z):B[o+4];if(y<=top&&y>h)h=y}return h}
+/** everything built on the ground is taken away, so another island can be laid out */
+export function wipe(){B.length=0;BS.length=0;for(const g of grid)g.length=0;NAV.fill(0);FL.fill(-99);H.fill(-9)}
 export interface Body{x:number;y:number;z:number;vx:number;vy:number;vz:number;on:boolean;h:number;r:number;hit?:number}
 const STEP=.5;
 export function moveBody(b:Body,dt:number){
@@ -40,7 +42,7 @@ export const RAY={t:0,nx:0,ny:0,nz:0,id:-1,thick:false};
 export function ray(x:number,y:number,z:number,dx:number,dy:number,dz:number,max:number,sight=false){
   let best=max;RAY.id=-1;RAY.nx=0;RAY.ny=1;RAY.nz=0;
   const ix=1/(Math.abs(dx)<1e-9?1e-9*(dx<0?-1:1):dx),iy=1/(Math.abs(dy)<1e-9?1e-9*(dy<0?-1:1):dy),iz=1/(Math.abs(dz)<1e-9?1e-9*(dz<0?-1:1):dz);
-  let ci=Math.floor((x+HALF)/G),cj=Math.floor((z+HALF)/G);const si=dx>0?1:-1,sj=dz>0?1:-1;let ti=((ci+(dx>0?1:0))*G-HALF-x)*ix,tj=((cj+(dz>0?1:0))*G-HALF-z)*iz;const di=Math.abs(G*ix),dj=Math.abs(G*iz);let t=0;
+  let ci=Math.floor((x+HALF)/G),cj=Math.floor((z+HALF)/G);const si=dx>0?1:-1,sj=dz>0?1:-1;let ti=((ci+(dx>0?1:0))*G-HALF-x)*ix,tj=((cj+(dz>0?1:0))*G-HALF-z)*iz;const di=Math.abs(G*ix),dj=Math.abs(G*iz);let t=0;/* exactly along a grid line: never leave that row */if(Math.abs(dx)<1e-9)ti=Infinity;if(Math.abs(dz)<1e-9)tj=Infinity;
   while(t<best){
     if(ci>=0&&cj>=0&&ci<GW&&cj<GW)for(const id of grid[cj*GW+ci]){const o=id*7,ty=B[o+6];if(ty==5&&!sight)continue;if(RAY.thick&&B[o+3]-B[o]<.6&&B[o+5]-B[o+2]<.6)continue;
       let a=(B[o]-x)*ix,b=(B[o+3]-x)*ix;let n0=Math.min(a,b),f=Math.max(a,b),ax=0;a=(B[o+1]-y)*iy;b=(B[o+4]-y)*iy;const m1=Math.min(a,b);if(m1>n0){n0=m1;ax=1}f=Math.min(f,Math.max(a,b));a=(B[o+2]-z)*iz;b=(B[o+5]-z)*iz;const m2=Math.min(a,b);if(m2>n0){n0=m2;ax=2}f=Math.min(f,Math.max(a,b));
@@ -58,7 +60,7 @@ export const sees=(ax:number,ay:number,az:number,bx:number,by:number,bz:number)=
 /** walking grid for the bots: 1 m cells, 1 = blocked */
 export const NW=1200,NAV=new Uint8Array(NW*NW);
 export function* buildNav():Generator<void>{
-  for(let j=0;j<NW;j++){if(j%40==0)yield;for(let i=0;i<NW;i++){const x=i-HALF+.5,z=j-HALF+.5,h=ground(x,z);if(h<SEA-.6||slope(x,z)>1.15)NAV[j*NW+i]=1}}
+  for(let j=0;j<NW;j++){if(j%40==0)yield;for(let i=0;i<NW;i++){const x=i-HALF+.5,z=j-HALF+.5,h=ground(x,z);if((h<SEA-.6||slope(x,z)>1.15)&&FL[j*NW+i]<h+.1)NAV[j*NW+i]=1}}
   for(let o=0;o<B.length;o+=7){if(o%2800==0)yield;if(B[o+6]==5)continue;const x0=B[o]-.30,x1=B[o+3]+.30,z0=B[o+2]-.30,z1=B[o+5]+.30;for(let j=Math.max(0,Math.floor(z0+HALF+.5));j<=Math.min(NW-1,Math.floor(z1+HALF-.5));j++)for(let i=Math.max(0,Math.floor(x0+HALF+.5));i<=Math.min(NW-1,Math.floor(x1+HALF-.5));i++){const x=i-HALF+.5,z=j-HALF+.5,g=ground(x,z);let f=g;/* floors of houses count as ground */if(FL[j*NW+i]>g)f=FL[j*NW+i];if(B[o+4]>f+STEP&&B[o+1]<f+1.7)NAV[j*NW+i]=1}}
 }
 export const FL=new Float32Array(NW*NW).fill(-99);

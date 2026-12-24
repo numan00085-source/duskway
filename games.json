@@ -1076,7 +1076,7 @@
   "ad_when": "round",
   "title": "RUINWATCH",
   "short": "Online battle royale: solo, duo or squad",
-  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Press Play and you land in one match with whoever else is playing right now, while bots take the empty seats. Go solo, get a teammate, or bring your friends in with a team code. Stay inside the shrinking zone, share a jeep, and be the last one standing.",
+  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Press Play and you land in one match with whoever else is playing right now, while bots take the empty seats. Pick the ruined city of Greyhall or the green lake valley of Willowmere, go solo, get a teammate, or bring your friends in with a team code. Put up a guard wall when the bullets fly, stay inside the shrinking zone, and climb from level 1 to 100.",
   "category": "action",
   "badges": [
    "3D",
@@ -1117,6 +1117,10 @@
    [
     "Grenade, smoke",
     "G and T"
+   ],
+   [
+    "Guard wall",
+    "X (touch: wall button)"
    ],
    [
     "First or third person",
@@ -1168,6 +1172,9 @@
     "Can I play on a phone?",
     "Yes. Turn the phone sideways. The first load is about 27 MB, so Wi-Fi is a good idea."
    ],
+   ["How does the guard wall work?", "Press X, or the wall button on a phone, and a wall comes up in front of you. It stops bullets, breaks after about 14 rifle hits or when a grenade goes off beside it, and falls by itself after a while. You start with two and find more in houses, beside the paths and out in the open."],
+   ["What do levels do?", "Every match gives points for the time you stay alive, eliminations, damage and your place. There are 100 levels. They open ten wall designs and eight scarf colors, which change the look and nothing else, so a higher level is never stronger in a fight. For your first few levels the bots hit you more softly."],
+   ["Which maps are there?", "Two. Greyhall is a ruined city with towers and a camp around it. Willowmere is a green valley with a lake, rivers, a waterfall, villages and woods. Pick one before you press Solo, Duo or Squad. You meet the people who picked the same map, and in a team the host picks."],
    [
     "Is there blood?",
     "No blood. Soldiers fall over when they are beaten."

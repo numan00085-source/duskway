@@ -2,7 +2,7 @@ export const I={mx:0,my:0,lx:0,ly:0,fire:false,aim:false,sprint:false,jump:false
 export const keys=new Set<string>();let on=false;let el:HTMLElement;
 export const opt={sens:1,inv:false,fix:false};
 /** action -> its keys; the first one is the one the player sees and can change */
-const DEF:Record<string,string[]>={fwd:['KeyW','ArrowUp'],bk:['KeyS','ArrowDown'],lf:['KeyA','ArrowLeft'],rt:['KeyD','ArrowRight'],run:['ShiftLeft','ShiftRight'],jump:['Space'],use:['KeyF','KeyE'],reload:['KeyR'],g0:['Digit1'],g1:['Digit2'],g2:['Digit3'],frag:['KeyG','Digit4'],smoke:['KeyT','Digit5'],heal:['KeyH','Digit6'],drink:['Digit7'],map:['KeyM'],bag:['Tab'],crouch:['KeyC','ControlLeft'],holster:['KeyX'],esc:['Escape','KeyP'],view:['KeyV'],emote:['KeyB'],swap:['KeyQ']};
+const DEF:Record<string,string[]>={fwd:['KeyW','ArrowUp'],bk:['KeyS','ArrowDown'],lf:['KeyA','ArrowLeft'],rt:['KeyD','ArrowRight'],run:['ShiftLeft','ShiftRight'],jump:['Space'],use:['KeyF','KeyE'],reload:['KeyR'],g0:['Digit1'],g1:['Digit2'],g2:['Digit3'],frag:['KeyG','Digit4'],smoke:['KeyT','Digit5'],heal:['KeyH','Digit6'],drink:['Digit7'],map:['KeyM'],bag:['Tab'],crouch:['KeyC','ControlLeft'],wall:['KeyX','Digit8'],esc:['Escape','KeyP'],view:['KeyV'],emote:['KeyB'],swap:['KeyQ']};
 let KM:Record<string,string[]>=DEF,map:Record<string,string>={};
 /** put the player's own keys over the usual ones */
 export function rekey(own:Record<string,string>={}){const taken=new Set(Object.values(own));KM={};map={};for(const a in DEF){KM[a]=[...(own[a]?[own[a]]:[]),...DEF[a].filter((c,i)=>!taken.has(c)&&!(own[a]&&i==0))];for(const c of KM[a])map[c]=a}}rekey();
