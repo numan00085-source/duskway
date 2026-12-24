@@ -1,0 +1,1 @@
+{"name":"ruinwatch-server","private":true,"scripts":{"build":"esbuild ws.cjs --bundle --platform=node --target=node20 --minify --outfile=../../api/ruin.js"}}

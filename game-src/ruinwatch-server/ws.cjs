@@ -1,0 +1,35 @@
+/* RUINWATCH team server. Bundled to /api/ruin.js (Vercel Functions, WebSocket).
+   It only introduces friends who share a team code: every message goes to the others in the same team and nothing is stored.
+   Once the players are linked directly, the match itself no longer passes through here. */
+const http = require('http'); const { WebSocketServer } = require('ws');
+const rooms = new Map(), CODE = /^[A-HJ-NP-Z2-9]{6}$/, ME = Math.random().toString(36).slice(2, 10);
+const send = (ws, s) => { if (ws.readyState === 1 && ws.bufferedAmount < 262144) ws.send(s); };
+/* friends can land on two copies of this function; those copies talk over the site's Redis */
+const RURL = process.env.REDIS_URL || process.env.KV_URL || '', BUDGET = 90000, MKEY = () => 'ruin:use:' + new Date().toISOString().slice(0, 7); let pubC = null, subC = null, up = null, idle = 0, used = 0, over = false;
+function local(code, o, not) { const r = rooms.get(code); if (!r) return; const s = JSON.stringify({ t: o.t, f: o.f, d: o.d }); for (const c of r.c) if (c !== not && c.p !== o.f && (!o.to || o.to === c.p)) send(c.ws, s); }
+function hear(txt) { let o; try { o = JSON.parse(txt); } catch { return; } if (o.i === ME || !rooms.has(o.c)) return; const r = rooms.get(o.c); if (o.t !== 'bye') r.far.add(o.f); else r.far.delete(o.f); local(o.c, o); }
+function relayUp() {
+  clearTimeout(idle); if (!RURL) return Promise.resolve(); if (up) return up; const Redis = require('ioredis'), opt = { maxRetriesPerRequest: 2, connectTimeout: 5000, enableReadyCheck: false }; pubC = new Redis(RURL, opt); subC = new Redis(RURL, opt); pubC.on('error', () => {}); subC.on('error', () => {}); subC.on('message', (_c, t) => hear(t));
+  pubC.get(MKEY()).then(v => { over = +v > BUDGET; }).catch(() => {}); return up = subC.subscribe('ruin1').catch(() => {}); }
+function relayDown() { if (!subC) return; const a = pubC, b = subC; if (used % 100) a.incrby(MKEY(), (used % 100) * 2).catch(() => {}); used = 0; pubC = subC = up = null; setTimeout(() => { a.quit().catch(() => {}); b.disconnect(); }, 300); }
+function far(code, o) { if (!pubC) return; o.i = ME; o.c = code; pubC.publish('ruin1', JSON.stringify(o)).catch(() => {}); if (++used % 100 === 0) pubC.incrby(MKEY(), 200).then(v => { over = +v > BUDGET; }).catch(() => {}); }
+function leave(c) { const r = c.r; if (!r) return; c.r = null; r.c.delete(c); const o = { t: 'bye', f: c.p }; local(c.code, o); far(c.code, o); if (!r.c.size) { rooms.delete(c.code); if (!rooms.size) { clearTimeout(idle); idle = setTimeout(relayDown, 5000); } } }
+const server = http.createServer((q, s) => { let n = 0; for (const r of rooms.values()) n += r.c.size; s.setHeader('Content-Type', 'application/json'); s.setHeader('Cache-Control', 'no-store'); s.end(JSON.stringify({ ok: true, teams: rooms.size, players: n, relay: !!RURL, v: 1 })); });
+const okOrigin = o => { if (!o) return !process.env.VERCEL; try { const h = new URL(o).hostname; return h === 'duskway.vercel.app' || h === process.env.VERCEL_URL || h === process.env.VERCEL_PROJECT_PRODUCTION_URL || (!process.env.VERCEL && /^(localhost|127\.0\.0\.1)$/.test(h)); } catch { return false; } };
+const wss = new WebSocketServer({ server, maxPayload: 24000 });
+wss.on('connection', (ws, req) => {
+  if (!okOrigin(req.headers.origin) || wss.clients.size > 300) return ws.close(1008, 'refused');
+  const c = { ws, p: '', code: '', r: null, tok: 90, last: Date.now(), seen: Date.now() };
+  ws.on('message', async d => {
+    const now = Date.now(); c.tok = Math.min(120, c.tok + (now - c.last) * .07); c.last = c.seen = now; if (--c.tok < 0) { if (c.tok < -200) ws.close(1008, 'rate'); return; }
+    let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return;
+    if (m.t === 'ping') return send(ws, '{"t":"pong"}');
+    if (m.t === 'join') { if (c.r || typeof m.c !== 'string' || !CODE.test(m.c) || typeof m.p !== 'string' || !/^[a-z0-9]{8,16}$/.test(m.p)) return; let r = rooms.get(m.c); if (!r) rooms.set(m.c, r = { c: new Set(), far: new Set() }); if (r.c.size >= 8) return send(ws, '{"t":"no"}'); for (const o of [...r.c]) if (o.p === m.p) { o.r = null; r.c.delete(o); o.ws.close(1000, 'again'); } c.p = m.p; c.code = m.c; c.r = r; r.c.add(c); await relayUp(); return send(ws, '{"t":"ok"}'); }
+    if (!c.r) return;
+    if (m.t === 'm') { const o = { t: 'm', f: c.p, d: m.d }; if (typeof m.to === 'string') o.to = m.to.slice(0, 16); local(c.code, o, c); /* plain talk always reaches the other copy; game packets only while someone is known to be there */ if (!m.g || (c.r.far.size && !over)) far(c.code, o); }
+  });
+  ws.on('close', () => leave(c)); ws.on('error', () => leave(c));
+});
+setInterval(() => { const now = Date.now(); for (const r of rooms.values()) for (const c of r.c) if (now - c.seen > 60000) c.ws.close(1000, 'idle'); }, 15000).unref();
+module.exports = server;
+if (require.main === module && !process.env.VERCEL) server.listen(+process.env.PORT || 8795, () => console.log('ruin on ' + (process.env.PORT || 8795)));
