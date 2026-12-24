@@ -4,6 +4,7 @@ Add a game: put its files in embed/<slug>/ (entry index.html), add an entry to g
 games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],controls[[a,b]],faq[[q,a]],credits}"""
 import re, json, os, html, datetime, shutil, sys
 CFG = json.load(open("site-config.json"))
+GA4 = str((CFG.get("analytics") or {}).get("ga4","")).strip()
 SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskwaygames.com").rstrip("/"),
             tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
 CATS = [("simulator","Simulator","simulator"),("car","Car & Racing","car"),("bike","Bike & Moto","bike"),("flying","Flying","flying"),
@@ -21,6 +22,7 @@ def ver(f):
     try: return hashlib.md5(open(f,"rb").read()).hexdigest()[:8]
     except Exception: return "0"
 
+GA_TAG = f'<script>window.DUSKWAY_GA={json.dumps(GA4)}</script><script src="/assets/stats.js?v={ver("assets/stats.js")}"></script>' if GA4 else ""
 # ---------- app icons: every game installs as its own app with its own icon ----------
 # assets/icons/<slug>/{192,512,maskable,180}.png + icon.webp  (drawn by game-src/icons/render.py; a new game without a drawn icon gets one made from its picture here)
 ICON_FILES=("192.png","512.png","maskable.png","180.png","icon.webp")
@@ -87,7 +89,7 @@ def foot():
 <div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/dmca/">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
 <p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer></div>
 <div id="consent" role="dialog" aria-label="Privacy notice"><p>We use cookies and similar technology to run the site and show ads. You can opt out of ad personalization and ad tracking at any time. See our <a href="/privacy/">Privacy Policy</a>.</p><button data-out>Do not sell or share my info</button><button class="pri" data-ok>OK</button></div>
-<script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script><script src="/assets/install.js?v={ver('assets/install.js')}"></script></body></html>'''
+<script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script><script src="/assets/install.js?v={ver('assets/install.js')}"></script>{GA_TAG}</body></html>'''
 
 
 ICO={"up":'<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7"/>',
@@ -258,6 +260,7 @@ simple("/about/", "About Duskway", "About Duskway, a home for free browser games
 <h2>What we care about</h2><ul><li><b>Quality.</b> Games that look and feel good.</li><li><b>Speed.</b> Games that run well on Chromebooks and everyday laptops.</li><li><b>Respect for players.</b> Our games do not ask for your real name, email or phone number, and typed chat in MIVOXERA is only for players of 13 or older, with bad words, phone numbers and links turned into stars.</li></ul>
 <h2>How we keep it free</h2><p>Duskway is supported by advertising shown on site pages. Banner ads appear on site pages only. If video ad breaks are turned on, a short video may play in a pause screen after about 10 minutes of play in some games; it never interrupts a race in progress.</p>''', "about")
 d = f"{datetime.date.today():%B %d, %Y}"
+GA_PRIVACY = '<h2>Visitor statistics</h2><p>We use Google Analytics to see how many people visit, from which country or area, on what kind of device, which pages they open and which games they start and for how long. It uses cookies and sends this information to Google. We do not send names, usernames or chat to it, and its advertising features are off. In Europe it works without cookies. It is not used if you choose “Do not sell or share my info”, or if your browser sends a Global Privacy Control signal. Google explains how it uses this information at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com</a>.</p>'
 simple("/privacy/", "Privacy Policy", "How Duskway handles data, cookies and advertising.", f'''<p><i>Last updated: {d}</i></p>
 <h2>The short version</h2><ul><li>Most games need no account and keep progress only in your own browser.</li><li>MIVOXERA, our online world, needs a free account. We never ask for your real name, email address or phone number.</li><li>Our site may show ads. Ads can use cookies and similar technology.</li></ul>
 <h2>Information we collect</h2><p>We may receive standard technical data when you visit, such as IP address, browser type, device type and pages viewed. We use it to run, secure and improve the site.</p>
@@ -266,7 +269,7 @@ simple("/privacy/", "Privacy Policy", "How Duskway handles data, cookies and adv
 <h2>Voice chat</h2><p>Voice chat in MIVOXERA is off until you turn it on. It works only between two players who are friends and who were both 13 or older when they signed up. The sound goes directly between the two devices. We do not record or store it. A direct connection means that your friend's device can see your internet address, and public servers from Google and Cloudflare are used to set up the connection.</p>
 <h2>Teams in RUINWATCH</h2><p>You can play with friends by sharing a team code. The name you type and what your soldier does are sent only to the players in your team, and we do not store them. The game connects your devices directly, so a player in your team can see your internet address, and public servers from Google and Cloudflare are used to set up the connection. Share a team code only with people you know.</p>
 <h2>Advertising</h2><p>Duskway may show banner and, in some games, short video ads from third-party ad networks. These partners may use cookies, device identifiers and similar technology to deliver and measure ads and, unless you opt out, to personalize them. Ads are shown on website pages, never inside the games.</p>
-<h2>Your choices</h2><p>Use the “Your privacy choices” link in the footer, or the “Do not sell or share my info” button in our privacy notice, to opt out of ad personalization and ad tracking on this site. You can also clear cookies and local storage in your browser. Residents of some US states (for example California) have rights to know, delete and opt out of the sale or sharing of personal information. If you have a MIVOXERA account, you can delete it and its data yourself in the game settings.</p>
+'''+(GA_PRIVACY if GA4 else '')+'''<h2>Your choices</h2><p>Use the “Your privacy choices” link in the footer, or the “Do not sell or share my info” button in our privacy notice, to opt out of ad personalization and ad tracking on this site. You can also clear cookies and local storage in your browser. Residents of some US states (for example California) have rights to know, delete and opt out of the sale or sharing of personal information. If you have a MIVOXERA account, you can delete it and its data yourself in the game settings.</p>
 <h2>Children</h2><p>Duskway is a general-audience site. We do not ask any player for a real name, email address, phone number or photo, and children should never use their real name as a username. Players who tell us they are under 13 cannot use voice chat. A parent can delete a child's MIVOXERA account in the game settings with the account password.</p>
 <h2>Changes</h2><p>We may update this policy. The date above shows the latest version.</p>''')
 simple("/terms/", "Terms of Service", "Terms of use for Duskway.", f'''<p><i>Last updated: {d}</i></p><p>By using Duskway you agree to these terms.</p>
