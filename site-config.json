@@ -116,6 +116,44 @@
       "enabled": true,
       "id": "container-61799284844262b40e9cd90df3d1867c",
       "src": "https://bauval.org/21/61799284844262b40e9cd90df3d1867c"
+    },
+    "social_bar": {
+      "enabled": true,
+      "src": "https://bauval.org/14/2c969d42d1f92df1da319ece9a015f5c"
+    },
+    "old_site": {
+      "host": "duskway.vercel.app",
+      "social_bar": {
+        "enabled": true,
+        "src": "https://bauval.org/14/0fb45cd47f12b8dbb486f7572d3deca7"
+      },
+      "native": {
+        "enabled": true,
+        "id": "container-61799284844262b40e9cd90df3d1867c",
+        "src": "https://bauval.org/21/61799284844262b40e9cd90df3d1867c"
+      },
+      "slots": {
+        "leaderboard": {
+          "key": "5400806a30f6058cf41be3b909614b6a",
+          "src": "https://bauval.org/22/5400806a30f6058cf41be3b909614b6a"
+        },
+        "mobile": {
+          "key": "6f11b7d744e6c4728c116372275ad9ce",
+          "src": "https://bauval.org/22/6f11b7d744e6c4728c116372275ad9ce"
+        },
+        "rectangle": {
+          "key": "9763c321f588d1fe8655941cd741fa9a",
+          "src": "https://bauval.org/22/9763c321f588d1fe8655941cd741fa9a"
+        },
+        "skyscraper": {
+          "key": "aa95d93b945ef4144e34bf2a8ead6938",
+          "src": "https://bauval.org/22/aa95d93b945ef4144e34bf2a8ead6938"
+        },
+        "banner468": {
+          "key": "294899516c26e3c8b7895106c0ccf815",
+          "src": "https://bauval.org/22/294899516c26e3c8b7895106c0ccf815"
+        }
+      }
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",

@@ -1,5 +1,7 @@
 (function(){
   var cfg=window.DUSKWAY_ADS||{enabled:false,slots:{}};
+  // the old address keeps its own Adsterra codes, so each address is counted under its own name
+  (function(o){if(!o||location.hostname!==o.host)return;if(o.social_bar)cfg.social_bar=o.social_bar;if(o.native)cfg.native=o.native;for(var k in o.slots||{})if(cfg.slots[k]){cfg.slots[k].key=o.slots[k].key;cfg.slots[k].src=o.slots[k].src}})(cfg.old_site);
   function optedOut(){try{return localStorage.getItem('dw_optout')==='1'}catch(e){return false}}
   // owner device: visit /?noads=1 once to never load ads (or count views) on this browser; /?noads=0 undoes it
   try{var q=location.search.match(/[?&]noads=([01])/);if(q){if(q[1]==='1')localStorage.setItem('dw_me','1');else{['dw_me','dw_optout','dw_adseen','dw_notice'].forEach(function(k){localStorage.removeItem(k)})}}}catch(e){}
@@ -37,7 +39,7 @@
     var s=document.createElement('script');s.src=m.src;s.async=true;s.setAttribute('data-cfasync','false');document.body.appendChild(s)}
   document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement)sbOff()});
   // Adsterra Native Banner (one per page): loads when it scrolls near the screen
-  function nativeAd(){var m=cfg.native;if(!m||!m.enabled||!m.src)return;var el=document.querySelector('.nat[data-native]');if(!el)return;
+  function nativeAd(){var m=cfg.native;if(!m||!m.enabled||!m.src)return;var el=document.querySelector('.nat[data-native]');if(!el)return;var nb=el.querySelector('div');if(nb&&m.id)nb.id=m.id;
     function go(){if(el.classList.contains('on'))return;el.classList.add('on');var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.setAttribute('fetchpriority','high');s.src=m.src;document.body.appendChild(s)}
     if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();go()}})},{rootMargin:'400px'});io.observe(el)}else go()}
   // No pop-up style ads: only our own parts may sit on top of a game while it fills the screen (the video break takes the game out of full screen first)
