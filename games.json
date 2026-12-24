@@ -49,7 +49,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "merge-orbit", "reward": "clear the 4 smallest orbs",
+  "slug": "merge-orbit",
+  "reward": "clear the 4 smallest orbs",
   "title": "Merge Orbit",
   "short": "Merge puzzle",
   "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
@@ -98,7 +99,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "orb-pop", "reward": "clear the 4 lowest rows",
+  "slug": "orb-pop",
+  "reward": "clear the 4 lowest rows",
   "title": "Orb Pop",
   "short": "Bubble shooter",
   "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
@@ -151,7 +153,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "hoop-rush", "reward": "15 more seconds",
+  "slug": "hoop-rush",
+  "reward": "15 more seconds",
   "title": "Hoop Rush",
   "short": "Basketball arcade",
   "tagline": "Drag back like a slingshot and sink baskets for 60 seconds. The hoop moves after every score, and clean swishes add bonus time.",
@@ -253,7 +256,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "night-highway", "reward": "one more life",
+  "slug": "night-highway",
+  "reward": "one more life",
   "title": "Night Highway",
   "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
   "tagline": "Endless highway racer at dusk",
@@ -349,7 +353,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "neon-breaker", "reward": "one more life",
+  "slug": "neon-breaker",
+  "reward": "one more life",
   "title": "Neon Breaker",
   "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
   "tagline": "Neon brick breaker with power-ups",
@@ -389,7 +394,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "sky-stack", "reward": "keep the fallen tower",
+  "slug": "sky-stack",
+  "reward": "keep the fallen tower",
   "title": "Sky Stack",
   "short": "Time your taps to stack colorful blocks into the sky.",
   "tagline": "One-tap stacking challenge",
@@ -426,7 +432,8 @@
   "orient": "portrait"
  },
  {
-  "slug": "tiny-defense", "reward": "10 more lives",
+  "slug": "tiny-defense",
+  "reward": "10 more lives",
   "title": "Tiny Defense",
   "short": "Build towers, upgrade them and stop 20 waves of critters.",
   "tagline": "Compact tower defense strategy",
@@ -514,7 +521,8 @@
   "orient": "any"
  },
  {
-  "slug": "mine-field", "reward": "defuse the mine",
+  "slug": "mine-field",
+  "reward": "defuse the mine",
   "title": "Mine Field",
   "short": "The classic mine-clearing logic puzzle with three board sizes.",
   "tagline": "Classic mine-clearing logic puzzle",
@@ -704,7 +712,8 @@
   "orient": "any"
  },
  {
-  "slug": "frostline", "reward": "keep sliding from the crash",
+  "slug": "frostline",
+  "reward": "keep sliding from the crash",
   "title": "Snow Frostline",
   "short": "Downhill fox sled rush",
   "tagline": "Ride a fox in a Santa hat through 100 Christmas levels, each in a brand-new snowy place. Dodge pines, rocks and snowmen, grab gifts to earn in-game dollars, and from level 51 take off and fly like Santa with reindeer.",
@@ -765,7 +774,8 @@
   "orient": "any"
  },
  {
-  "slug": "rooftop-rush", "reward": "keep running from the crash",
+  "slug": "rooftop-rush",
+  "reward": "keep running from the crash",
   "title": "Rooftop Rush",
   "short": "3D rooftop runner",
   "tagline": "Sprint across sunset city rooftops. Swap lanes, jump gaps, slide under gates, grab coins, magnets and shields, and see how far you can run.",
@@ -822,7 +832,8 @@
   "orient": "any"
  },
  {
-  "slug": "dune-climber", "reward": "full tank, keep driving",
+  "slug": "dune-climber",
+  "reward": "full tank, keep driving",
   "title": "Dune Climber",
   "short": "Mountain hill-climb driving",
   "tagline": "Drive a rugged 4x4 over green mountain hills and wooden rope bridges at golden hour. Hold the gas, grab coins and fuel cans, land flips for bonus coins and upgrade your engine, tank and tires.",
@@ -879,7 +890,8 @@
   "orient": "any"
  },
  {
-  "slug": "starfall-survivors", "reward": "get up again",
+  "slug": "starfall-survivors",
+  "reward": "get up again",
   "title": "Starfall Survivors",
   "short": "Arena survivor shooter",
   "tagline": "Survive the alien night until dawn. Your blaster fires on its own, so move, dodge meteors, grab gems, level up and unlock star blades, lightning and nova bursts.",
@@ -1060,17 +1072,18 @@
   "orient": "any"
  },
  {
-  "slug": "ruinwatch", "ad_when": "round",
+  "slug": "ruinwatch",
+  "ad_when": "round",
   "title": "RUINWATCH",
-  "short": "Battle royale: solo, duo or squad",
-  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Play solo, or make a duo or squad and bring your friends in with a team code. Stay inside the shrinking zone, share a jeep, dance together when it is quiet, and be the last team standing.",
+  "short": "Online battle royale: solo, duo or squad",
+  "tagline": "Jump from the plane, land where you like and search the houses for guns and armor. Press Play and you land in one match with whoever else is playing right now, while bots take the empty seats. Go solo, get a teammate, or bring your friends in with a team code. Stay inside the shrinking zone, share a jeep, and be the last one standing.",
   "category": "action",
   "badges": [
    "3D",
    "Battle royale",
    "Shooter",
    "Solo, duo, squad",
-   "Play with friends"
+   "Online players and bots"
   ],
   "controls": [
    [
@@ -1121,11 +1134,19 @@
   "faq": [
    [
     "How do I play with friends?",
-    "Press Start and choose Duo or Squad. One of you presses Create a team and sends the six-letter code to the others. They choose Duo or Squad too, type the code and press Join. The one who made the team starts the match for everybody."
+    "Press Start, choose Duo or Squad, then Make a team with friends, and send them the six-letter code. They choose Duo or Squad too, type the code and press Join. The one who made the team starts the match for everybody."
+   ],
+   [
+    "Which name do others see?",
+    "If you are signed in to your MIVOXERA account in the same browser, that name. If not, you can choose a name on the start screen. Please do not use your real name."
+   ],
+   [
+    "Can I move the buttons on my phone?",
+    "Yes. Open Settings, then Controls, and press Arrange the buttons. Drag each button where your thumbs like it, change its size and how clearly it shows, or start from Large or Four fingers. On a computer you can change the keys there."
    ],
    [
     "Are the enemies real people?",
-    "No. Your friends are real, every enemy is a computer bot, so a match starts right away. If there are fewer of you than the team has places, bots fill the rest. You can set the skill of the bots to Easy, Normal or Hard."
+    "Some can be. Everyone who presses Play at about the same moment gets on the same plane, up to 16 people. Bots take all the other seats, so a match starts right away even if nobody else is there, and then every enemy is a bot. The screen shows how many players and how many bots are in your match, and real players have a small person sign in the list of eliminations. You can also turn other players off before you start."
    ],
    [
     "Can we hurt each other?",
@@ -1137,11 +1158,11 @@
    ],
    [
     "What happens if the host leaves?",
-    "The others keep playing the same match, each with the bots that are left."
+    "One player's computer runs the match for the others. If that player leaves, everybody else keeps playing the same match, and bots take over the other soldiers."
    ],
    [
     "It runs slowly. What can I do?",
-    "The game measures your computer and adjusts by itself. If it still feels slow, open Settings on the start screen and set Graphics to Light."
+    "The game measures your computer, adjusts by itself within a few seconds and remembers it for next time. If it still feels slow, open Settings and set Graphics to Light. In Controls you can switch on a small display that shows the speed."
    ],
    [
     "Can I play on a phone?",
@@ -1153,7 +1174,7 @@
    ],
    [
     "Is it free?",
-    "Yes, free in your browser with no download and no account."
+    "Yes, free in your browser with no download. You do not need an account."
    ]
   ],
   "thumb": "assets/games/ruinwatch-thumb.jpg",
