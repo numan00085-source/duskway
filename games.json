@@ -98,7 +98,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "orb-pop",
+  "slug": "orb-pop", "reward": "clear the 4 lowest rows",
   "title": "Orb Pop",
   "short": "Bubble shooter",
   "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
@@ -349,7 +349,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "neon-breaker",
+  "slug": "neon-breaker", "reward": "one more life",
   "title": "Neon Breaker",
   "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
   "tagline": "Neon brick breaker with power-ups",
@@ -389,7 +389,7 @@
   "orient": "portrait"
  },
  {
-  "slug": "sky-stack",
+  "slug": "sky-stack", "reward": "keep the fallen tower",
   "title": "Sky Stack",
   "short": "Time your taps to stack colorful blocks into the sky.",
   "tagline": "One-tap stacking challenge",
@@ -879,7 +879,7 @@
   "orient": "any"
  },
  {
-  "slug": "starfall-survivors",
+  "slug": "starfall-survivors", "reward": "get up again",
   "title": "Starfall Survivors",
   "short": "Arena survivor shooter",
   "tagline": "Survive the alien night until dawn. Your blaster fires on its own, so move, dodge meteors, grab gems, level up and unlock star blades, lightning and nova bursts.",

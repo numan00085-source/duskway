@@ -318,6 +318,7 @@ OWN_PAUSE={"dusk-pass","ruinwatch"}   # games with their own ad-pause handler (r
 _ads=CFG["ads"]; _v=_ads.setdefault("video",{}); _eb=_v.setdefault("every_by",{}); _dflt=int(_v.get("every_min",8) or 8)
 _sl=_v.get("slugs") or []
 _problems=[]; _rows=[]
+_todo=[]; BEFORE_REWARDS={"hue-sort","merge-orbit","hoop-rush","classic-solitaire","night-highway","daily-grid","tiny-defense","spot-kick","mine-field","dusk-pass","quartet-clash","frostline","rooftop-rush","dune-climber","beat-jumper","mivoxera","ruinwatch"}   # made before the reward rule
 for _g in GAMES:
     _s=_g["slug"]
     if "ad_every" in _g: _eb[_s]=int(_g["ad_every"])      # optional per-game override in games.json (minutes)
@@ -344,8 +345,15 @@ for _g in GAMES:
         _m=json.load(open(f"play/{_s}/manifest.webmanifest"))
         if _m["id"]!=f"/play/{_s}/" or _m["scope"]!=f"/play/{_s}/" or len(_m["icons"])<3: _problems.append(f"{_s}: install manifest would not install only this game")
     except Exception: _problems.append(f"{_s}: install manifest unreadable")
-    _rows.append(f"  ok {_s}: video ad every {_eb[_s]} min")
+    # reward video: every NEW game needs a prize that fits it ("reward" in games.json + DWReward.offer in the game), or "reward": "none: <why>"
+    _rw=str(_g.get("reward","")).strip()
+    if _rw and not _rw.startswith("none"):
+        _src=_eh+"".join(open(_q,errors="ignore").read() for _q in glob.glob(os.path.join(os.path.dirname(_ef),"*.js"))+glob.glob(os.path.join(os.path.dirname(_ef),"assets","*.js")))
+        if "DWReward" not in _src or "/assets/dwreward.js" not in _eh: _problems.append(f"{_s}: games.json promises a reward video ({_rw}) but the game does not offer it")
+    elif not _rw and _s not in BEFORE_REWARDS: _todo.append(_s)
+    _rows.append(f"  ok {_s}: video ad every {_eb[_s]} min"+(f", reward video: {_rw}" if _rw else ""))
 print("AD CHECK (banner + video ad + pause shim + game bar + install):"); print("\n".join(_rows))
+if _todo: print("!! NEW GAMES STILL WITHOUT A REWARD VIDEO: "+", ".join(_todo)+"  (see README, step 4)")
 if _problems:
     print("AD RULE VIOLATIONS:"); print("\n".join("  X "+p for p in _problems)); sys.exit(1)
 open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in /admin/) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")
