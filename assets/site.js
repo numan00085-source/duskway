@@ -20,6 +20,22 @@
     if(useHtml){f.srcdoc='<!doctype html><body style="margin:0">'+s.html+'</body>'}else f.srcdoc='<!doctype html><body style="margin:0"><script>atOptions={"key":"'+s.key+'","format":"iframe","height":'+s.h+',"width":'+s.w+',"params":{}};<\/script><script src="'+s.src+'"><\/script></body>';
     el.appendChild(f);el.classList.add('on');markSeen();
   }
+  // Adsterra Social Bar: only while people browse. The moment a game starts (or anything goes full screen) it is taken away, and it stays away until the next page.
+  var sbOn=false,sbQuiet=false,sbNodes=[],SBOURS=/(^| )(shell|side-nav|top|gtoast|gmodal|tdlg|dwinst|dwsteps|wrap|layout)( |$)/;
+  function sbForeign(n){return n.nodeType===1&&!/^(SCRIPT|STYLE|LINK|MAIN|HEADER|FOOTER|ASIDE|NOSCRIPT|DIALOG)$/.test(n.tagName)&&n.id!=='consent'&&!SBOURS.test(typeof n.className==='string'?n.className:'')}
+  function sbOff(){sbQuiet=true;if(!sbOn)return;sbNodes.forEach(function(n){n.remove()});sbNodes=[]}
+  function socialBar(){var m=cfg.social_bar;if(!m||!m.enabled||!/^https:\/\//.test(m.src||'')||sbQuiet)return;
+    if((matchMedia('(pointer:coarse)').matches||innerWidth<760)&&/\/play\//.test(location.pathname))return;
+    sbOn=true;
+    var see=function(n){if(!sbForeign(n))return;if(!sbQuiet){sbNodes.push(n);return}hush(n)};
+    // while a game is open: hide any small floating box; the video ad's full-size window, its small buttons and its own frames are left alone
+    function hush(n){var p=document.querySelector('.player'),c=getComputedStyle(n);if(n.shadowRoot||c.position==='fixed'||c.position==='sticky'){var r=n.getBoundingClientRect();
+      if(p&&p.__adwait&&(r.width<120||r.height<40||/google|gpt|playgama|pgad|prebid/i.test(n.outerHTML.slice(0,3000))))return;
+      if(r.width<innerWidth*.9||r.height<innerHeight*.7)n.style.setProperty('display','none','important')}}
+    var ob=new MutationObserver(function(ms){ms.forEach(function(x){[].forEach.call(x.addedNodes,see)})});ob.observe(document.body,{childList:true});ob.observe(document.documentElement,{childList:true});
+    setInterval(function(){if(sbQuiet)[].concat([].slice.call(document.body.children),[].slice.call(document.documentElement.children)).forEach(function(n){if(n!==document.body&&n!==document.head&&sbForeign(n))hush(n)})},500);
+    var s=document.createElement('script');s.src=m.src;s.async=true;s.setAttribute('data-cfasync','false');document.body.appendChild(s)}
+  document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement)sbOff()});
   // Adsterra Native Banner (one per page): loads when it scrolls near the screen
   function nativeAd(){var m=cfg.native;if(!m||!m.enabled||!m.src)return;var el=document.querySelector('.nat[data-native]');if(!el)return;
     function go(){if(el.classList.contains('on'))return;el.classList.add('on');var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.setAttribute('fetchpriority','high');s.src=m.src;document.body.appendChild(s)}
@@ -35,7 +51,7 @@
   function initAds(){
     try{localStorage.setItem('dw_rot',String((+localStorage.getItem('dw_rot')||0)+1))}catch(e){}
     if(!cfg.enabled||optedOut()||isOwner()||!allowed||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
-    nativeAd();
+    socialBar();nativeAd();
     document.querySelectorAll('.ad[data-ad]').forEach(function(el){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){io.disconnect();loadAd(el)}})},{rootMargin:'300px'});io.observe(el)}else loadAd(el)});
   }
@@ -66,6 +82,7 @@
     setTimeout(function(){window.dispatchEvent(new Event('resize'))},250)}
   document.addEventListener('fullscreenchange',function(){if(mobP&&!document.fullscreenElement&&!mobP.classList.contains('adhold')&&!mobP.__adwait)mobExit()});
   document.querySelectorAll('[data-play]').forEach(function(b){b.onclick=function(){
+    sbOff();
     var p=b.closest('.player'),src=p.getAttribute('data-src');var f=document.createElement('iframe');
     f.src=src+(src.indexOf('?')<0?'?':'&')+'b='+Date.now().toString(36);f.allow='fullscreen; gamepad; autoplay; accelerometer'+(/mivoxera/.test(src)?'; microphone; clipboard-write':'');f.setAttribute('allowfullscreen','');f.title=p.getAttribute('data-title');
     var po=p.querySelector('.poster');po.classList.add('ld');var lv=po.querySelector('video');if(lv)lv.pause();var sp=document.createElement('i');sp.className='ldr';po.querySelector('.pb').appendChild(sp);
