@@ -60,7 +60,7 @@
     "freq_hours": 0,
     "video": {
       "enabled": true,
-      "vast": "",
+      "vast": "https://vapid-size.com/d.mzFvzid/GxN-v/ZEGgU-/leim/9fuSZCUelwkPPCTkc/3HNtzQMDzLMDzSMgt_NuztcW3/MCzCMTz/N/wB",
       "every_min": 8,
       "slugs": [
         "*"

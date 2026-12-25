@@ -113,16 +113,31 @@
   (function(){
     var V=cfg.video;var PG=V&&V.provider==='playgama'&&/^p_[0-9a-f-]{20,}$/.test(V.clid||'');if(!cfg.enabled||!V||!V.enabled||!(V.vast||PG)||optedOut()||isOwner()||(navigator.webdriver&&!/dwtest=1/.test(location.search)))return;
     var EVERY=Math.max(1,+V.every_min||10)*60;if(/[?&]dwtest=1/.test(location.search))EVERY=8;var cur=EVERY,played=0,busy=false,ok=(V.slugs||['dusk-pass']);
-    function xml(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new DOMParser().parseFromString(t,'text/xml')})}
-    function pick(doc,depth){
-      var w=doc.querySelector('Wrapper VASTAdTagURI');
-      if(w&&depth<3){return xml(w.textContent.trim()).then(function(d2){return pick(d2,depth+1).then(function(r){r.imp=r.imp.concat([].map.call(doc.querySelectorAll('Impression'),function(n){return n.textContent.trim()}));return r})})}
-      var mf=[].filter.call(doc.querySelectorAll('MediaFile'),function(m){return /mp4/.test(m.getAttribute('type')||'')&&!/streaming/.test(m.getAttribute('delivery')||'')});
-      if(!mf.length)throw 0;mf.sort(function(a,b){return Math.abs((+a.getAttribute('width')||640)-640)-Math.abs((+b.getAttribute('width')||640)-640)});
-      var tr={};[].forEach.call(doc.querySelectorAll('Tracking'),function(t){(tr[t.getAttribute('event')]=tr[t.getAttribute('event')]||[]).push(t.textContent.trim())});
-      var ct=doc.querySelector('ClickThrough');
-      return Promise.resolve({url:mf[0].textContent.trim(),imp:[].map.call(doc.querySelectorAll('Impression'),function(n){return n.textContent.trim()}),tr:tr,click:ct?ct.textContent.trim():''});
-    }
+    // second source: a VAST tag. It is asked only when the first source has no video, is prepared in the background, and unsuitable ads are refused.
+    var hv=null,hvWait=null,hvNext=0,hvLib=null;
+    function hvAsk(ms,cb){
+      if(!V.vast){cb(false);return}
+      if(hv&&Date.now()-hv.at<300000){cb(true);return}
+      hv=null;var told=false,tell=function(v){if(told)return;told=true;cb(v)};setTimeout(function(){tell(false)},ms);
+      if(!hvWait){
+        if(Date.now()<hvNext){tell(false);return}
+        hvLib=hvLib||new Promise(function(res,rej){var t=document.createElement('script');t.src='/assets/dwvast.js?v=1';t.onload=res;t.onerror=function(){hvLib=null;rej(Error('reader not loaded'))};document.head.appendChild(t)});
+        hvWait=hvLib.then(function(){return window.DWVast.load(V.vast)}).then(function(ad){var b=window.DWVast.bad(ad);if(b)throw Error('refused: '+b);hv={ad:ad,at:Date.now()};L('second source ready');return true}).catch(function(e){L('second source:',e&&e.message||e);hvNext=Date.now()+60000;return false}).then(function(v){hvWait=null;return v})}
+      hvWait.then(tell)}
+    // plays the prepared video inside the player; end(noad)
+    function hvPlay(p,label,end){
+      var ad=hv&&hv.ad,done=false,shown=false;hv=null;if(!ad){end(true);return}
+      var box=document.createElement('div');box.className='vbreak';box.style.zIndex=30;
+      box.innerHTML='<div class="vl"></div><video playsinline></video><button disabled>Ad</button>';box.firstChild.textContent=label;p.appendChild(box);
+      var v=box.querySelector('video'),b=box.querySelector('button'),q=[0,0,0],wait=ad.skip||5,to=setTimeout(function(){fin(true)},9000);
+      function fin(noad){if(done)return;done=true;clearTimeout(to);clearInterval(tm);v.pause();v.removeAttribute('src');v.load();box.remove();if(noad&&!shown)ping(ad.err.map(function(u){return u.replace(/\[ERRORCODE\]/g,'405')}));else lastAd=Date.now();end(noad===true&&!shown)}
+      function ui(){var left=Math.ceil(wait-v.currentTime);if(left>0){b.disabled=true;b.textContent='Skip in '+left}else{b.disabled=false;b.textContent='Skip ad'}}
+      var tm=setInterval(function(){if(shown)ui()},250);
+      v.src=ad.url;v.play().catch(function(e){if(e&&e.name==='NotAllowedError'){v.muted=true;return v.play()}throw e}).then(function(){if(done)return;shown=true;clearTimeout(to);ping(ad.imp);ping(ad.tr.creativeView);ping(ad.tr.start);L('second source showing');ui()}).catch(function(){fin(true)});
+      v.ontimeupdate=function(){if(!shown)return;var f=v.currentTime/(v.duration||1e9);[[.25,'firstQuartile'],[.5,'midpoint'],[.75,'thirdQuartile']].forEach(function(x,i){if(!q[i]&&f>=x[0]){q[i]=1;ping(ad.tr[x[1]])}})};
+      v.onended=function(){ping(ad.tr.complete);fin()};v.onerror=function(){fin(true)};
+      v.onclick=function(){if(shown&&/^https?:/.test(ad.click)){ping(ad.ct);window.open(ad.click,'_blank','noopener')}};
+      b.onclick=function(){if(!b.disabled){ping(ad.tr.skip);fin()}}}
     var pgInit=null;
     function pgLoad(){
       if(pgInit)return pgInit;
@@ -133,6 +148,7 @@
     function L(){try{console.log.apply(console,['[Duskway ads]'].concat([].slice.call(arguments)))}catch(e){}}
     // asks for an ad in the background; cb(true) when one is ready to show. The game keeps running and stays in full screen meanwhile.
     function pgAsk(type,ms,cb){
+      if(!PG){cb(false);return}
       var h=held[type];if(h&&h.ad.state!=='closed'&&h.ad.state!=='empty'&&Date.now()-h.at<600000){cb(true);return}
       held[type]=null;var told=false,tell=function(v){if(told)return;told=true;cb(v)};setTimeout(function(){tell(false)},ms);
       if(wait[type]){wait[type].push(tell);return}
@@ -144,7 +160,6 @@
         ad.addEventListener('empty',function(){L(type,'none available');if(held[type]&&held[type].ad===ad)held[type]=null;done(false)});
         if(ad.state==='ready')got();else if(ad.state==='empty')done(false);
       }).catch(function(e){L('error',e&&e.message||e);done(false)})}
-    function pgGet(cb){pgAsk('interstitial',15000,cb)}
     // shows the waiting ad; end(noad, given)
     function pgPlay(type,end){
       var h=held[type],fin=false,given=false;held[type]=null;
@@ -167,12 +182,13 @@
       r.firstChild.textContent=title;r.lastChild.textContent=label;p.appendChild(r);
       r.lastChild.onclick=function(){r.remove();try{(p.requestFullscreen||p.webkitRequestFullscreen).call(p)}catch(e){}cb()}}
     // an ad before a game: never before the very first game on this browser, and at most one every 10 minutes. If none is ready within 3 seconds the game simply starts.
-    if(PG)preroll=function(p,start){
+    preroll=function(p,start){
       var test=/[?&]dwtest=1/.test(location.search),s={n:0,t:0};try{s=JSON.parse(localStorage.getItem('dw_pre'))||s}catch(e){}
       function keep(){try{localStorage.setItem('dw_pre',JSON.stringify(s))}catch(e){}}
       s.n++;keep();if(!test&&(s.n<2||Date.now()-s.t<600000)){start();return}
-      pgAsk('interstitial_preroll',3000,function(yes){
-        if(!yes||document.hidden||!p.isConnected){start();return}
+      pgAsk('interstitial_preroll',2500,function(yes){
+        if(!yes){hvAsk(PG?1500:3000,function(y2){if(!y2||document.hidden||!p.isConnected){start();return}s.t=Date.now();keep();hvPlay(p,'AD \u00b7 your game starts next',function(){start()})});return}
+        if(document.hidden||!p.isConnected){start();return}
         s.t=Date.now();keep();var box=document.createElement('div');box.className='vbreak vpg';box.innerHTML='<div class="vl">AD · your game starts next</div>';p.appendChild(box);p.__adwait=true;p.classList.add('adhold');
         pgPlay('interstitial_preroll',function(noad){p.__adwait=false;p.classList.remove('adhold');box.remove();
           if(!noad&&coarse){var r=document.createElement('div');r.className='vbreak';r.style.zIndex=30;r.innerHTML='<div class="vl">READY</div><button>Start the game</button>';p.appendChild(r);r.lastChild.onclick=function(){r.remove();start()}}else start()})})};
@@ -191,42 +207,29 @@
           pgPlay('rewarded',function(noad,given){if(wasFs)backFs(p,given?'THANKS! YOUR REWARD IS READY':'NO REWARD THIS TIME','Continue in fullscreen',function(){fin(noad,given)});else fin(noad,given)})})}});
     function showBreak(p,round){
       if(busy)return;var iframe=p.querySelector('iframe');if(!iframe)return;busy=true;
-      if(!PG){ask();return}
-      var t0=Date.now();
+      var t0=Date.now(),src='pg';
       // no video: nothing happens on screen, try again in two minutes. A video that comes too late after a round waits for the next pause.
-      pgGet(function(yes){if(!yes||document.hidden||!iframe.isConnected||(round&&!onlyRound(p)&&Date.now()-t0>4000)){busy=false;if(!yes)played=Math.min(played,Math.max(0,cur-120));return}ask()});
+      function got(yes){if(!yes||document.hidden||!iframe.isConnected||(round&&!onlyRound(p)&&Date.now()-t0>4000)){busy=false;if(!yes)played=Math.min(played,Math.max(0,cur-120));return}ask()}
+      if(PG&&round&&!onlyRound(p))hvAsk(15000,function(){});   // short pause: have the second one ready in time
+      pgAsk('interstitial',round&&!onlyRound(p)?3500:15000,function(yes){if(yes){got(true);return}src='hv';hvAsk(6000,got)});
       function ask(){
       var asked=false;function onAns(e){if(!e.data||e.data.dw!=='ans'||asked)return;asked=true;removeEventListener('message',onAns);clearTimeout(ta);if(e.data.can)go();else{busy=false;played=Math.max(0,cur-60)}}
       addEventListener('message',onAns);var ta=setTimeout(function(){removeEventListener('message',onAns);busy=false;played=Math.max(0,cur-60)},800);
       try{iframe.contentWindow.postMessage({dw:'ask'},'*')}catch(e){busy=false;played=Math.max(0,cur-60);return}
       function go(){
-      var done=false,box=document.createElement('div');box.className='vbreak';
-      box.innerHTML='<div class="vl">AD · your game is paused</div><video playsinline muted></video><button disabled>Skip in 5</button>';
-      if(PG){box.className='vbreak vpg';box.innerHTML='<div class="vl">Ad break · loading…</div>'}
-      p.appendChild(box);
+      var done=false,wasFs=false,box=document.createElement('div');box.className='vbreak vpg';box.innerHTML='<div class="vl">Ad break \u00b7 loading\u2026</div>';p.appendChild(box);
       function end(noad){if(done)return;done=true;p.__adwait=false;p.classList.remove('adhold');box.remove();busy=false;played=0;try{iframe.contentWindow.postMessage({dw:noad===true?'noad':'done'},'*')}catch(e){}}
-      if(PG){
-        var fsEl=document.fullscreenElement||document.webkitFullscreenElement,wasFs=!!fsEl;p.__adwait=true;p.classList.add('adhold');
-        leaveFs(p,iframe,function(ok){if(!ok){end(true);return}pgShow(function(noad){
-          if(wasFs)backFs(p,noad===true?'BACK TO THE GAME':'AD FINISHED','Continue in fullscreen',function(){end(noad)});else end(noad)})});
-        return}
-      var to=setTimeout(end,9000);
-      pick_(V.vast).then(function(ad){
-        var v=box.querySelector('video'),b=box.querySelector('button'),q=[0,0,0,0],sec=5;v.src=ad.url;v.muted=false;
-        v.play().catch(function(){v.muted=true;return v.play()}).then(function(){clearTimeout(to);ping(ad.imp);ping(ad.tr.start);
-          var t=setInterval(function(){sec--;if(sec>0)b.textContent='Skip in '+sec;else{b.disabled=false;b.textContent='Skip ad';clearInterval(t)}},1000)}).catch(end);
-        v.ontimeupdate=function(){var f=v.currentTime/(v.duration||1);[[.25,'firstQuartile'],[.5,'midpoint'],[.75,'thirdQuartile']].forEach(function(x,i){if(!q[i]&&f>=x[0]){q[i]=1;ping(ad.tr[x[1]])}})};
-        v.onended=function(){ping(ad.tr.complete);end()};v.onerror=end;
-        v.onclick=function(){if(ad.click){ping(ad.tr.click);window.open(ad.click,'_blank','noopener')}};
-        b.onclick=function(){if(!b.disabled){ping(ad.tr.skip);end()}};
-      }).catch(end);
+      function after(noad){box.remove();if(wasFs)backFs(p,noad===true?'BACK TO THE GAME':'AD FINISHED','Continue in fullscreen',function(){end(noad)});else end(noad)}
+      if(src==='hv'){var fe=fsNow();if(fe&&(fe===p||fe.contains(p))){hvPlay(p,'AD \u00b7 your game is paused',end);return}
+        wasFs=!!fe;leaveFs(p,iframe,function(ok){if(!ok){end(true);return}hvPlay(p,'AD \u00b7 your game is paused',after)});return}
+      wasFs=!!fsNow();p.__adwait=true;p.classList.add('adhold');
+      leaveFs(p,iframe,function(ok){if(!ok){end(true);return}pgShow(after)});
       }
       }
     }
     // games that must never stop in the middle (a live match with friends): only after a match, and not more often than their own minutes
     var lastAd=Date.now();function onlyRound(p){return (V.round_only||[]).indexOf(p.getAttribute('data-slug'))>=0}
     function every(sl){return /[?&]dwtest=1/.test(location.search)?EVERY:Math.max(1,+(V.every_by||{})[sl]||+V.every_min||10)*60}
-    function pick_(u){return xml(u).then(function(d){return pick(d,0)})}
     // round-end ad break: games post {dw:'round'} (or {dw:'match'}) when a round ends; every Nth finished round gets an ad (N per game in rounds_by)
     var lastM=0,rcount={};
     addEventListener('message',function(e){var d=e.data;if(!d||(d.dw!=='round'&&d.dw!=='match'))return;var p=document.querySelector('.player');if(!p||!p.querySelector('iframe')||e.source!==p.querySelector('iframe').contentWindow)return;
