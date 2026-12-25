@@ -120,10 +120,6 @@
     "social_bar": {
       "enabled": false,
       "src": "https://bauval.org/14/2c969d42d1f92df1da319ece9a015f5c"
-    },
-    "only_second": {
-      "from": "2026-12-25T15:55:00Z",
-      "until": "2026-12-25T17:15:00Z"
     }
   },
   "ads_txt": "playgama.com, p_147e9598-8ff6-4f48-aaff-2fd55f1b5ca9, DIRECT",
