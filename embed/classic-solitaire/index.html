@@ -60,6 +60,22 @@ html,body{background:#2a050f}
 .btns button{min-height:40px;min-width:40px;justify-content:center}
 
 #table{isolation:isolate}
+
+/* felt table and paper cards */
+#app{background:radial-gradient(120% 100% at 50% 30%,#0000 30%,#00140bcc 100%),var(--felt) center/512px!important}
+#app::before{background:none!important;box-shadow:inset 0 0 0 10px #4a2a14,inset 0 0 0 11px #1c0e05,inset 0 0 0 13px #7a4a24,inset 0 0 30px 14px #000a}
+header{padding-left:max(24px,1.6vw)!important;padding-right:max(24px,1.6vw)!important;padding-top:20px!important}
+.stats{color:#cfeedd}
+button{background:linear-gradient(180deg,#1a3a2b,#0d2219);border-color:#d9a53177;box-shadow:0 2px 0 #04120b}button:hover{background:#245040}
+.slot{border:2px solid #d8f5e02e;background:#0000001f}.slot svg{fill:#d8f5e0}
+.f{background:linear-gradient(155deg,#fffefa,#f6f1e4 70%,#ece4d2);border:1px solid #a9a08c;box-shadow:0 1px 1px #0006,0 3px 7px #0006}.card.red .f{color:#c01727}.card .f{color:#17181d}.card.red .f{color:#c01727}
+.pc{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
+.rk{left:4.5%;top:3%;font-family:Georgia,"Times New Roman",serif;font-size:calc(var(--cw)*.235);letter-spacing:-.04em}.rk svg{width:calc(var(--cw)*.155);height:calc(var(--cw)*.155);margin-top:1px}
+.rk.lo{left:auto;top:auto;right:4.5%;bottom:3%;transform:rotate(180deg)}
+.b{background:var(--bk) center/100% 100%!important;border:1px solid #a9a08c;box-shadow:0 1px 1px #0006,0 3px 7px #0006}.b::after{display:none}
+.cardx{background:linear-gradient(180deg,#1d4a36,#0c2419);border-color:#d9a531}
+#stockSlot~.card:not(.up) .b{box-shadow:0 1px 1px #0004}
+@media(max-width:560px){#app::before{box-shadow:inset 0 0 0 3px #4a2a14,inset 0 0 0 4px #1c0e05!important}header{padding:12px 12px 4px!important}.rk{font-size:calc(var(--cw)*.30)}.rk svg{width:calc(var(--cw)*.19);height:calc(var(--cw)*.19)}}
 </style></head><body>
 <div id="app">
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -86,9 +102,27 @@ var G={stock:[],waste:[],found:[[],[],[],[]],tab:[[],[],[],[],[],[],[],[]],cards
 G.tab.length=7;
 try{G.draw=+localStorage.getItem('cs_draw')===3?3:1;G.best=+localStorage.getItem('cs_best')||0}catch(e){}
 function svg(s,cls){return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24"><use href="#s'+s+'"/></svg>'}
+/* faces: real pip places for 2 to 10, an ornate ace, and court cards of our own design (two-headed, like in a real deck) */
+var PP={2:[[50,31],[50,111]],3:[[50,31],[50,71],[50,111]],4:[[32,31],[68,31],[32,111],[68,111]],5:[[32,31],[68,31],[50,71],[32,111],[68,111]],6:[[32,31],[68,31],[32,71],[68,71],[32,111],[68,111]],7:[[32,31],[68,31],[50,51],[32,71],[68,71],[32,111],[68,111]],8:[[32,31],[68,31],[50,51],[32,71],[68,71],[50,91],[32,111],[68,111]],9:[[32,29],[68,29],[32,57],[68,57],[50,71],[32,85],[68,85],[32,113],[68,113]],10:[[32,29],[68,29],[50,43],[32,57],[68,57],[32,85],[68,85],[50,99],[32,113],[68,113]]};
+function use(s,x,y,z,x2){return '<use href="#s'+s+'" x="'+(x-z/2)+'" y="'+(y-z/2)+'" width="'+z+'" height="'+z+'"'+(x2||'')+'/>'}
+function bust(r,s){var red=s===1||s===2,A=red?'#b3202c':'#1f3a7a',B=red?'#1f3a7a':'#b3202c',G='#d9a531',K='#241a12',F='#f3d3b0',h='';
+  /* robe */h+='<path d="M22 71V62c4-8 12-11 19-12l9 8 9-8c7 1 15 4 19 12v9z" fill="'+A+'" stroke="'+K+'" stroke-width=".7"/><path d="M41 50l9 21 9-21-3-3H44z" fill="'+G+'" stroke="'+K+'" stroke-width=".6"/><path d="M45 50l5 14 5-14z" fill="#fbf4e2" stroke="'+K+'" stroke-width=".5"/>';for(var i=0;i<4;i++)h+='<circle cx="'+(26+i*3.6)+'" cy="'+(66.500-i*3.4)+'" r="1.100" fill="'+G+'"/><circle cx="'+(74-i*3.6)+'" cy="'+(66.500-i*3.4)+'" r="1.100" fill="'+G+'"/>';h+='<path d="M22 71l8-13M78 71l-8-13M27 71l7-15M73 71l-7-15" stroke="'+B+'" stroke-width="1.500"/>';
+  /* hair, face */if(r===12)h+='<path d="M39 34c-3 8-2 15 1 18l5-3V34zM61 34c3 8 2 15-1 18l-5-3V34z" fill="#8a5a22" stroke="'+K+'" stroke-width=".6"/>';else h+='<path d="M40.500 34c-1.500 6-.5 11 1.500 13h16c2-2 3-7 1.500-13z" fill="'+(r===13?'#8d8578':'#7a4a1c')+'" stroke="'+K+'" stroke-width=".6"/>';
+  h+='<path d="M43 33h14v8c0 5-3.500 8.500-7 8.500S43 46 43 41z" fill="'+F+'" stroke="'+K+'" stroke-width=".6"/><path d="M45 38.200q1.600-1 3.200 0M51.800 38.200q1.600-1 3.200 0" fill="none" stroke="'+K+'" stroke-width=".8"/><circle cx="46.700" cy="39.600" r=".75" fill="'+K+'"/><circle cx="53.300" cy="39.600" r=".75" fill="'+K+'"/><path d="M50 39.500l-.9 3.400h1.700" fill="none" stroke="'+K+'" stroke-width=".6"/>';
+  h+=r===13?'<path d="M43 41.500c1 1.500 3 2.600 7 2.600s6-1.100 7-2.600c.6 5-1.500 11.500-7 11.500s-7.600-6.500-7-11.500z" fill="#a59c8c" stroke="'+K+'" stroke-width=".6"/><path d="M48 45.600h4" stroke="#8a2a22" stroke-width="1.100"/>':'<path d="M48.200 45.500q1.800 1.300 3.600 0" fill="none" stroke="#b03a32" stroke-width="1.200"/>';
+  /* crown */h+=r===13?'<path d="M39.500 33.500L37.500 21l6 5 2.300-7.500L50 25l4.200-6.500 2.300 7.500 6-5-2 12.500z" fill="'+G+'" stroke="'+K+'" stroke-width=".7"/><path d="M39.700 33.500h20.600v-3H39.300z" fill="'+B+'" stroke="'+K+'" stroke-width=".5"/><circle cx="50" cy="22.500" r="1.500" fill="'+B+'"/>':r===12?'<path d="M41 33l-2.500-8 5 3.200L47 21l3 5.500L53 21l3.500 7.200 5-3.200L59 33z" fill="'+G+'" stroke="'+K+'" stroke-width=".7"/><circle cx="47" cy="20.500" r="1.400" fill="#fff" stroke="'+K+'" stroke-width=".4"/><circle cx="53" cy="20.500" r="1.400" fill="#fff" stroke="'+K+'" stroke-width=".4"/><path d="M41 33h18" stroke="'+B+'" stroke-width="1.800"/>':'<path d="M40 33.500c-1-7 4-10.500 10-10.500 7 0 11 4 10 10.500z" fill="'+B+'" stroke="'+K+'" stroke-width=".7"/><path d="M39 33.500h22v-3H39z" fill="'+G+'" stroke="'+K+'" stroke-width=".5"/><path d="M58 28c3-7 8-9 12-8-1 5-5 9-11 10z" fill="#fbf4e2" stroke="'+K+'" stroke-width=".6"/>';
+  /* staff, flower or sword */h+=r===13?'<path d="M71 24v40" stroke="'+K+'" stroke-width="2.600"/><path d="M71 24v40" stroke="#c9ced6" stroke-width="1.500"/><path d="M67.500 54h7" stroke="'+G+'" stroke-width="2"/>':r===12?'<path d="M30 56c0-7 1-11 0-17" stroke="#3a6a2c" stroke-width="1.300" fill="none"/>'+'<circle cx="30" cy="36.500" r="4" fill="'+(red?'#d8394a':'#f0b7c0')+'" stroke="'+K+'" stroke-width=".5"/><circle cx="30" cy="36.500" r="1.500" fill="'+G+'"/>':'<path d="M29.500 24v40" stroke="'+K+'" stroke-width="2.200"/><path d="M29.500 24v40" stroke="'+G+'" stroke-width="1.200"/><path d="M29.500 20l3.500 7h-7z" fill="#c9ced6" stroke="'+K+'" stroke-width=".5"/>';
+  return h}
+function face(s,r){var h='<svg class="pc" viewBox="0 0 100 142" preserveAspectRatio="none">',i;
+  if(r===1)h+=use(s,50,71,s===0?58:46)+(s===0?'<path d="M50 54c4 7 11 10 11 16a6 6 0 01-9.500 4.600h-3A6 6 0 0139 70c0-6 7-9 11-16z" fill="none" stroke="#fff" stroke-width="1" opacity=".8"/>':'');
+  else if(r<11)PP[r].forEach(function(q){h+=use(s,q[0],q[1],r<9?19:17,q[1]>71?' transform="rotate(180 '+q[0]+' '+q[1]+')"':'')});
+  else{var b=bust(r,s);h+='<rect x="21" y="16" width="58" height="110" rx="2" fill="#fbf3dc" stroke="#2a3a6a" stroke-width="1"/><clipPath id="k'+s+r+'"><rect x="21.500" y="16.500" width="57" height="54.500"/></clipPath><g clip-path="url(#k'+s+r+')">'+b+'</g><g transform="rotate(180 50 71)"><g clip-path="url(#k'+s+r+')">'+b+'</g></g><path d="M21 71h58" stroke="#d9a531" stroke-width="1.600"/>'+use(s,28.500,24,11)+use(s,71.500,118,11,' transform="rotate(180 71.500 118)"')}
+  return h+'</svg>'}
+function felt(){var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');x.fillStyle='#0f5a3c';x.fillRect(0,0,512,512);for(var i=0;i<26000;i++){var a=Math.random()*6.3,l=2+Math.random()*7,X=Math.random()*512,Y=Math.random()*512;x.strokeStyle=Math.random()<.5?'rgba(4,34,20,'+(.05+Math.random()*.14)+')':'rgba(120,214,160,'+(.02+Math.random()*.07)+')';x.lineWidth=.6+Math.random()*.7;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l,Y+Math.sin(a)*l,X+Math.cos(a+.8)*l*1.4,Y+Math.sin(a+.8)*l*1.4);x.stroke()}document.documentElement.style.setProperty('--felt','url('+c.toDataURL('image/jpeg',.9)+')');
+  /* back of the cards: fine engraved rosettes */var W=300,H=426,d=document.createElement('canvas');d.width=W;d.height=H;var y=d.getContext('2d');y.fillStyle='#fbf8f0';y.fillRect(0,0,W,H);y.fillStyle='#8f1626';y.beginPath();y.roundRect(16,16,W-32,H-32,12);y.fill();y.save();y.clip();y.strokeStyle='rgba(255,236,214,.55)';y.lineWidth=1.1;[[W/2,H/2,118,15,.22],[16,16,96,11,.2],[W-16,16,96,11,.2],[16,H-16,96,11,.2],[W-16,H-16,96,11,.2]].forEach(function(q){for(var k=0;k<5;k++){y.beginPath();for(var t=0;t<=720;t++){var a=t/720*6.2832,r=q[2]*(.28+k*.17)*(1+q[4]*Math.sin(a*q[3]+k*.7));y.lineTo(q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}y.stroke()}});for(var m=0;m<2;m++)for(var z=0;z<30;z++){y.strokeStyle='rgba(255,236,214,.10)';y.beginPath();for(var u=0;u<=W;u+=6)y.lineTo(u,z*15+Math.sin(u*.045+m*Math.PI)*9);y.stroke()}y.restore();y.strokeStyle='#fbe9c8';y.lineWidth=2.5;y.beginPath();y.roundRect(24,24,W-48,H-48,8);y.stroke();var g=y.createRadialGradient(W/2,H/2,2,W/2,H/2,30);g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#c78a26');y.fillStyle='#8f1626';y.beginPath();y.arc(W/2,H/2,37,0,7);y.fill();y.fillStyle=g;y.beginPath();y.arc(W/2,H/2,30,0,7);y.fill();y.fillStyle='#8f1626';y.beginPath();y.arc(W/2,H/2+7,15,Math.PI,0);y.fill();y.fillRect(W/2-20,H/2+10,40,3);document.documentElement.style.setProperty('--bk','url('+d.toDataURL('image/jpeg',.92)+')')}
 function mkCard(s,r){
   var el=document.createElement('div');el.className='card'+(s===1||s===2?' red':'');el.dataset.k=s*13+r-1;
-  el.innerHTML='<div class="f"><div class="rk">'+RANK[r]+svg(s)+'</div>'+svg(s,'big')+'</div><div class="b"></div>';
+  el.innerHTML='<div class="f"><div class="rk">'+RANK[r]+svg(s)+'</div>'+face(s,r)+'<div class="rk lo">'+RANK[r]+svg(s)+'</div></div><div class="b"></div>';
   return {s:s,r:r,up:false,el:el,id:s*13+r-1}
 }
 function build(){
@@ -252,7 +286,7 @@ function checkWin(){
   }
 }
 addEventListener('resize',function(){layout()});
-build();deal();
+felt();build();deal();
 window.__cs={G:G,deal:deal,canTab:canTab,canFound:canFound,moveCards:moveCards,findMove:findMove,autoTarget:autoTarget,layout:layout};
 })();
 </script></body></html>
