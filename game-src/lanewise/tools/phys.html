@@ -1,0 +1,12 @@
+<script type="module">
+import {Car} from '../src/car.js';import {build} from '../src/world.js';
+const run=(k,fn,T)=>{const c=new Car();c.set(k);c.reset(60,-3,Math.PI/2);c.on=true;c.gear='D';let t=0;while(t<T&&!fn(c,t)){t+=1/120}return[t,c]};
+const o={};for(const k of['sedan','suv','hatch']){let t60=0;run(k,(c,t)=>{c.step(1/120,1,0,0,false,0);if(c.vx*2.237>60&&!t60)t60=t;return t60>0},40);
+ const c=new Car();c.set(k);c.reset(0,0,0);c.on=true;c.gear='D';c.vx=26.8;c.gi=5;let d=0,t=0;while(c.vx>.05&&t<20){c.step(1/120,0,1,0,false,0);d+=c.vx/120;t+=1/120}
+ const e=new Car();e.set(k);e.reset(0,0,0);e.on=true;e.gear='D';for(let i=0;i<1200;i++)e.step(1/120,0,0,0,false,0);const cr=e.vx*2.237;
+ const f=new Car();f.set(k);f.reset(0,0,0);f.on=true;f.gear='D';f.vx=20;f.gi=4;let my=0,ms=0;for(let i=0;i<360;i++){f.step(1/120,.3,0,1,false,0);my=Math.max(my,Math.abs(f.ay));ms=Math.max(ms,Math.abs(f.vl))}
+ const g=new Car();g.set(k);g.reset(0,0,0);g.on=true;g.gear='D';for(let i=0;i<600;i++)g.step(1/120,.08,0,1,false,0);const R=Math.abs(g.vx/g.r);
+ const h=new Car();h.set(k);h.reset(0,0,0);h.on=true;h.gear='D';let top=0;for(let i=0;i<120*70;i++){h.step(1/120,1,0,0,false,0);top=h.vx*2.237}
+ o[k]={t60:t60.toFixed(1),stop60ft:(d*3.28).toFixed(0),creep:cr.toFixed(1),latG:(my/9.81).toFixed(2),drift:ms.toFixed(2),turnDiaFt:(2*R*3.28).toFixed(0),top:top.toFixed(0)}}
+window.out=JSON.stringify(o,null,1);
+</script>

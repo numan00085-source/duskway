@@ -1172,9 +1172,18 @@
     "Can I play on a phone?",
     "Yes. Turn the phone sideways. The first load is about 27 MB, so Wi-Fi is a good idea."
    ],
-   ["How does the guard wall work?", "Press X, or the wall button on a phone, and a wall comes up in front of you. It stops bullets, breaks after about 14 rifle hits or when a grenade goes off beside it, and falls by itself after a while. You start with two and find more in houses, beside the paths and out in the open."],
-   ["What do levels do?", "Every match gives points for the time you stay alive, eliminations, damage and your place. There are 100 levels. They open ten wall designs and eight scarf colors, which change the look and nothing else, so a higher level is never stronger in a fight. For your first few levels the bots hit you more softly."],
-   ["Which maps are there?", "Two. Greyhall is a ruined city with towers and a camp around it. Willowmere is a green valley with a lake, rivers, a waterfall, villages and woods. Pick one before you press Solo, Duo or Squad. You meet the people who picked the same map, and in a team the host picks."],
+   [
+    "How does the guard wall work?",
+    "Press X, or the wall button on a phone, and a wall comes up in front of you. It stops bullets, breaks after about 14 rifle hits or when a grenade goes off beside it, and falls by itself after a while. You start with two and find more in houses, beside the paths and out in the open."
+   ],
+   [
+    "What do levels do?",
+    "Every match gives points for the time you stay alive, eliminations, damage and your place. There are 100 levels. They open ten wall designs and eight scarf colors, which change the look and nothing else, so a higher level is never stronger in a fight. For your first few levels the bots hit you more softly."
+   ],
+   [
+    "Which maps are there?",
+    "Two. Greyhall is a ruined city with towers and a camp around it. Willowmere is a green valley with a lake, rivers, a waterfall, villages and woods. Pick one before you press Solo, Duo or Squad. You meet the people who picked the same map, and in a team the host picks."
+   ],
    [
     "Is there blood?",
     "No blood. Soldiers fall over when they are beaten."
@@ -1196,5 +1205,106 @@
   "loop": "assets/video/ruinwatch-loop.mp4",
   "logo": "assets/games/ruinwatch-logo.webp",
   "trailer_s": 41
+ },
+ {
+  "slug": "lanewise",
+  "ad_when": "round",
+  "reward": "take your worst mistake off the result",
+  "title": "LANEWISE",
+  "short": "Learn to drive on American roads",
+  "tagline": "Buckle up, start the engine and learn to drive a car on American roads. Twelve lessons with an instructor who talks to you: smooth braking, turns and signals, four-way stops, traffic lights, school buses, parallel parking, a railway crossing, the interstate, and rain at night. Then take the road test, or drive freely through the town of Maple Hollow in any weather.",
+  "category": "car",
+  "badges": [
+   "3D",
+   "Driving simulator",
+   "12 lessons",
+   "Road test",
+   "Cockpit view"
+  ],
+  "controls": [
+   [
+    "Gas, brake",
+    "W and S or arrow up and down (touch: pedals)"
+   ],
+   [
+    "Steer",
+    "A and D or arrow left and right (touch: turn the wheel)"
+   ],
+   [
+    "Turn signals",
+    "Q and E"
+   ],
+   [
+    "Seat belt, start engine",
+    "B and I"
+   ],
+   [
+    "Gears P R N D",
+    "1 2 3 4"
+   ],
+   [
+    "Headlights, horn",
+    "L and H"
+   ],
+   [
+    "Change view",
+    "C (behind the car, driver's seat, from above)"
+   ],
+   [
+    "Look left, right, back",
+    "Z, X and V, or drag the mouse"
+   ],
+   [
+    "Map and destination",
+    "M"
+   ],
+   [
+    "Back to the road",
+    "R"
+   ],
+   [
+    "Pause",
+    "P or Esc"
+   ]
+  ],
+  "faq": [
+   [
+    "Can I really learn something here?",
+    "Yes, the basics: what the pedals, gears and signals do, how long a car needs to stop, who goes first at a four-way stop, how to park, and how to merge onto the interstate. It is a game, so it does not replace a licensed instructor, and rules differ a little from state to state. Read your state's driver handbook."
+   ],
+   [
+    "How real does the car feel?",
+    "The car has weight. It leans in turns, its nose dips when you brake, it creeps in Drive when you let the brake go, and it needs about 140 feet to stop from 60 mph on a dry road, more in rain."
+   ],
+   [
+    "Do I have to shift gears?",
+    "It is an automatic car, like most cars in America. In the easy setting the pedals choose Drive and Reverse. In Settings you can switch to real shifting with P, R, N and D."
+   ],
+   [
+    "How do I pass the road test?",
+    "Finish the whole route with at least 75 points and without a dangerous mistake such as running a red light or hitting something. The instructor only gives directions."
+   ],
+   [
+    "Can I just drive around?",
+    "Yes. Free drive lets you choose the place, the time of day, the weather and how much traffic there is. Open the map to set a destination and follow the blue line."
+   ],
+   [
+    "Does it work on phones and Chromebooks?",
+    "Yes. Turn the phone sideways: you get a steering wheel, a gas pedal and a brake pedal. If it runs slowly, open Settings and choose Low picture quality. The first load is about 8 MB."
+   ],
+   [
+    "Is my progress saved?",
+    "Yes, in this browser: lessons, stars, your car and its color. No account is needed."
+   ],
+   [
+    "Is it free?",
+    "Yes, free in your browser with no download and no sign-up."
+   ]
+  ],
+  "thumb": "assets/games/lanewise-thumb.jpg",
+  "hero": "assets/games/lanewise-hero.jpg",
+  "embed": "embed/lanewise/index.html",
+  "credits": "Created by Duskway. Car shape based on Car Concept by Eric Chadwick, Darmstadt Graphics Group (CC BY 4.0). Trees by LOLIPOP (CC BY 4.0). Full list in the game's credits.txt.",
+  "orient": "landscape"
  }
 ]

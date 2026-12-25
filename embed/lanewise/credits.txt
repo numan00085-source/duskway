@@ -1,0 +1,19 @@
+LANEWISE - credits
+A game by Duskway.
+
+Car shape: "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH, 2024 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF Sample Assets. Changes: logos and licence plate removed, new proportions (sedan, SUV, hatchback), fewer points, new colours and lights, new cabin.
+
+Plants (CC BY 4.0) by LOLIPOP (@lolipop_1707). Changes: shapes reduced and re-saved, pictures resized and recoloured.
+- https://sketchfab.com/3d-models/oak-trees-pack-17var-lods-seasons-gameready-a5e4e64f9f1d4089bdcc6170a9333393
+- https://sketchfab.com/3d-models/pine-trees-pack-lowpoly-game-ready-lods-e1e9c07b8e2e445c943fec660beefba2
+- https://sketchfab.com/3d-models/bush-models-pack-gameready-lods-f2d9ffd3e6a94cf0b9464ccd66a4c2f8
+- https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403
+Oak bark picture from EZ-Tree by Daniel Greenheck, MIT License, Copyright (c) 2024 Daniel Greenheck.
+
+Surfaces (CC0): ambientCG.com (Concrete034, Bricks051, PaintedPlaster004), polyhaven.com (rocky_trail, brown_mud_leaves_01), reworked. Asphalt, lawn, siding, shingles and paint drawn by Duskway.
+Typeface: Overpass by Delve Withrington and others (SIL Open Font License 1.1).
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+All names of shops, roads and places are invented. LANEWISE is a game and does not replace a licensed driving instructor.

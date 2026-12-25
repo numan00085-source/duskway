@@ -22,6 +22,7 @@
     'dune-climber':{k:/^dc_best$/,v:function(){return N('dc_best')},t:[500,1500,3000],s:'{n} m',e:'#ovEnd',p:'#mute'},
     'rooftop-rush':{k:/^rr_best$/,v:function(){return N('rr_best')},t:[500,1500,3000],s:'{n} m',e:'#ovEnd'},
     'frostline':{k:/^fl_lvl$/,v:function(){return N('fl_lvl')-1},t:[5,25,75],s:'{n} levels finished',e:'#ovEnd,#ovWin'},
+    'lanewise':{k:/^lw_done$/,v:function(){return N('lw_done')},t:[3,8,12],s:'{n} lessons passed',e:'#rep'},
     'spot-kick':{k:/^sk3_best$/,v:function(){return N('sk3_best')},t:[800,2500,6000],s:'{n} points',e:'#ovE'}}[slug];
   // ---- days in a row: counted once a day, when a game is opened
   (function(){var d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),y=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1),q=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),o=J('dw_days')||{};if(o.last!==k){o.n=o.last===q?(o.n||0)+1:1;o.best=Math.max(o.best||0,o.n);o.last=k;try{localStorage.setItem('dw_days',JSON.stringify(o))}catch(e){}}})();
