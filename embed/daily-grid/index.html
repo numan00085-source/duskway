@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Daily Grid</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -73,6 +73,13 @@ body{background:#121212}
 .card{background:linear-gradient(180deg,#34302a,#1b1a18);border-color:#c9a24a}.card p{color:#e0d6b8}
 .go{background:linear-gradient(180deg,#f7c948,#c28d17);color:#201500}.go.alt{background:#3a3a3e;color:#fff}
 .ov{background:#0a0a0bdd}
+
+.info span{white-space:nowrap}.top .seg button{min-height:36px}
+.tools button{min-width:0;padding:0 4px}@media(max-width:420px){.tools{gap:5px}.tools button{font-size:12px;gap:4px}.tools svg{width:16px;height:16px}}
+.side #app{display:grid;grid-template-columns:var(--bw) min(300px,calc(100vw - var(--bw) - 44px));grid-template-rows:1fr auto auto auto 1fr;column-gap:18px;row-gap:9px;padding:10px}
+.side #board{grid-column:1;grid-row:1/6;align-self:center}.side .top{grid-column:2;grid-row:2;width:100%;flex-wrap:wrap}.side .top .seg{width:100%}.side .top .seg button{flex:1}
+.side .info{width:100%;justify-content:space-between}.side .pad{grid-column:2;grid-row:3;width:100%;grid-template-columns:repeat(5,1fr);gap:6px}.side .pad button{height:46px;font-size:21px}
+.side .tools{grid-column:2;grid-row:4;width:100%;flex-wrap:wrap}.side .tools button{flex:1 1 30%;height:42px}
 </style></head><body>
 <div id="app">
 <div class="top"><div class="seg" id="diff"><button data-d="easy">Easy</button><button data-d="medium" class="on">Medium</button><button data-d="hard">Hard</button></div>
@@ -105,7 +112,7 @@ function make(d){var sol=new Array(81).fill(0);fill(sol);var g=sol.slice(),idx=s
   return {sol:sol,giv:g}}
 // ---- ui
 var cells=[],pad=[];
-function sizeIt(){var w=innerWidth,h=innerHeight,bw=Math.min(w-20,h-215,560);bw=Math.max(240,bw);document.documentElement.style.setProperty('--bw',bw+'px')}
+function sizeIt(){var w=innerWidth,h=innerHeight,side=h<560&&w>h*1.25,bw=side?Math.min(h-20,w-330):Math.min(w-20,h-215,560);bw=Math.max(240,bw);document.body.classList.toggle('side',side);document.documentElement.style.setProperty('--bw',bw+'px')}
 function build(){var b=$('board');b.innerHTML='';cells=[];for(var i=0;i<81;i++){var d=document.createElement('div');d.className='c'+((Math.floor(i/9)%3===2&&i<72)?' r3':'')+((i%3===2&&i%9!==8)?' c3':'');d.dataset.i=i;d.onclick=(function(i){return function(){sel(i)}})(i);b.appendChild(d);cells.push(d)}
   var p=$('pad');p.innerHTML='';for(var n=1;n<=9;n++){var bt=document.createElement('button');bt.textContent=n;bt.onclick=(function(n){return function(){put(n)}})(n);var s=document.createElement('small');bt.appendChild(s);p.appendChild(bt);pad.push(bt)}}
 function mmss(t){return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}

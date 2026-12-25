@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Orb Pop</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -22,7 +22,7 @@ button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;s
 @keyframes in{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .card h2{margin:0 0 6px;font-size:clamp(24px,5vh,36px)}.card p{margin:4px 0 16px;color:#b8c0f0}
 .card button{margin:0 auto;font-size:17px;padding:12px 26px;background:linear-gradient(180deg,#ffe27a,#ffa63c);border:0;color:#3a1a00;box-shadow:0 8px 22px #ffa63c55}
-#tip{position:absolute;left:0;right:0;top:50px;text-align:center;font-size:12px;color:#fff;opacity:.9;pointer-events:none;transition:opacity .6s}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:max(17vh,86px);width:max-content;max-width:92vw;padding:6px 14px;border-radius:12px;background:#0a0e22b8;text-align:center;font-size:13px;color:#fff;opacity:.9;pointer-events:none;transition:opacity .6s}
 @media(max-width:560px){.brand{display:none}}
 
 /* palette v2 */
@@ -37,7 +37,7 @@ button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;s
  <div class="btns"><button id="bSnd" title="Sound"></button><button id="bNew" title="Restart"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8M4 4v6h6"/></svg></button></div></div>
 <div id="tip">Aim with the mouse or finger, release or click to shoot. Tap the next orb to swap.</div>
 <div class="ov" id="ovOver"><div class="card"><h2>Orbs reached the bottom</h2><p id="pOver"></p><button id="bAgain">Try again</button></div></div>
-<div class="ov" id="ovWin"><div class="card"><h2 id="tWin">Level clear!</h2><p id="pWin"></p><button id="bNext">Next level ▶</button></div></div>
+<div class="ov" id="ovWin"><div class="card"><h2 id="tWin">Level clear!</h2><p id="pWin"></p><button id="bNext">Next level</button></div></div>
 </div>
 <script>
 (function(){

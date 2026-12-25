@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Frostline</title><link rel="icon" href="data:,">
+<!doctype html><html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Frostline</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:linear-gradient(#0f1650 0%,#26307f 20%,#5a54a8 33%,#c58bbd 42%,#ffc9c2 47%,#e9eefc 48%)}
@@ -73,13 +73,15 @@ body.banner .sel,body.banner .wal,body.banner #bGo,body.banner #mute,body.banner
 .bar{height:20px;border-radius:12px;background:#0a1a4acc;border:3px solid #dff3ff;overflow:hidden;box-shadow:0 4px 0 #0a1a4a,0 0 20px #7fd0ff55}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(180deg,#a8f0ff,#3aa8ff 60%,#2a7ad8);border-radius:8px;transition:width .35s ease}
 .tipc{margin-top:12px;font-size:clamp(13px,2.6vw,17px);font-weight:700;text-shadow:0 2px 4px #0a1a4a}.tipc b{color:#ffe27a;margin-right:8px}
+
+@media(max-height:430px){#ovS .logo{font-size:min(17vw,86px)}#ovS{padding:12px 16px 10px}}
 </style></head><body>
 <div id="sun"></div><canvas id="c"></canvas>
 <div class="hud off" id="hud"><div class="pill lvp"><small>LEVEL</small><b id="hL">1</b><i id="hP"></i></div><div class="pill"><small>DISTANCE</small><b id="hD">0 m</b></div><div class="pill cash"><small>CASH</small><b id="hG">$0</b></div><button id="mute" aria-label="Sound"></button></div>
 <div id="prog" class="off"><i id="pf"></i></div>
 <div id="toast"></div><div class="hint off" id="hint"></div>
 <div class="ov" id="ovS"><div><div class="logo pop"><span class="g"><i>Snow</i>Frostline</span><span class="cap" aria-hidden="true"><i>Snow</i>Frostline</span><span class="shine" aria-hidden="true"><i>Snow</i>Frostline</span></div></div>
-<div><div class="sel"><button id="lvPrev" aria-label="Previous level">◀</button><div class="lv"><small>LEVEL</small><b id="lvN">1</b><span id="lvName"></span></div><button id="lvNext" aria-label="Next level">▶</button></div><button class="go ice" id="bGo">Click to start!</button><div class="wal">Wallet <b id="wS">$0</b> · Steer: ← → / A D or drag · Flying levels: ↑ ↓</div></div></div>
+<div><div class="sel"><button id="lvPrev" aria-label="Previous level"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 4.500v15L5 12z"/></svg></button><div class="lv"><small>LEVEL</small><b id="lvN">1</b><span id="lvName"></span></div><button id="lvNext" aria-label="Next level"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15L19 12z"/></svg></button></div><button class="go ice" id="bGo">Click to start!</button><div class="wal">Wallet <b id="wS">$0</b> · Steer: ← → / A D or drag · Flying levels: ↑ ↓</div></div></div>
 <div class="ov" id="ovWin"><div class="card"><h2 id="wT">Level complete!</h2><div class="stars" id="wStars">★︎★︎★︎</div><div class="stats"><div><small>CASH THIS LEVEL</small><b id="wC" style="color:#7dff9a">$0</b></div><div><small>BONUS</small><b id="wB" style="color:#ffe27a">$0</b></div><div><small>WALLET</small><b id="wW" style="color:#7dff9a">$0</b></div></div><p id="wP"></p><button class="go gold" id="bNx">Next level</button><button class="go alt" id="bRp">Replay</button><button class="go alt" id="bM2">Levels</button></div></div>
 <div class="ov" id="ovEnd"><div class="card"><h2 id="eT">Wiped out!</h2><div class="stats"><div><small>LEVEL</small><b id="eL">1</b></div><div><small>DISTANCE</small><b id="eD">0</b></div><div><small>CASH EARNED</small><b id="eG" style="color:#7dff9a">$0</b></div></div><p id="eP"></p><button class="go" id="bAg">Slide again</button><button class="go alt" id="bM1">Levels</button></div></div>
 <div id="boot"><div class="bsnow"></div><div class="bsnow b"></div>

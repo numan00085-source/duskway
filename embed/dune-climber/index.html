@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dune Climber</title>
 <style>
@@ -49,6 +49,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 @keyframes bob{to{transform:translateY(-8px) rotate(-2deg)}}
 #boot .chc{margin-top:14px;display:flex;align-items:center;gap:14px;background:#ffffff1a;border:2px solid #ffffff40;border-radius:20px;padding:8px 18px 8px 8px;box-shadow:0 8px 24px #0008;animation:bob .9s ease-in-out infinite alternate}#boot .chc img{height:150px;width:auto;border-radius:14px;display:block}#boot .chn{font-weight:900;letter-spacing:.12em;font-size:15px;max-width:140px;text-align:left;text-shadow:0 2px 6px #000}
 body.banner .go,body.banner .wal,body.banner .how,body.banner .shop,body.banner #mute{display:none}
+
+.ped{font-size:min(3.2vw,4.300vh,22px);letter-spacing:.04em}@media(max-width:600px){.ped{font-size:min(4vw,16px)}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud" id="hud"><div class="pill"><small>DISTANCE</small><b id="hD">0 m</b></div><div class="fuel"><small>FUEL</small><div class="tr"><div class="fl" id="hF"></div></div></div><div class="pill c"><small>COINS</small><b id="hC">0</b></div></div>

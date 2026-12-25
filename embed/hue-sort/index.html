@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hue Sort</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -63,6 +63,8 @@ button.on{background:linear-gradient(180deg,#ff8ad8,#c04cc0);border-color:#ffd0f
 .card{background:linear-gradient(180deg,#5a2a9a,#2a1257);border-color:#ff8ad8}
 .card button{background:linear-gradient(180deg,#ffe27a,#ffa63c);color:#3a1a00;box-shadow:0 8px 22px #ffa63c55}
 #win{background:radial-gradient(ellipse at 50% 40%,#5a2a9aaa,#12062add)}
+
+.btns button{min-height:40px;min-width:40px;justify-content:center}
 </style></head><body>
 <div id="app">
 <header>
@@ -79,7 +81,7 @@ button.on{background:linear-gradient(180deg,#ff8ad8,#c04cc0);border-color:#ffd0f
 </header>
 <div id="board"></div>
 <div id="toast"></div>
-<div id="win"><div class="card"><div class="stars" id="stars"></div><h2>Level complete!</h2><p id="winTxt"></p><button id="bNext">Next level ▶</button></div></div>
+<div id="win"><div class="card"><div class="stars" id="stars"></div><h2>Level complete!</h2><p id="winTxt"></p><button id="bNext">Next level</button></div></div>
 </div>
 <script>
 (function(){

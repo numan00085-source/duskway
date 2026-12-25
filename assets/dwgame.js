@@ -27,9 +27,11 @@
     var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,10,22,.82);color:#fff;font:600 18px system-ui,sans-serif';
     o.innerHTML='<div>Ad finished</div><button style="font:700 16px system-ui;padding:12px 26px;border:0;border-radius:12px;background:#ff5a7a;color:#fff;cursor:pointer">Resume game</button>';
     o.querySelector('button').onclick=function(){o.remove();resume()};document.body.appendChild(o)}
+  // the player's own pause (dwplus.js); an ad that ends in the meantime does not wake the game
+  var user=false;window.__dwPause={on:function(){return paused},hold:function(){user=true;pause()},go:function(){user=false;resume()},raw:sT};
   addEventListener('message',function(e){var d=e.data;if(!d||!d.dw)return;
     if(d.dw==='ask'){try{parent.postMessage({dw:'ans',can:true},'*')}catch(x){}if(!paused)pause()}
-    else if(d.dw==='done'&&paused){overlay()}
-    else if(d.dw==='noad'&&paused){resume()}
+    else if(d.dw==='done'&&paused){if(!user)overlay()}
+    else if(d.dw==='noad'&&paused){if(!user)resume()}
     else if(d.dw==='exitfs'){try{var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(){})}catch(x){}}});
 })();

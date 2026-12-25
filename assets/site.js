@@ -275,3 +275,17 @@
   if(q)q.addEventListener('input',run);
   document.querySelectorAll('.fchip').forEach(function(b){b.onclick=function(){f=b.dataset.f;document.querySelectorAll('.fchip').forEach(function(x){x.classList.toggle('on',x===b)});run()}});
 })();
+
+// medals and days in a row: read from this browser only (written by dwplus.js inside the games)
+(function(){function J(k){try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return {}}}
+  var C=[['#f0b483','#a8602c','#6d3613'],['#f6f8fb','#a9b5c4','#5d6a7b'],['#ffe89a','#eea820','#8d5a06']],B=['Bronze','Silver','Gold'];
+  function svg(i,z){var h=C[i],d='dwg'+i+z;return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="'+d+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+h[0]+'"/><stop offset="1" stop-color="'+h[1]+'"/></linearGradient></defs><path d="M11 1h10l5 13-8 4z" fill="#d8434f"/><path d="M37 1H27l-5 13 8 4z" fill="#3f6fd8"/><circle cx="24" cy="29" r="16.5" fill="'+h[2]+'"/><circle cx="24" cy="28" r="15.5" fill="url(#'+d+')"/><path d="M24 19.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.800-5.2 2.8 1-5.900-4.3-4.1 5.900-.8z" fill="'+h[2]+'" fill-opacity=".72"/></svg>'}
+  function show(){var m=J('dw_medals'),d=J('dw_days');
+    document.querySelectorAll('.gcard,.rtile').forEach(function(c){var s=(c.getAttribute('href')||'').split('/')[2],n=m[s],o=c.querySelector('.gmed');if(o)o.remove();if(!(n>=1&&n<=3))return;var e=document.createElement('i');e.className='gmed';e.title=B[n-1]+' medal';e.innerHTML=svg(n-1,c.classList.contains('rtile')?26:34);c.appendChild(e)});
+    var g=document.getElementById('grid');if(!g)return;var b=document.getElementById('myprog'),t=[0,0,0];Object.keys(m).forEach(function(k){if(m[k]>=1&&m[k]<=3)t[m[k]-1]++});
+    var now=new Date(),y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),f=function(x){return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()},days=(d.last===f(now)||d.last===f(y))?+d.n||0:0;
+    if(!(t[0]+t[1]+t[2])&&days<2){if(b)b.remove();return}
+    if(!b){b=document.createElement('div');b.id='myprog';g.parentNode.insertBefore(b,g)}
+    b.innerHTML='<b>Your progress</b>'+(days?'<span>'+(days===1?'Played today':days+' days in a row')+'</span>':'')+t.map(function(n,i){return '<span>'+svg(i,24)+n+' '+B[i].toLowerCase()+'</span>'}).join('')}
+  show();addEventListener('pageshow',show);addEventListener('storage',function(e){if(/^dw_(medals|days)$/.test(e.key||''))show()});
+})();

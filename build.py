@@ -302,6 +302,11 @@ for _f in glob.glob("embed/*/index.html"):
     _h2=_re.sub(r"(<head[^>]*>)",r'\1<script src="/assets/dwround.js"></script>',_h,count=1,flags=_re.I)
     if _h2==_h: _h2='<script src="/assets/dwround.js"></script>'+_h
     open(_f,"w").write(_h2)
+# pause, medals and days in a row (assets/dwplus.js). A new small game gets it too; add its record and goals to the table in that file.
+for _f in glob.glob("embed/*/index.html"):
+    _h=open(_f).read()
+    if "/assets/dwplus.js" in _h or "/assets/dwgame.js" not in _h: continue
+    open(_f,"w").write(_h.replace('<script src="/assets/dwgame.js"></script>','<script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script>',1))
 if GID:
     write("/signin/", """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#170b3a"><title>MIVOXERA sign-in</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#3b2087,#170b3a 70%);color:#fff;font:600 16px/1.5 system-ui,sans-serif}main{width:min(90vw,360px);padding:28px 24px;border-radius:22px;background:rgba(30,18,78,.95);text-align:center}h1{font-size:22px;margin:0 0 6px}p{margin:0 0 18px;opacity:.85;font-size:14.5px}#b{min-height:44px;display:flex;justify-content:center;color-scheme:light}a{color:#cbb8ff;display:inline-block;margin-top:18px;font-size:14px}</style></head><body><main><h1 id="t">MIVOXERA</h1><p id="m">Sign in with your Google account. For players who are 13 or older.</p><div id="b"></div><a id="k" href="/play/mivoxera/">Back to the game</a></main><script>
 (function(){var ok=/^\\/(app\\/)?play\\/mivoxera\\/$/,h=/^#x=(error|[a-f0-9]{48})$/.exec(location.hash),K='mvx.back.v1',back='/play/mivoxera/';
