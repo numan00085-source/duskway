@@ -125,7 +125,7 @@
       hv=null;var told=false,tell=function(v){if(told)return;told=true;cb(v)};setTimeout(function(){tell(false)},ms);
       if(!hvWait){
         if(Date.now()<hvNext){tell(false);return}
-        hvLib=hvLib||new Promise(function(res,rej){var t=document.createElement('script');t.src='/assets/dwvast.js?v=1';t.onload=res;t.onerror=function(){hvLib=null;rej(Error('reader not loaded'))};document.head.appendChild(t)});
+        hvLib=hvLib||new Promise(function(res,rej){var t=document.createElement('script');t.src='/assets/dwvast.js?v=2';t.onload=res;t.onerror=function(){hvLib=null;rej(Error('reader not loaded'))};document.head.appendChild(t)});
         hvWait=hvLib.then(function(){return window.DWVast.load(V.vast)}).then(function(ad){var b=window.DWVast.bad(ad);if(b)throw Error('refused: '+b);hv={ad:ad,at:Date.now()};L('second source ready');return true}).catch(function(e){L('second source:',e&&e.message||e);hvNext=Date.now()+(QUICK?5000:60000);return false}).then(function(v){hvWait=null;return v})}
       hvWait.then(tell)}
     // plays the prepared video inside the player; end(noad)
