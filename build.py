@@ -326,7 +326,25 @@ function row(cls,t,ls,v){var li=document.createElement('li');if(v){var m=documen
 async function run(){L.textContent='';var n={ok:0,no:0,em:0,er:0};if(!u){S.textContent='No tag is set.';return}
  for(var i=0;i<6;i++){S.textContent='Checking '+(i+1)+' of 6...';try{var a=await DWVast.load(u),b=DWVast.bad(a);n[b?'no':'ok']++;row(b?'no':'ok',b?'Refused (word: '+b+')':'Would be shown',['Title: '+(a.text.join(' / ')||'-'),'Video from: '+host(a.url),'Link: '+host(a.click)],a.url)}catch(e){var m=e.message||'';if(m==='empty'){n.em++;row('em','No ad right now',[])}else{n.er++;row('em','Could not read it',[m])}}await new Promise(function(r){setTimeout(r,1200)})}
  S.textContent='Would be shown: '+n.ok+'  |  Refused: '+n.no+'  |  No ad: '+n.em+'  |  Not readable: '+n.er}
-document.getElementById('go').onclick=run;run();</script></body></html>""")
+// why a request fails: the same request in several ways, next to other addresses, with the time each one took
+var P=document.createElement('ul');P.id='p';P.style.marginTop='16px';
+async function probe(name,url,opt){var t=performance.now(),r;try{var x=await fetch(url,Object.assign({credentials:'omit',cache:'no-store'},opt));r=x.type==='opaque'?'reached':'reached, status '+x.status}catch(e){r='FAILED'}return {n:name,r:r,ms:Math.round(performance.now()-t),ok:r!=='FAILED'}}
+async function why(){P.textContent='';S.before(P);var N={mode:'no-cors'},o=[];
+ o.push(await probe('Duskway (our own site)','/robots.txt'));o.push(await probe('A neutral address (Google)','https://www.gstatic.com/generate_204',N));
+ o.push(await probe('HilltopAds, normal way',u));o.push(await probe('HilltopAds, simple way',u,N));
+ o.push(await probe('HilltopAds, start page only',new URL('/',u).href,N));
+ o.push(await probe('Adsterra','https://bauval.org/',N));o.push(await probe('Playgama','https://playgama.com/ads/v0.3.js',N));o.push(await probe('Google ads','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',N));
+ var bait=document.createElement('div');bait.className='ad ads adsbox ad-banner textads banner_ad';bait.style.cssText='position:absolute;left:-999px;width:10px;height:10px';document.body.appendChild(bait);await new Promise(function(r){setTimeout(r,300)});var hid=!bait.offsetHeight||getComputedStyle(bait).display==='none';bait.remove();
+ var h=o[2],h2=o[3],others=o.slice(5).filter(function(x){return !x.ok}).length,v;
+ if(!o[1].ok)v='RESULT A: this browser has no normal internet access right now.';
+ else if(h.ok)v='RESULT B: nothing blocks HilltopAds here. If it says "No ad right now" above, HilltopAds sent no ad.';
+ else if(hid||others>=1)v='RESULT C: an ad blocker is working in this browser. It stops ad addresses inside pages, but not when you open them in a tab.';
+ else if(h2.ok)v='RESULT D: HilltopAds answers, but does not give this site permission to read the answer.';
+ else v='RESULT E: only HilltopAds fails inside pages ('+h.ms+' ms). A blocker with a short list, or their server refuses it.';
+ var H=document.createElement('li');H.style.cssText='grid-column:1/-1;border-color:#ffd27a;font-size:17px;font-weight:700';H.textContent=v;P.appendChild(H);
+ o.concat([{n:'Hidden test box',r:hid?'HIDDEN by a blocker':'visible',ms:0,ok:!hid}]).forEach(function(x){var li=document.createElement('li'),c=document.createElement('b');c.className=x.ok?'ok':'no';c.textContent=x.n+': '+x.r;li.appendChild(c);var d=document.createElement('div');d.textContent=x.ms+' ms';li.appendChild(d);P.appendChild(li)})}
+async function both(){S.scrollIntoView();await why();await run()}
+document.getElementById('go').onclick=both;both();</script></body></html>""")
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\nDisallow: /adcheck/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
 open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
 os.makedirs("api",exist_ok=True); json.dump([g["slug"] for g in GAMES],open("api/_slugs.json","w"))
