@@ -1,0 +1,4 @@
+NIGHT HIGHWAY - credits
+A game by Duskway. The road, sky, trees, lamps, truck and light are our own work.
+Car shape: "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH, 2024 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF Sample Assets. Changes: logos and plates removed, new proportions, fewer points, new paint and lights.
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.

@@ -195,7 +195,7 @@
   "thumb": "assets/games/hoop-rush-thumb.jpg",
   "hero": "assets/games/hoop-rush-hero.jpg",
   "embed": "embed/hoop-rush/index.html",
-  "credits": "Created by Duskway.",
+  "credits": "Created by Duskway. People in the stands based on MakeHuman (CC0).",
   "orient": "any"
  },
  {
@@ -297,7 +297,7 @@
   "thumb": "assets/games/night-highway-thumb.jpg",
   "hero": "assets/games/night-highway-hero.jpg",
   "embed": "embed/night-highway/index.html",
-  "credits": "Created by Duskway.",
+  "credits": "Created by Duskway. Car shape: \"Car Concept\" by Eric Chadwick (CC BY 4.0), changed.",
   "orient": "any"
  },
  {
@@ -397,7 +397,7 @@
   "slug": "sky-stack",
   "reward": "keep the fallen tower",
   "title": "Sky Stack",
-  "short": "Time your taps to stack colorful blocks into the sky.",
+  "short": "Drop floor after floor and build a tower from the evening city up to the stars.",
   "tagline": "One-tap stacking challenge",
   "category": "casual",
   "badges": [
