@@ -337,7 +337,7 @@ async function why(){P.textContent='';S.before(P);var N={mode:'no-cors'},o=[];
  var bait=document.createElement('div');bait.className='ad ads adsbox ad-banner textads banner_ad';bait.style.cssText='position:absolute;left:-999px;width:10px;height:10px';document.body.appendChild(bait);await new Promise(function(r){setTimeout(r,300)});var hid=!bait.offsetHeight||getComputedStyle(bait).display==='none';bait.remove();
  var h=o[2],h2=o[3],others=o.slice(5).filter(function(x){return !x.ok}).length,v;
  if(!o[1].ok)v='RESULT A: this browser has no normal internet access right now.';
- else if(h.ok)v='RESULT B: nothing blocks HilltopAds here. If it says "No ad right now" above, HilltopAds sent no ad.';
+ else if(h.ok)v='RESULT B: nothing blocks HilltopAds here. If it says "No ad right now" below, HilltopAds sent no ad.';
  else if(hid||others>=1)v='RESULT C: an ad blocker is working in this browser. It stops ad addresses inside pages, but not when you open them in a tab.';
  else if(h2.ok)v='RESULT D: HilltopAds answers, but does not give this site permission to read the answer.';
  else v='RESULT E: only HilltopAds fails inside pages ('+h.ms+' ms). A blocker with a short list, or their server refuses it.';
