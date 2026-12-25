@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Spot Kick</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#060a14;color:#eef2ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+#app{position:fixed;inset:0}canvas{position:absolute;left:0;top:0;display:block;touch-action:none}#hud{pointer-events:none}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:flex-start;padding:0 max(6vw,24px);z-index:5;background:linear-gradient(90deg,rgba(4,7,16,.90),rgba(4,7,16,.55) 46%,rgba(4,7,16,0) 78%)}
+.ov.on{display:flex}
+.card{animation:in .5s cubic-bezier(.2,.9,.2,1);max-width:min(470px,88vw);text-align:left}
+@keyframes in{from{transform:translateX(-36px);opacity:0}to{transform:none;opacity:1}}
+.title{font:italic 900 clamp(54px,13vh,118px)/.84 "Arial Black",Archivo,system-ui;letter-spacing:-.03em;color:#fff;text-transform:uppercase;margin:0 0 16px;transform:skewX(-4deg)}
+.title b{display:block;color:#e8304e;font-weight:900}
+.title span{display:inline-block;animation:up .6s cubic-bezier(.2,1.1,.3,1) backwards}@keyframes up{from{transform:translateY(60%);opacity:0}}
+.card h2{margin:0 0 8px;font-size:clamp(30px,6vh,46px);line-height:1.05;font-weight:900;letter-spacing:-.02em}.card p{margin:0 0 20px;color:#c3cee8;line-height:1.5;font-size:16px;max-width:40ch}
+.go{position:relative;overflow:hidden;font:inherit;cursor:pointer;border:0;border-radius:8px;padding:15px 30px;font-size:18px;font-weight:800;color:#fff;background:#d92b46;box-shadow:0 10px 30px rgba(217,43,70,.4);transition:transform .12s,background .2s}.go:hover{background:#ef3b57}.go:active{transform:scale(.97)}.go:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
+#ld{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffd24a;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s,opacity .4s}.rdy #ld{opacity:0}
+.sm{position:absolute;top:14px;right:14px;z-index:6;width:40px;height:40px;border-radius:8px;background:rgba(8,12,24,.8);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:env(safe-area-inset-top)}.sm svg{width:20px;height:20px;fill:none;stroke:#eef2ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-aspect-ratio:1/1){.ov{align-items:flex-end;padding:0 24px 12vh;background:linear-gradient(0deg,rgba(4,7,16,.94),rgba(4,7,16,.6) 45%,rgba(4,7,16,0) 80%)}}
+@media (prefers-reduced-motion:reduce){.card,.title span{animation:none}}
+</style></head><body>
+<div id="app"><canvas id="c"></canvas><canvas id="hud"></canvas><div class="sm" id="bSnd"></div>
+<div class="ov on" id="ovS"><div class="card"><div class="title"><span>Spot</span><b><span style="animation-delay:.12s">Kick</span></b></div><p>Swipe up to shoot. A longer, faster swipe hits it harder, a curved one bends the ball. Five kicks a round, three goals to beat the keeper.</p><button class="go" id="bGo">Loading<i id="ld"></i></button></div></div>
+<div class="ov" id="ovE"><div class="card"><h2 id="eT"></h2><p id="eP"></p><button class="go" id="bAg">Next round</button></div></div></div>
+<script src="game.js"></script></body></html>

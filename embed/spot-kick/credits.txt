@@ -1,0 +1,4 @@
+SPOT KICK - credits
+A game by Duskway. The stadium, pitch, net, ball, kits, movement and rules are our own work.
+People: built from the MakeHuman base mesh, clothes, hair and skins by the MakeHuman team, released under CC0 1.0 (http://www.makehumancommunity.org). Changes: new kits, shorts, socks, gloves and boots, a new skeleton and new movement.
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.
