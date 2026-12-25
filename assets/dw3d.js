@@ -1,0 +1,6 @@
+/* Shows a clear note when a 3D game cannot start because 3D graphics are switched off. */
+(function(){try{var c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(g){var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext();return}}catch(e){}
+function show(){var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,16,.88);color:#fff;font:500 16px/1.5 system-ui,sans-serif;text-align:center';
+d.innerHTML='<div style="max-width:430px;background:#171b26;border:1px solid #ffffff2e;border-radius:18px;padding:26px 24px"><b style="display:block;font-size:21px;margin-bottom:8px">3D graphics are switched off</b>This game needs them. Turn on <b>graphics acceleration</b> in your browser settings, then restart the browser. Or open the game in another browser or on another device.<br><button style="margin-top:16px;border:0;border-radius:12px;padding:11px 22px;font:700 16px system-ui;background:#f7b731;color:#201500;cursor:pointer">Try again</button></div>';
+d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
+if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();
