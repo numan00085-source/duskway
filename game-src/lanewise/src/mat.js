@@ -22,7 +22,7 @@ const LAWN=`vec3 lawn(vec2 p,vec4 a,vec4 b,float vd){vec3 c=texture2D(tL,p/2.5).
 export function mats(){const M={};
   M.road=groundMat({},`
     float L=vR.x,S=vR.y,hw=vR.z,lw=max(vM.x,.1),n=vM.y,cs=vM.z,es=vM.w;vec4 a=texture2D(tW,vW.xz/16.),b=texture2D(tW,vW.zx/61.+.31);
-    vec3 c=texture2D(tA,vW.xz/2.4).rgb;c=mix(c,texture2D(tA,vW.zx/8.3+.2).rgb,.22+.35*smoothstep(10.,45.,vd));float l=dot(c,vec3(.33));c=mix(vec3(.082),mix(vec3(l),c,.5),.62)*(.98+.5*(b.r-.5))*vec3(1.05,1.0,.93)*1.22;
+    vec3 c=texture2D(tA,vW.xz/2.4).rgb;c=mix(c,texture2D(tA,vW.zx/8.3+.2).rgb,.22+.35*smoothstep(10.,45.,vd));float l=dot(c,vec3(.33));c=mix(vec3(.082),mix(vec3(l),c,.5),.62)*(.98+.5*(b.r-.5))*vec3(1.04,1.0,.95)*1.62;
     gN=wn(nA,vW.xz/2.4,.75);gR=.90;
     float one=step(7.5,es);float t=one>.5?L+n*lw*.5:abs(L);float li=floor(t/lw),lt=(fract(t/lw)-.5)*lw,on=vM.x>.1?1.:0.;
     float wp=on*exp(-pow((abs(lt)-.86)/.30,2.))*step(li,n-.5)*step(0.,t),oil=on*exp(-pow(lt/.36,2.))*step(li,n-.5)*step(0.,t);
