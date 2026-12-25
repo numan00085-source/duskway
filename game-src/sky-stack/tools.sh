@@ -1,0 +1,2 @@
+#!/bin/bash
+cd /home/claude/stack && node_modules/.bin/esbuild src/game.js --bundle --minify --outfile=public/game.js --log-level=warning && O=/home/claude/duskway/embed/sky-stack && V=$(sha1sum public/game.js | cut -c1-8) && cp public/game.js $O/ && printf 'SKY STACK - credits\nA game by Duskway.\n3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.\n' > $O/credits.txt && sed "s/game.js/game.js?v=$V/" public/index.html > $O/index.html && du -sh $O
