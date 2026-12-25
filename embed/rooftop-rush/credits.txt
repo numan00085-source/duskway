@@ -1,0 +1,3 @@
+Rooftop Rush
+Person: body and clothes made with MakeHuman assets (CC0). Skeleton, movement, city and textures: Duskway.
+Library: three.js (MIT).
