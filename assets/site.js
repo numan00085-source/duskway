@@ -1,8 +1,9 @@
 (function(){
   var cfg=window.DUSKWAY_ADS||{enabled:false,slots:{}};
   // test window (cfg.only_second: from/until, UTC): until it ends only the second video source runs, then everything returns by itself.
-  // ?adtest=1 on a game page during the window: a video before every game, a break every 40 seconds, and a small status line.
-  var ow=cfg.only_second,TESTW=!!(ow&&Date.now()>=Date.parse(ow.from)&&Date.now()<Date.parse(ow.until)),QUICK=TESTW&&/[?&]adtest=1/.test(location.search);
+  // ?adtest=1 on a game page (any time, only for whoever opens that link): only the second source, a video before every game, a break every 40 seconds, and a small status line.
+  // ?adtest=2: the same places with our own short clip, to see that the ad place itself works.
+  var ow=cfg.only_second,TESTW=!!(ow&&Date.now()>=Date.parse(ow.from)&&Date.now()<Date.parse(ow.until)),DEMO=/[?&]adtest=2/.test(location.search),QUICK=DEMO||/[?&]adtest=1/.test(location.search);if(QUICK)TESTW=true;
   function optedOut(){try{return localStorage.getItem('dw_optout')==='1'}catch(e){return false}}
   // owner device: visit /?noads=1 once to never load ads (or count views) on this browser; /?noads=0 undoes it
   try{var q=location.search.match(/[?&]noads=([01])/);if(q){if(q[1]==='1')localStorage.setItem('dw_me','1');else{['dw_me','dw_optout','dw_adseen','dw_notice'].forEach(function(k){localStorage.removeItem(k)})}}}catch(e){}
@@ -121,6 +122,7 @@
     var hv=null,hvWait=null,hvNext=0,hvLib=null;
     function hvAsk(ms,cb){
       if(!V.vast){cb(false);return}
+      if(DEMO){hv={ad:{url:DEMOV,imp:[],tr:{},ct:[],err:[],click:'',skip:5},at:Date.now()};L('second source ready');cb(true);return}
       if(hv&&Date.now()-hv.at<300000){cb(true);return}
       hv=null;var told=false,tell=function(v){if(told)return;told=true;cb(v)};setTimeout(function(){tell(false)},ms);
       if(!hvWait){
@@ -132,7 +134,7 @@
     function hvPlay(p,label,end){
       var ad=hv&&hv.ad,done=false,shown=false;hv=null;if(!ad){end(true);return}
       var box=document.createElement('div');box.className='vbreak';box.style.zIndex=30;
-      box.innerHTML='<div class="vl"></div><video playsinline></video><button disabled>Ad</button>';box.firstChild.textContent=label;p.appendChild(box);
+      box.innerHTML='<div class="vl"></div><video playsinline></video><button disabled>Ad</button>';box.firstChild.textContent=DEMO?'TEST VIDEO \u00b7 not a real ad':label;p.appendChild(box);
       var v=box.querySelector('video'),b=box.querySelector('button'),q=[0,0,0],wait=ad.skip||5,to=setTimeout(function(){fin(true)},9000);
       function fin(noad){if(done)return;done=true;clearTimeout(to);clearInterval(tm);v.pause();v.removeAttribute('src');v.load();box.remove();if(noad&&!shown)ping(ad.err.map(function(u){return u.replace(/\[ERRORCODE\]/g,'405')}));else lastAd=Date.now();end(noad===true&&!shown)}
       function ui(){var left=Math.ceil(wait-v.currentTime);if(left>0){b.disabled=true;b.textContent='Skip in '+left}else{b.disabled=false;b.textContent='Skip ad'}}
@@ -149,8 +151,8 @@
         t.onload=function(){try{Promise.resolve(window.pgAds.init()).then(res,rej)}catch(e){rej(e)}};t.onerror=rej;document.head.appendChild(t)});
       pgInit.catch(function(){pgInit=null});return pgInit}
     var held={},wait={};
-    var chip=null;if(QUICK){chip=document.createElement('div');chip.style.cssText='position:fixed;left:12px;bottom:12px;z-index:2147483000;background:#0b0e1aee;color:#ffd27a;border:1px solid #ffd27a88;border-radius:10px;padding:8px 13px;font:700 13px system-ui;pointer-events:none;max-width:80vw';chip.textContent='HilltopAds test: press Play';document.body.appendChild(chip)}
-    function say2(a){if(!chip)return;var t=a.join(' ');if(/second source/.test(t))chip.textContent='HilltopAds test: '+(/empty/.test(t)?'they sent no ad':/refused/.test(t)?t.replace(/.*refused/,'ad refused'):/showing/.test(t)?'ad is playing':/ready/.test(t)?'ad arrived':t.replace(/.*second source:?/,'problem -'))+'  ('+new Date().toLocaleTimeString()+')'}
+    var DEMOV='/assets/video/ruinwatch-loop.mp4',chip=null;if(QUICK){chip=document.createElement('div');chip.style.cssText='position:fixed;left:12px;bottom:12px;z-index:2147483000;background:#0b0e1aee;color:#ffd27a;border:1px solid #ffd27a88;border-radius:10px;padding:8px 13px;font:700 13px system-ui;pointer-events:none;max-width:80vw';chip.textContent=DEMO?'Test video: press Play':'HilltopAds test: press Play';document.body.appendChild(chip)}
+    function say2(a){if(!chip)return;var t=a.join(' ');if(/second source/.test(t))chip.textContent=(DEMO?'Test video: ':'HilltopAds test: ')+(/empty/.test(t)?'they sent no ad':/refused/.test(t)?t.replace(/.*refused/,'ad refused'):/showing/.test(t)?'ad is playing':/ready/.test(t)?'ad arrived':t.replace(/.*second source:?/,'problem -'))+'  ('+new Date().toLocaleTimeString()+')'}
     function L(){say2([].slice.call(arguments));try{console.log.apply(console,['[Duskway ads]'].concat([].slice.call(arguments)))}catch(e){}}
     // asks for an ad in the background; cb(true) when one is ready to show. The game keeps running and stays in full screen meanwhile.
     function pgAsk(type,ms,cb){
