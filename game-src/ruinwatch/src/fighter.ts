@@ -45,7 +45,7 @@ export class Fighter{
     if(this.mode=='fall'||this.mode=='chute'){this.sky(dt);return}
     if(this.vault){const v=this.vault;v.t+=dt/v.T;const u=Math.min(1,v.t),q=Math.min(1,u*1.7);b.y=lerp(v.y0,v.y1,1-(1-q)*(1-q));const w=clamp((u-.42)/.58,0,1);b.x=lerp(v.x0,v.x1,w*w*(3-2*w));b.z=lerp(v.z0,v.z1,w*w*(3-2*w));b.vx=b.vz=b.vy=0;b.on=true;if(v.t>=1)this.vault=null;return}
     if(this.boost>0){this.boost=Math.max(0,this.boost-dt*1.4);this.hp=Math.min(100,this.hp+dt*1.1)}
-    if(this.heal){const h=this.heal;h.t+=dt;if(this.fire||this.sprint){this.heal=null}else if(h.t>=h.T){this.it[h.k]--;if(h.k=='med')this.hp=Math.max(this.hp,100);else if(h.k=='band')this.hp=Math.min(75,this.hp+15);else this.boost=Math.min(100,this.boost+45);this.heal=null;if(!this.bot)Snd.pick()}}
+    if(this.heal){const h=this.heal;h.t+=dt;if(this.fire||this.sprint){this.heal=null}else if(h.t>=h.T){this.it[h.k]--;if(h.k=='med')this.hp=Math.max(this.hp,100);else if(h.k=='band')this.hp=Math.min(75,this.hp+15);else this.boost=Math.min(100,this.boost+45);this.heal=null;if(!this.bot){Snd.pick();if(this===G.me)G.stat.heals++}}}
     // reload
     const g=this.gun;if(this.rel>0){this.rel-=dt;if(this.rel<=0&&g){const n=Math.min(g.g.mag-g.mag,this.ammo[g.g.ammo]);g.mag+=n;this.ammo[g.g.ammo]-=n;this.rel=0}}
     // movement

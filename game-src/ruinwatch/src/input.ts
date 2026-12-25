@@ -2,7 +2,7 @@ export const I={mx:0,my:0,lx:0,ly:0,fire:false,aim:false,sprint:false,jump:false
 export const keys=new Set<string>();let on=false;let el:HTMLElement;
 export const opt={sens:1,inv:false,fix:false};
 /** action -> its keys; the first one is the one the player sees and can change */
-const DEF:Record<string,string[]>={fwd:['KeyW','ArrowUp'],bk:['KeyS','ArrowDown'],lf:['KeyA','ArrowLeft'],rt:['KeyD','ArrowRight'],run:['ShiftLeft','ShiftRight'],jump:['Space'],use:['KeyF','KeyE'],reload:['KeyR'],g0:['Digit1'],g1:['Digit2'],g2:['Digit3'],frag:['KeyG','Digit4'],smoke:['KeyT','Digit5'],heal:['KeyH','Digit6'],drink:['Digit7'],map:['KeyM'],bag:['Tab'],crouch:['KeyC','ControlLeft'],wall:['KeyX','Digit8'],esc:['Escape','KeyP'],view:['KeyV'],emote:['KeyB'],swap:['KeyQ']};
+const DEF:Record<string,string[]>={fwd:['KeyW','ArrowUp'],bk:['KeyS','ArrowDown'],lf:['KeyA','ArrowLeft'],rt:['KeyD','ArrowRight'],run:['ShiftLeft','ShiftRight'],jump:['Space'],use:['KeyF','KeyE'],reload:['KeyR'],g0:['Digit1'],g1:['Digit2'],g2:['Digit3'],frag:['KeyG','Digit4'],smoke:['KeyT','Digit5'],heal:['KeyH','Digit6'],drink:['Digit7'],map:['KeyM'],bag:['Tab'],crouch:['KeyC','ControlLeft'],wall:['KeyX','Digit8'],esc:['Escape','KeyP'],view:['KeyV'],emote:['KeyB'],swap:['KeyQ'],mark:['KeyZ','KeyN']};
 let KM:Record<string,string[]>=DEF,map:Record<string,string>={};
 /** put the player's own keys over the usual ones */
 export function rekey(own:Record<string,string>={}){const taken=new Set(Object.values(own));KM={};map={};for(const a in DEF){KM[a]=[...(own[a]?[own[a]]:[]),...DEF[a].filter((c,i)=>!taken.has(c)&&!(own[a]&&i==0))];for(const c of KM[a])map[c]=a}}rekey();
@@ -15,7 +15,7 @@ export function init(e:HTMLElement){el=e;
   addEventListener('keydown',k=>{if(!on)return;if(['Tab','Space','ArrowUp','ArrowDown','AltLeft','Quote','Slash'].includes(k.code)||k.ctrlKey)k.preventDefault();if(k.repeat)return;keys.add(k.code);const a=map[k.code];if(a&&!/^(fwd|bk|lf|rt|run)$/.test(a))I.q.push(a)});
   addEventListener('keyup',k=>{keys.delete(k.code);const a=map[k.code];if(on&&(a=='emote'||a=='frag'||a=='smoke'))I.q.push(a+'-')});
   addEventListener('blur',()=>{keys.clear();I.fire=I.aim=false});
-  el.addEventListener('mousedown',m=>{if(!on||I.touch)return;if(!I.locked){grab();return}if(m.button==0)I.fire=true;if(m.button==2)I.aim=true;m.preventDefault()});
+  el.addEventListener('mousedown',m=>{if(!on||I.touch)return;if(!I.locked){grab();return}if(m.button==0)I.fire=true;if(m.button==2)I.aim=true;if(m.button==1)I.q.push('mark');m.preventDefault()});
   addEventListener('mouseup',m=>{if(m.button==0)I.fire=false;if(m.button==2)I.aim=false});addEventListener('contextmenu',m=>on&&m.preventDefault());
   addEventListener('mousemove',m=>{if(!on||!I.locked)return;if(performance.now()-first<140)return;const x=m.movementX,y=m.movementY;if(Math.abs(x)>400||Math.abs(y)>400)return;I.lx+=x;I.ly+=y});
   addEventListener('wheel',w=>{if(on&&I.locked)I.q.push(w.deltaY>0?'next':'prev')},{passive:true});

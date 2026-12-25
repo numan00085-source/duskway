@@ -72,6 +72,8 @@ export class Sync{buf=new Map<Fighter,Snap[]>();off:number[]=[];tb=0;tp=0;tz=0;n
     case'lv':{const c=G.cars[o.c];if(c&&f&&f.net){if(c.seats[0]===f||!c.drv){c.x=+o.p[0];c.y=+o.p[1];c.z=+o.p[2];c.yaw=+o.p[3];c.v=0}this.carB.delete(o.c)}break}
     case'cd':if(this.host&&G.cars[o.c])G.cars[o.c].hurt(clamp(+o.d,0,200));break;
     case'ch':{const c=G.cars[o.c];if(c&&!this.host){c.hp=+o.h;if(c.hp<=0&&c.dead<=0)c.wreck()}break}
+    case'sd':if(from==0&&!this.host&&Number.isFinite(+o.x)&&Number.isFinite(+o.z))G.supply.call(clamp(o.k|0,0,3),clamp(+o.x,-560,560),clamp(+o.z,-560,560));break;
+    case'mk':if(f&&f.id==from&&f!==G.me&&f.team==G.me.team&&[o.x,o.y,o.z].every(v=>Number.isFinite(+v))){if(o.o)G.marks=G.marks.filter(m=>m.i!=f.id||m.k!=0);else G.mark(f.id,o.k?1:0,+o.x,+o.y,+o.z,true)}break;
     case'zn':if(from==0&&!this.host){if(o.rt!=null){if(Math.abs(G.route.t-o.rt)>.35)G.route.t=o.rt;delete o.rt}delete o.e;delete o.f;const Z=G.zone as any,i=Z.i,mv=Z.mv;const t=Z.t,x=Z.x,z=Z.z,r=Z.r;Object.assign(Z,o);if(i==Z.i&&mv==Z.mv&&Math.abs(t-Z.t)<.5){Z.t=t;Z.x=x;Z.z=z;Z.r=r}if(!mv&&Z.mv)G.hud?.say('The safe zone is closing',true);else if(i!=Z.i&&Z.next)G.hud?.say('A new safe zone is on the map')}break;
     case'rdy':if(this.host)this.net.to(from,{e:'beg'});break;
     case'gone':this.left(o.i);break}}
