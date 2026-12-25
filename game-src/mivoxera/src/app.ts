@@ -5,7 +5,8 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Input } from './core/input';
 import * as S from './core/store';
-import { music } from './core/audio';
+import { music, sfx2 } from './core/audio';
+import { icon } from './ui/icons';
 import { Sky } from './game/sky';
 import { Net } from './game/net';
 import { grassLevel, clearLawns } from './game/kit';
@@ -17,6 +18,7 @@ import { authScreen } from './ui/auth';
 import { Voice } from './game/voice';
 import { WORLDS } from './core/worlds';
 import * as Fr from './core/friends';
+import * as Goals from './core/goals';
 import { createLobby } from './worlds/lobby';
 import { Ctx, World, WorldId } from './ui/ctx';
 const canvas = document.getElementById('cv') as HTMLCanvasElement, ui = document.getElementById('ui')!, q = new URLSearchParams(location.search);
@@ -43,15 +45,15 @@ async function load(w: WorldId, opt?: string, quiet = false) {
   try {
     const make = await MAKE[w](); const old = world; world = null; old?.exit(); net.on = {}; input.noJump = false; input.grab = w !== 'lobby' && w !== 'build'; input.tipY = w === 'hub' ? 84 : 18; if (!input.grab && document.pointerLockElement) document.exitPointerLock(); if (old) dispose(old.scene); refreshSurfaces(); lv = -1; clearLawns(); grassLevel(LV[level()].gr); resize(); renderer.shadowMap.enabled = gfx().shadows; Sky.hdr = gfx().bloom; world = make(ctx, opt);
     comp = null; if (gfx().bloom) { comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(new RenderPass(world.scene, world.camera)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.28, 0.6, 0.95)); comp.addPass(new OutputPass()); resize(); }
-    world.room ? net.enter(world.room, world.scene) : net.leave(); world.update(0.016); renderer.shadowMap.needsUpdate = true; renderer.render(world.scene, world.camera); music(TUNE[w] || 'build'); if (w !== 'lobby') Fr.setAt(w === 'obby' ? 'obby-' + (opt || 'easy') : w); (window as unknown as { __mvx: unknown }).__mvx = { ctx, setLevel, level, net, voice, Fr, get world() { return world; }, S, renderer };
+    world.room ? net.enter(world.room, world.scene) : net.leave(); world.update(0.016); renderer.shadowMap.needsUpdate = true; renderer.render(world.scene, world.camera); music(TUNE[w] || 'build'); at = w; gst = 0; if (w !== 'lobby') Fr.setAt(w === 'obby' ? 'obby-' + (opt || 'easy') : w); (window as unknown as { __mvx: unknown }).__mvx = { ctx, setLevel, level, net, voice, Fr, get world() { return world; }, S, renderer };
   } catch (e) { console.error(e); gt.fail(); busy = false; return; }
   await new Promise(r => setTimeout(r, 60)); last = performance.now(); slow = 0; frames = 0; warm = performance.now(); void gt.close(); busy = false;
 }
 addEventListener('mvx-note', e => toast((e as CustomEvent<string>).detail)); addEventListener('mvx-friends', e => { const d = (e as CustomEvent<{ kind: string; card?: Fr.Card }>).detail, n = d.card?.n; if (n && d.kind === 'request') toast(`${n} wants to be your friend`); if (n && d.kind === 'accepted') toast(`${n} accepted your friend request`); if (n && d.kind === 'online') toast(`${n} is online`); });
 addEventListener('mvx-avatar', () => { world?.avatar?.setCfg(S.me!.avatar); world?.sync?.(); });
-let slow = 0, frames = 0, warm = 0, fc = 0, good = 0, top = 0; /* once a level was too heavy it is not tried again in this visit, so the picture does not keep changing */ renderer.shadowMap.autoUpdate = false;
+let gst = 0, at = 'lobby', slow = 0, frames = 0, warm = 0, fc = 0, good = 0, top = 0; /* once a level was too heavy it is not tried again in this visit, so the picture does not keep changing */ renderer.shadowMap.autoUpdate = false;
 function loop() {
-  requestAnimationFrame(loop); if (document.hidden) return; const n = performance.now(), raw = (n - last) / 1000, dt = Math.min(0.1, raw); last = n; if (!world) return; world.update(dt); input.frame(); const me2 = world.self ? world.self() : null; net.tick(dt, me2); if (me2) voice.tick(me2.x, me2.z); if (!world) return;
+  requestAnimationFrame(loop); if (document.hidden) return; const n = performance.now(), raw = (n - last) / 1000, dt = Math.min(0.1, raw); last = n; if (!world) return; world.update(dt); input.frame(); if ((gst += dt) > 1.2) { gst = 0; const l = Goals.claim(at); if (l.length) { const t = document.createElement('div'), n = Goals.stars(at); t.className = 'star glass'; t.innerHTML = `<span>${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}">${icon('star', 30, i < n ? '#ffd66b' : '#7a68b8', i < n)}</i>`).join('')}</span><b>Star earned</b><p>${l.join(', ')}</p>`; ui.appendChild(t); setTimeout(() => t.remove(), 4600); sfx2.gift(); } } const me2 = world.self ? world.self() : null; net.tick(dt, me2); if (me2) voice.tick(me2.x, me2.z); if (!world) return;
   renderer.shadowMap.needsUpdate = fc++ % LV[level()].sh === 0; comp ? comp.render(dt) : renderer.render(world.scene, world.camera);
   if (n - warm > 2500 && raw < 0.5) { slow += raw; if (++frames === 60) { const f = 60 / slow; if (f < 38 && lv < LV.length - 1) { good = 0; top = Math.max(top, lv + 1); setLevel(lv + (f < 22 && lv < LV.length - 2 ? 2 : 1)); warm = n; if (lv >= 4) goLite(); } else if (f > 56 && lv > top) { if (++good > 12) { good = 0; setLevel(lv - 1); warm = n; } } else good = 0; slow = frames = 0; } }
 }

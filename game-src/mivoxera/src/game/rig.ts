@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Input } from '../core/input';
 import { castRay, Solid } from './player';
 import { settings } from '../core/store';
+import { see } from './kit';
 /* shared third-person camera: orbit, zoom, smoothing. It never goes into walls or under the ground. */
 export class Rig {
   yaw = 0; pitch = 0.28; dist = 6.5; cam: THREE.PerspectiveCamera; private cur = new THREE.Vector3(); private look = new THREE.Vector3(); private d = 6.5; private first = true; idle = 0; near = false; ground: ((x: number, z: number) => number | null) | null = null; side = 0; low = -0.35;
@@ -15,6 +16,6 @@ export class Rig {
     const cp = Math.cos(this.pitch), dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp, o = this.look; let want = this.dist;
     if (solids.length) want = Math.max(0.7, this.dist * castRay(solids, o.x, o.y, o.z, o.x + dx * this.dist, o.y + dy * this.dist, o.z + dz * this.dist, 0.26) - 0.05);
     if (this.ground) for (let q = 0.6; q < want; q += 0.45) { const g = this.ground(o.x + dx * q, o.z + dz * q); if (g !== null && o.y + dy * q < g + 0.35) { want = Math.max(0.7, q - 0.35); break; } }
-    this.d = this.first || want < this.d ? want : this.d + (want - this.d) * (1 - Math.exp(-dt * 3.5)); this.cur.set(o.x + dx * this.d, o.y + dy * this.d, o.z + dz * this.d); if (this.ground) { const g = this.ground(this.cur.x, this.cur.z); if (g !== null && this.cur.y < g + 0.3) this.cur.y = g + 0.3; } this.cam.position.copy(this.cur); this.cam.lookAt(this.look); this.first = false; this.resize(); this.near = this.d < 1.15;
+    this.d = this.first || want < this.d ? want : this.d + (want - this.d) * (1 - Math.exp(-dt * 3.5)); this.cur.set(o.x + dx * this.d, o.y + dy * this.d, o.z + dz * this.d); if (this.ground) { const g = this.ground(this.cur.x, this.cur.z); if (g !== null && this.cur.y < g + 0.3) this.cur.y = g + 0.3; } this.cam.position.copy(this.cur); this.cam.lookAt(this.look); this.cam.updateMatrixWorld(); see.value.copy(this.look).applyMatrix4(this.cam.matrixWorldInverse); this.first = false; this.resize(); this.near = this.d < 1.15;
   }
 }

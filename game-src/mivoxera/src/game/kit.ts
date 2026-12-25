@@ -78,7 +78,11 @@ export function ground(parent: THREE.Object3D, g: THREE.BufferGeometry, kind: Pa
 export const flat = (g: THREE.BufferGeometry) => g.rotateX(-Math.PI / 2);
 /* wind-swayed instanced foliage */
 const windU = { uT: { value: 0 } }; export function windTick(t: number) { windU.uT.value = t; }
-function windMat(rough: number, amt: number, double = false) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: double ? THREE.DoubleSide : THREE.FrontSide }); m.onBeforeCompile = s => { s.uniforms.uT = windU.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+/* leaves between the camera and the player turn to a fine mesh you can see through, so a tree never fills the screen. xyz = the player as the camera sees him */
+export const see = { value: new THREE.Vector3() };
+const SEE = `#include <clipping_planes_fragment>
+  if(uSee.z<-.6){vec3 sp=-vViewPosition;float st=clamp(dot(sp,uSee)/dot(uSee,uSee),0.,1.),sd=length(sp-uSee*st);float sk=max(smoothstep(.75,1.7,sd),smoothstep(.80,.98,st));if(sk<1.){vec2 sq=mod(gl_FragCoord.xy,4.);float sb=mod(sq.x*2.+sq.y*3.+floor(sq.x*.5)*3.+floor(sq.y*.5),8.)/8.;if(sb>=sk-.06)discard;}}`;
+function windMat(rough: number, amt: number, double = false) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: double ? THREE.DoubleSide : THREE.FrontSide }); m.onBeforeCompile = s => { s.uniforms.uT = windU.uT; if (double) { s.uniforms.uSee = see; s.fragmentShader = 'uniform vec3 uSee;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SEE); } s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   #ifdef USE_INSTANCING
   vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.); float ww=sin(uT*1.6+wp.x*.35+wp.z*.27+position.y*.6)*${amt.toFixed(3)}*max(0.,position.y); transformed.x+=ww; transformed.z+=ww*.6;
   #endif`); if (double) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; return m; }
