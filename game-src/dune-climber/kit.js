@@ -1,0 +1,22 @@
+/* Vehicles and guns, built from plates, tubes and wheels. One unit is one tile. +x is forward */
+import * as THREE from 'three';import{RoundedBoxGeometry}from'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+const PI=Math.PI;
+/* surface kinds: colour, roughness, metal, camouflage, glow */
+export const K={arm:[.16,.17,.10,.62,.25,1,0],sand:[.42,.33,.20,.66,.15,1,0],grey:[.105,.11,.115,.55,.4,1,0],our:[.20,.235,.26,.48,.55,.35,0],ourd:[.075,.085,.095,.5,.6,0,0],steel:[.34,.35,.36,.34,.95,0,0],dark:[.022,.023,.025,.6,.3,0,0],rub:[.018,.018,.019,.92,0,0,0],glass:[.01,.016,.022,.08,.2,0,0],lamp:[1,.85,.55,.3,0,0,1.6],red:[.75,.03,.02,.4,0,0,.8],conc:[.36,.35,.33,.92,0,.5,0],bag:[.33,.27,.18,.95,0,.5,0],yel:[.75,.46,.03,.5,.2,0,0],blue:[.03,.24,.55,.4,.3,0,.1],ice:[.10,.50,.85,.2,0,0,.9],org:[.80,.20,.02,.45,.2,0,0],brass:[.62,.40,.13,.3,1,0,0],wood:[.20,.12,.06,.85,0,0,0]};
+const n1=g=>g.index?g.toNonIndexed():g;
+export class Kit{constructor(){this.L=[]}add(g,k,m){g=n1(g);if(m)g.applyMatrix4(m);this.L.push([g,K[k]]);return this}
+  at(x,y,z,rx=0,ry=0,rz=0){return new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(1,1,1))}
+  box(k,w,h,d,x,y,z,r=.012,ry=0,rz=0,rx=0){return this.add(r>0&&Math.min(w,h,d)>.03?new RoundedBoxGeometry(w,h,d,1,Math.min(r,w*.45,h*.45,d*.45)):new THREE.BoxGeometry(w,h,d),k,this.at(x,y,z,rx,ry,rz))}
+  tubeX(k,r1,r2,l,x,y,z,s=12){return this.add(new THREE.CylinderGeometry(r2,r1,l,s).rotateZ(-PI/2),k,this.at(x+l/2,y,z))}
+  cyl(k,r1,r2,h,x,y,z,s=16){return this.add(new THREE.CylinderGeometry(r2,r1,h,s),k,this.at(x,y+h/2,z))}
+  cylZ(k,r,w,x,y,z,s=16){return this.add(new THREE.CylinderGeometry(r,r,w,s).rotateX(PI/2),k,this.at(x,y,z))}
+  /* side outline pushed across the width, edges bevelled */
+  slab(k,pts,w,z=0,b=.015){const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));return this.add(new THREE.ExtrudeGeometry(s,{depth:w-b*2,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:1,steps:1}).translate(0,0,-(w-b*2)/2),k,this.at(0,0,z))}
+  /* outline seen from above, raised, top smaller than the bottom */
+  roof(k,pts,y0,h,t=.8){const n=pts.length,P=[];const a=pts.map(p=>[p[0],y0,p[1]]),b=pts.map(p=>[p[0]*t,y0+h,p[1]*t]);for(let i=0;i<n;i++){const j=(i+1)%n;P.push(...a[i],...b[i],...a[j],...a[j],...b[i],...b[j]);if(i>0&&i<n-1)P.push(...b[0],...b[i+1],...b[i])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return this.add(g,k)}
+  wheel(r,w,x,y,z){const s=Math.sign(z)||1;this.cylZ('rub',r,w,x,y,z,18);this.cylZ('steel',r*.56,w*1.04,x,y,z,14);this.cylZ('dark',r*.40,w*1.07,x,y,z,14);this.cylZ('steel',r*.16,w*1.16,x,y,z,8);for(let i=0;i<12;i++){const a=i/12*PI*2;this.box('rub',.012,.02,w*1.02,x+Math.cos(a)*r,y+Math.sin(a)*r,z,0,0,a-PI/2)}return this}
+  /* a tank track with links and road wheels */
+  track(L,h,w,z,c){const r=h/2,N=Math.round((2*L+2*PI*r)/.042),per=2*L+2*PI*r;const s=new THREE.Shape();s.moveTo(-L/2,0);s.lineTo(L/2,0);s.absarc(L/2,r,r,-PI/2,PI/2);s.lineTo(-L/2,h);s.absarc(-L/2,r,r,PI/2,PI*1.5);this.add(new THREE.ExtrudeGeometry(s,{depth:w*.8,bevelEnabled:false,curveSegments:8}).translate(0,.01,-w*.4),'dark',this.at(0,0,z));
+    for(let i=0;i<N;i++){let d=i/N*per,x,y,a;if(d<L){x=-L/2+d;y=0;a=0}else if(d<L+PI*r){const q=(d-L)/r-PI/2;x=L/2+Math.cos(q)*r;y=r+Math.sin(q)*r;a=q+PI/2}else if(d<2*L+PI*r){x=L/2-(d-L-PI*r);y=h;a=0}else{const q=(d-2*L-PI*r)/r+PI/2;x=-L/2+Math.cos(q)*r;y=r+Math.sin(q)*r;a=q+PI/2}this.box('ourd',.034,.018,w,x,y+.01,z,0,0,a)}
+    for(let i=0;i<c;i++){const x=-L/2+L*i/(c-1);this.cylZ('ourd',r*.72,w*1.05,x,r*.82+.01,z,14);this.cylZ('steel',r*.24,w*1.12,x,r*.82+.01,z,8)}return this}
+  geo(){let n=0;for(const[g]of this.L)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),M=new Float32Array(n*4);let v=0;for(const[g,k]of this.L){const c=g.attributes.position.count;P.set(g.attributes.position.array,v*3);N.set(g.attributes.normal.array,v*3);for(let i=0;i<c;i++){C.set([k[0],k[1],k[2]],(v+i)*3);M.set([k[3],k[4],k[5],k[6]],(v+i)*4)}v+=c}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('mc',new THREE.BufferAttribute(C,3));g.setAttribute('mp',new THREE.BufferAttribute(M,4));return g}}
