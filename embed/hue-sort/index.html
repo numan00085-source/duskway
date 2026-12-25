@@ -138,7 +138,7 @@ function start(l,keep){
 }
 function layout(){
   var n=S.tubes.length,W=board.clientWidth-24,H=board.clientHeight-16,best={b:0,rows:1};
-  for(var rows=1;rows<=4;rows++){var per=Math.ceil(n/rows),bw=(W-(per-1)*10)/per/1.32,bh=(H-(rows-1)*20)/rows/(4*1.06+.8),b=Math.min(bw,bh);if(b>best.b)best={b:b,rows:rows}}
+  for(var rows=1;rows<=4;rows++){var per=Math.ceil(n/rows),bw=Math.min(W/(per*1.36+(per-1)*.28),(W-(per-1)*8)/per/1.36),bh=(H-(rows-1)*20)/rows/(4*1.06+.8),b=Math.min(bw,bh);if(b>best.b)best={b:b,rows:rows}}
   best.b=Math.max(16,Math.min(best.b,76));return best;
 }
 function render(pop){
