@@ -53,7 +53,7 @@
   "reward": "clear the 4 smallest orbs",
   "title": "Merge Orbit",
   "short": "Merge puzzle",
-  "tagline": "Slide glowing orbs, join matching pairs, and climb from tiny sparks all the way up to the Sun. Easy to learn, hard to put down.",
+  "tagline": "Slide the worlds, join matching pairs, and climb from a small rock past Mars, Earth and Saturn all the way up to the Sun. Easy to learn, hard to put down.",
   "category": "puzzle",
   "badges": [
    "Puzzle",
@@ -103,7 +103,7 @@
   "reward": "clear the 4 lowest rows",
   "title": "Orb Pop",
   "short": "Bubble shooter",
-  "tagline": "Aim, bounce and match three or more glowing orbs to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
+  "tagline": "Aim, bounce and match three or more glass marbles to clear the board. Drop whole clusters for big combos before the ceiling creeps down.",
   "category": "casual",
   "badges": [
    "Casual",
@@ -380,7 +380,7 @@
   "faq": [
    [
     "What do the power-ups do?",
-    "W widens the paddle, M splits into multi-ball, S slows the ball and L gives you a laser."
+    "The arrows widen the paddle, the three dots split into multi-ball, the clock slows the ball and the bolt gives you a laser."
    ],
    [
     "How many levels are there?",
@@ -435,7 +435,7 @@
   "slug": "tiny-defense",
   "reward": "10 more lives",
   "title": "Tiny Defense",
-  "short": "Build towers, upgrade them and stop 20 waves of critters.",
+  "short": "Build gun posts, upgrade them and stop 20 waves of tanks and vehicles in 3D.",
   "tagline": "Compact tower defense strategy",
   "category": "strategy",
   "badges": [
@@ -463,7 +463,7 @@
   "faq": [
    [
     "How many waves are there?",
-    "Twenty. Every fifth wave brings a boss."
+    "Twenty. Every fifth wave brings a heavy twin-gun tank."
    ],
    [
     "What does each tower do?",
