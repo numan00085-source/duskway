@@ -17,7 +17,7 @@ export class Post{
       void main(){vec3 c=cu>.5?cr(u):texture2D(t,u).rgb;if(aa>.5)c=soft(c);vec3 a=texture2D(t,u+vec2(px.x,0.)).rgb,b=texture2D(t,u-vec2(px.x,0.)).rgb,d=texture2D(t,u+vec2(0.,px.y)).rgb,e=texture2D(t,u-vec2(0.,px.y)).rgb;
         vec3 mn=min(c,min(min(a,b),min(d,e))),mx=max(c,max(max(a,b),max(d,e)));vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(.02)),0.,1.));c=clamp(c+(c-(a+b+d+e)*.25)*k*(.35+.65*am),mn-.015,mx+.015);
         // deeper darks, richer colour, a little warmth in the light
-        float l=dot(c,vec3(.30,.59,.11));c=mix(vec3(l),c,sat);vec3 s=c*c*(3.-2.*c);c=mix(c,s,.27);c*=mix(vec3(.985,1.,1.03),vec3(1.02,1.,.975),smoothstep(.2,.8,l));vec2 v=u-.5;c*=1.-dot(v,v)*.26;
+        float l=dot(c,vec3(.30,.59,.11));{float gg=max(0.,c.g-max(c.r,c.b));c.g-=gg*.26;c.r+=gg*.07;c.b+=gg*.05;}c=mix(vec3(l),c,sat);vec3 s=c*c*(3.-2.*c);c=mix(c,s,.27);c*=mix(vec3(.985,1.,1.03),vec3(1.02,1.,.975),smoothstep(.2,.8,l));vec2 v=u-.5;c*=1.-dot(v,v)*.26;
         gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
     const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.m);q.frustumCulled=false;this.s.add(q);this.s.matrixWorldAutoUpdate=false;this.ms=rt.samples}
   size(w:number,h:number,up:number){w=Math.max(4,Math.round(w));h=Math.max(4,Math.round(h));if(w!=this.rt.width||h!=this.rt.height)this.rt.setSize(w,h);this.m.uniforms.px.value.set(1/w,1/h);this.m.uniforms.k.value=up<.98?.95:.6;this.m.uniforms.cu.value=up<.995?1:0}

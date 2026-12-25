@@ -7,15 +7,15 @@ export interface Place{n:string;x:number;z:number;r:number;y?:number;out?:boolea
 export const PLACES:Place[]=[];const GREY:Place[]=[{n:'Greyhall',x:20,z:10,r:150},{n:'Millbrook',x:-330,z:-270,r:74},{n:'Foundry',x:340,z:-60,r:92},{n:'Camp Sable',x:60,z:355,r:88},{n:'Orchard Farm',x:-300,z:250,r:62},{n:'Saltmarsh',x:330,z:290,r:66},{n:'North Quarry',x:130,z:-350,r:62},{n:'Mast Hill',x:-240,z:-20,r:26,out:true},{n:'Lighthouse',x:-60,z:-500,r:22,out:true}];
 export const PAVE:number[][]=[];export const ROADS:number[][][]=[];let RP:number[][]|null=null;
 export interface Spot{x:number;y:number;z:number;q:number;g:boolean}
-export const SPOTS:Spot[]=[];export const TREES:{x:number;z:number;s:number;k:number;a:number}[]=[];export const SMOKE:{x:number;y:number;z:number;s:number}[]=[];export const CARS:{x:number;z:number;a:number}[]=[];
+export const SPOTS:Spot[]=[];export const TREES:{x:number;z:number;s:number;k:number;a:number}[]=[];export const SMOKE:{x:number;y:number;z:number;s:number}[]=[];export const CARS:{x:number;z:number;a:number;k?:string}[]=[];export const WRECKS:{x:number;y:number;z:number;a:number;burn:boolean;r:number;n:number}[]=[];
 /** how the island looks: dirt = paths instead of streets, gold = autumn trees, lush = greener ground, bloom = more flowers, shore = plants close to the water */
-export const LOOK={id:0,dirt:0,gold:0,lush:0,bloom:0,shore:2.2,sat:1.10,warm:[58,46],near:.42};
+export const LOOK={id:0,dirt:0,gold:0,lush:0,bloom:0,shore:2.2,sat:1.0,warm:[58,46],near:.42};
 /** wheels and sails that turn */
 export const SPIN:{g:THREE.BufferGeometry;x:number;y:number;z:number;ax:'x'|'z';w:number}[]=[];
 /** white spray at a waterfall, the falls themselves, and still water for lilies */
 export const MIST:{x:number;y:number;z:number;s:number}[]=[];export const FALLS:{x:number;z0:number;w:number;top:number}[]=[];export const BROOK:number[][][]=[];export const LILY:number[][]=[];
 /** an empty sea again */
-export function reset(seed:number,L:Place[]){for(const a of[PLACES,ROADS,SPOTS,TREES,SMOKE,CARS,PAVE,SPIN,MIST,FALLS,BROOK,LILY,taken] as any[][])a.length=0;RP=null;rnd=rng(seed);wipe();for(const p of L)PLACES.push({...p})}
+export function reset(seed:number,L:Place[]){for(const a of[PLACES,ROADS,SPOTS,TREES,SMOKE,CARS,WRECKS,PAVE,SPIN,MIST,FALLS,BROOK,LILY,taken] as any[][])a.length=0;RP=null;rnd=rng(seed);wipe();for(const p of L)PLACES.push({...p})}
 const spot=(x,y,z,q=0)=>SPOTS.push({x,y,z,q,g:y-ground(x,z)<1.2});
 const taken:{x:number;z:number;r:number}[]=[];const free=(x,z,r)=>taken.every(t=>Math.hypot(t.x-x,t.z-z)>t.r+r);
 // ---------- land ----------
@@ -88,9 +88,8 @@ function barrier(x,z,along,n=1){for(let i=0;i<n;i++){const X=along?x+i*2.3:x,Z=a
 function bags(x,z,along,l=4,h=1.05){const y=ground(x,z);const k=new K(x,z,y,along?0:1);const f:Face={m:S.bag};k.box(-l/2,-.2,-.34,l/2,h*.5,.34,f);k.box(-l/2+.12,h*.5,-.27,l/2-.12,h,.27,f)}
 function lamp(x,z,h=7){const y=ground(x,z);const f:Face={m:S.paint,c:[.42,.44,.46]};box(x-.08,y,z-.08,x+.08,y+h,z+.08,f);box(x-.05,y+h-.1,z-.05,x+1.5,y+h,z+.05,f,false);box(x+1.1,y+h-.2,z-.12,x+1.7,y+h-.08,z+.12,f,false)}
 const wheel=new THREE.CylinderGeometry(.36,.36,.24,12).rotateX(Math.PI/2);
-function wreck(x,z,a,burn=R()<.5){const y=ground(x,z)+.02,c:RGB=burn?[.34,.30,.28]:CC[(R()*5)|0];const Mx=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,a,rr(-.03,.03))),new THREE.Vector3(1,1,1));
-  const part=(g:THREE.BufferGeometry,X,Y,Z,m,cc)=>shape(g,new THREE.Matrix4().makeTranslation(X,Y,Z).premultiply(Mx),m,cc,.9);part(carBody,0,0,0,S.paint,c);part(carCab,0,0,0,S.paint,lite(c,.55));part(carGlass,0,0,0,S.paint,[.08,.10,.12]);for(const X of[-1.35,1.35])for(const Z of[-.82,.82])if(R()<.85)part(wheel,X,.34,Z,S.asph,[.45,.45,.45]);
-  const cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a)),hx=2.05*cs+.9*sn,hz=2.05*sn+.9*cs;const k=Math.min(cs,sn)>.35?.72:1;solid(x-hx*k,y,z-hz*k,x+hx*k,y+.95,z+hz*k,0,S.paint);const cx=x-.2*Math.cos(a),cz=z+.2*Math.sin(a);solid(cx-hx*.45,y+.9,cz-hz*.45,cx+hx*.45,y+1.45,cz+hz*.45,0,S.paint);taken.push({x,z,r:2.6})}
+function wreck(x,z,a,burn=R()<.5){const y=ground(x,z)+.02;WRECKS.push({x,y,z,a,burn,r:rr(-.03,.03),n:(R()*4096)|0});
+  const cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a)),hx=2.05*cs+.9*sn,hz=2.05*sn+.9*cs;const k=Math.min(cs,sn)>.35?.72:1;solid(x-hx*k,y,z-hz*k,x+hx*k,y+.95,z+hz*k,0,S.paint);const cx=x-.2*Math.cos(a),cz=z+.2*Math.sin(a);solid(cx-hx*.45,y+.9,cz-hz*.45,cx+hx*.45,y+1.42,cz+hz*.45,0,S.paint);taken.push({x,z,r:2.6})}
 const ext=(pts:number[][],w:number)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const g=new THREE.ExtrudeGeometry(s,{depth:w-.12,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,steps:1});g.translate(0,0,-(w-.12)/2);return g};
 const carBody=ext([[-2.05,.32],[-1.8,.30],[-1.72,.55],[-1.5,.70],[-1.2,.70],[-.98,.55],[-.92,.26],[.92,.26],[.98,.55],[1.2,.70],[1.5,.70],[1.72,.55],[1.8,.30],[2.1,.34],[2.14,.62],[2.02,.82],[1.0,.95],[-1.95,.98],[-2.12,.75]],1.72);
 const carCab=ext([[-1.7,.95],[-1.25,1.42],[.18,1.44],[.95,.95]],1.46),carGlass=ext([[-1.5,.99],[-1.17,1.36],[.12,1.375],[.72,.99]],1.50);
@@ -182,7 +181,7 @@ function plankFence(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/
 // PAVE: x0,z0,x1,z1,kind   (streets and yards for the ground paint)
 /** builds the island in small bites, so the loading screen keeps moving */
 export function* buildMap():Generator<void>{
-  reset(90210,GREY);Object.assign(LOOK,{id:0,dirt:0,gold:0,lush:0,bloom:0,shore:2.2,sat:1.10,warm:[58,46],near:.42});land();
+  reset(90210,GREY);Object.assign(LOOK,{id:0,dirt:0,gold:0,lush:0,bloom:0,shore:2.2,sat:1.0,warm:[58,46],near:.42});land();
   yield;// ---- the ruined city ----
   const c=PLACES[0];const st=[-112,-62,-10,44,96,146].map(v=>v+c.x-20),sz=[-126,-74,-24,28,80,130].map(v=>v+c.z-10);
   for(const v of st)PAVE.push([v-4.6,c.z-138,v+4.6,c.z+140,1]);for(const v of sz)PAVE.push([c.x-142,v-4.6,c.x+140,v+4.6,1]);PAVE.push([c.x-136,c.z-134,c.x+134,c.z+136,2]);
@@ -244,8 +243,10 @@ export function* buildMap():Generator<void>{
   yield;// litter in the other places
   for(const p of PLACES.slice(1,7))for(let i=0;i<30;i++){const x=p.x+rr(-p.r*.85,p.r*.85),z=p.z+rr(-p.r*.85,p.r*.85);if(!free(x,z,1.5)||PAVE.some(q=>q[4]==1&&x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]))continue;const t=R();t<.42?barrel(x,z):t<.55?tyres(x,z):t<.75?pallet(x,z,1+(R()*5|0)):t<.84?skip(x,z,R()<.5):crate(x,ground(x,z),z,rr(.6,1.1));taken.push({x,z,r:.8})}
   yield;// jeeps to drive
-  for(const[x,z]of[[-318,-218],[262,-18],[26,236],[-262,196],[336,206],[60,-240],[-150,-52],[200,16],[-120,-392],[176,334],[10,150],[-60,340],[-236,20],[112,-300]])CARS.push({x:x+rr(-3,3),z:z+rr(-3,3),a:R()*6.28});
+  for(const[x,z]of[[-318,-218],[262,-18],[26,236],[-262,196],[336,206],[60,-240],[-150,-52],[200,16],[-120,-392],[176,334],[10,150],[-60,340],[-236,20],[112,-300]])CARS.push({x:x+rr(-3,3),z:z+rr(-3,3),a:R()*6.28});ride();
 }
+/** what stands where: a four by four, a car or a motorbike; more bikes wait near the first ones */
+export function ride(){const K=['suv','bike','sedan','bike','suv','hatch','bike'];CARS.forEach((c,i)=>c.k=K[i%7]);const n=CARS.length;for(let i=0;i<n;i+=2){const c=CARS[i];for(let q=0;q<12;q++){const a=R()*6.283,d=6+q*1.4,x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;if(ground(x,z)<1.2||!free(x,z,1.2))continue;CARS.push({x,z,a:R()*6.28,k:'bike'});break}}}
 function flat(x,z,r){const i0=Math.floor((x-r-8+HALF)/CELL),i1=Math.ceil((x+r+8+HALF)/CELL),j0=Math.floor((z-r-8+HALF)/CELL),j1=Math.ceil((z+r+8+HALF)/CELL),y=ground(x,z);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*CELL-HALF-x,j*CELL-HALF-z);const k=j*(N+1)+i;H[k]=lerp(H[k],y,1-ss(r,r+8,d))}}
 export function roadD(x,z){if(!RP)RP=ROADS.flatMap(r=>curve(r,4));let m=1e9;for(const p of RP){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<m)m=d}return Math.sqrt(m)}
 const inP=(x,z,m)=>PLACES.some(p=>!p.out&&Math.hypot(x-p.x,z-p.z)<p.r+m-(p.n=='North Quarry'?16:0));

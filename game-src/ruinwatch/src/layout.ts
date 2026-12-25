@@ -17,7 +17,7 @@ addEventListener('resize',()=>S&&!document.body.classList.contains('laying')&&ap
 // ---------- moving the buttons ----------
 const four:Lay={fire:{x:.80,y:.74,s:1.25,o:1},fire2:{x:.10,y:.20,s:1.25,o:.9},aim:{x:.64,y:.13,s:1.15,o:.95},jump:{x:.945,y:.62,s:1.1,o:.9},crouch:{x:.93,y:.86,s:1.15,o:.9},reload:{x:.69,y:.90,s:1,o:.9},heal:{x:.69,y:.74,s:1,o:.85},frag:{x:.80,y:.52,s:1,o:.85},smoke:{x:.72,y:.58,s:1,o:.85},wall:{x:.90,y:.42,s:1.2,o:.95}};
 export function edit(done:()=>void){const body=document.body,hud=$('hud'),keep=JSON.stringify(get());const L:Lay=JSON.parse(keep);let cur='fire',drag=-1,dx=0,dy=0;const was={h:hud.hidden,t:body.classList.contains('touch'),loot:$('loot').hidden,take:$('take').hidden,lh:$('lootl').innerHTML,tt:$('takt').textContent,mode:body.dataset.mode};
-  body.classList.add('laying','touch');delete body.dataset.mode;hud.hidden=false;$('loot').hidden=$('take').hidden=false;$('lootl').innerHTML='<button><i></i><span>Rifle</span></button><button><i></i><span>Bandage</span></button>';$('takt').textContent='Drive the jeep';icons();apply(L);
+  body.classList.add('laying','touch');delete body.dataset.mode;hud.hidden=false;$('loot').hidden=$('take').hidden=false;$('lootl').innerHTML='<button><i></i><span>Rifle</span></button><button><i></i><span>Bandage</span></button>';$('takt').textContent='Drive the motorbike';icons();apply(L);
   const W=()=>innerWidth,H=()=>innerHeight;
   const here=(id:string):Spot=>{if(L[id])return L[id];const r=el(id).getBoundingClientRect();return{x:(r.left+r.width/2)/W(),y:(r.top+r.height/2)/H(),s:1,o:+getComputedStyle(el(id)).opacity||1}};
   const p=$('lay'),sz=$('laz') as HTMLInputElement,op=$('lao') as HTMLInputElement;p.hidden=false;

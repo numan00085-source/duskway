@@ -90,7 +90,7 @@ export class Soldier{
   // what the soldier is doing, set by the game
   speed=0;dir=0;crouch=0;air=0;pitch=0;aim=0;fall=0;chute=0;swim=0;sit=0;reload=0;recoil=0;throwT=0;heal=0;dive=0;bank=0;turnV=0;hurt=0;hurtX=0;land=0;
   /** which move is being shown, how long it has run and how far it has taken over the body */
-  em=0;emT=0;emW=0;wheel=true;
+  em=0;emT=0;emW=0;wheel=true;ride=0;
   sy=0;ph=0;t=Math.random()*9;hy=0;c=0;ai=0;arm=0;near=true;rag:any=null;gl=[0,0];gd=0;sprint=0;floor:((x:number,z:number,y:number)=>number)|null=null;swX=0;swY=0;
   constructor(look?:any){
     const L=lib,R=new THREE.Group();R.position.set(...(L.root.t as [number,number,number]));R.quaternion.set(...(L.root.q as [number,number,number,number]));R.scale.set(...(L.root.s as [number,number,number]));this.holder=R;R.parent=this.g;
@@ -163,7 +163,9 @@ export class Soldier{
         ft.parent.getWorldQuaternion(q3);ft.quaternion.copy(q3.invert().multiply(fq));ft.updateWorldMatrix(false,false);if(sp<.4&&i&&this.c>.05)this.turn(ft,X,-.5*this.c);if(this.land>.01){}});
     }else if(this.c>.01){shift(0,-this.c*.36,0);['Left','Right'].forEach((s,i)=>{this.turn(this.b(s+'UpLeg'),X,(.95+(i?-.2:.2))*this.c);this.turn(this.b(s+'Leg'),X,-1.75*this.c)})}
     if(this.air>.01){const u=this.air;['Left','Right'].forEach((s,i)=>{this.turn(this.b(s+'UpLeg'),X,(i?.95:.35)*u);this.turn(this.b(s+'Leg'),X,-(i?1.25:.75)*u);this.turn(this.b(s+'Foot'),X,-.35*u)})}
-    if(this.sit>.01){['Left','Right'].forEach((s,i)=>{this.turn(this.b(s+'UpLeg'),X,1.45*this.sit);this.turn(this.b(s+'Leg'),X,-1.25*this.sit)});for(const s of['Left','Right'])this.ik(s+'Arm',s+'ForeArm',s+'Hand',this.wheel?toW(s=='Left'?-.17:.17,1.28,-.62):toW(s=='Left'?-.16:.16,1.16,-.44),dW(s=='Left'?-1:1,-.7,0),undefined,1);['Left','Right'].forEach(s=>this.curl(s,1.1))}
+    if(this.sit>.01&&this.ride){// astride a motorbike: leaned to the bars, knees by the tank, boots on the pegs
+      const dr=this.wheel;this.turn(H,X,(dr?-.30:-.08)*this.sit);H.updateMatrixWorld(true);['Left','Right'].forEach((s,i)=>{const k=i?1:-1;this.ik(s+'UpLeg',s+'Leg',s+'Foot',toW(k*.215,.385,dr?-.10:.02),dW(k*.42,.35,-1),undefined,this.sit);this.ik(s+'Arm',s+'ForeArm',s+'Hand',dr?toW(k*.335,1.075,-.47):toW(k*.17,1.02,-.30),dW(k*1,-.35,.25),undefined,1);this.curl(s,1.25)})}
+    else if(this.sit>.01){['Left','Right'].forEach((s,i)=>{this.turn(this.b(s+'UpLeg'),X,1.45*this.sit);this.turn(this.b(s+'Leg'),X,-1.25*this.sit)});for(const s of['Left','Right'])this.ik(s+'Arm',s+'ForeArm',s+'Hand',this.wheel?toW(s=='Left'?-.17:.17,1.28,-.62):toW(s=='Left'?-.16:.16,1.16,-.44),dW(s=='Left'?-1:1,-.7,0),undefined,1);['Left','Right'].forEach(s=>this.curl(s,1.1))}
     // spine: undo the hip turn, lean into the run, share the look up or down
     const lean=(.25*this.sprint+.10*wr)*(1-this.ai*.8)*(fw>.3?1:0),pit=this.pitch*(this.hold?.9:.4);const br=Math.sin(this.t*1.9)*.008;
     ['Spine','Spine1','Spine2'].forEach(n=>{const s=this.b(n);s.updateWorldMatrix(true,false);this.turn(s,Y,(this.hy+this.sy*1.75)/3);this.turn(s,X,(pit+this.c*.33-lean+br+this.recoil*.045*(this.ai+.3)-this.hurt*.22)/3);if(this.hurt>.01)this.turn(s,Zx,this.hurtX*this.hurt*.16)});
