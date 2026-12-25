@@ -78,7 +78,7 @@ export function terrain(size=2048){
       precision highp sampler2DArray;uniform sampler2DArray sc,sn;uniform sampler2D ct,nz;uniform vec2 lk;varying vec3 vW;varying vec3 vNw;vec4 wN;vec2 gU;${tnFn}${skyFn}`)
       .replace('#include <map_fragment>',`vec4 k=texture2D(ct,vW.xz/1200.+.5);vec4 za=texture2D(nz,vW.xz*.0065+.3),zb=texture2D(nz,vW.xz*.043);vec4 zc=texture2D(nz,vW.xz*.171+.61);float n1=.72+.36*zb.g,n2=.08+.27*zb.r,n3=.06+.13*za.b;float fn=(zc.r-.5)*.9;
         float sl=1.-normalize(vNw).y+fn*.045;float nz=(n2-.25)*1.1+fn*.16;
-        float w[7];w[0]=.42;w[1]=clamp(k.g*1.25+smoothstep(.125,.080,n3)*.50,0.,1.)+nz*.30;w[2]=smoothstep(.10,.30,sl+nz*.12)*1.7;w[3]=smoothstep(3.4,1.6,vW.y+nz*1.6+lk.y*1.7*(1.-smoothstep(360.,460.,length(vW.xz))))*1.5*(1.-k.b);w[4]=k.r*2.2+nz*.25*k.r;w[5]=k.b*1.5+nz*.3*k.b;w[6]=k.a*.95+nz*1.1*k.a-k.r-k.b*.6;
+        float w[7];w[0]=.42;w[1]=clamp(k.g*1.25+smoothstep(.125,.080,n3)*.50,0.,1.)+nz*.30;w[2]=smoothstep(.10,.30,sl+nz*.12)*1.7;w[3]=smoothstep(3.4,1.6,vW.y+nz*1.6+lk.y*1.7*(1.-smoothstep(360.,460.,length(vW.xz))))*1.5*(1.-k.b);w[4]=k.r*2.2+nz*.25*k.r;{float br=smoothstep(.56,.70,zb.a*.62+zc.g*.38)*k.b;w[5]=k.b*1.5+nz*.3*k.b-br*1.35;w[1]+=br*.75;}w[6]=k.a*.95+nz*1.1*k.a-k.r-k.b*.6;
         float L[7];L[0]=9.;L[1]=10.;L[2]=11.;L[3]=12.;L[4]=3.;L[5]=0.;L[6]=8.;
         int a=0,b=1;if(w[1]>w[0]){a=1;b=0;}for(int i=2;i<7;i++){if(w[i]>w[a]){b=a;a=i;}else if(w[i]>w[b])b=i;}
         float Sa=L[a]==11.?.17:L[a]==3.?.41:.31,Sb=L[b]==11.?.17:L[b]==3.?.41:.31;gU=vW.xz;
@@ -91,6 +91,8 @@ export function terrain(size=2048){
         cc*=.74+.62*n1;float dry=smoothstep(.115,.17,n3)*(1.-.62*lk.y);if(a==0||b==0){float gq=(a==0?bl:1.-bl);cc=mix(cc,cc*vec3(1.24,1.08,.78),dry*.7*gq);cc=mix(cc,cc*vec3(.80,.98,.72),smoothstep(.55,.80,za.g)*.6*gq);cc=mix(cc,cc*vec3(.86,1.20,.62),lk.y*gq*(.5+.5*za.g));}
         ${LO?'float nd=0.;if(false){':'float nd=1.-smoothstep(3.,16.,vd);if(nd>.01){'}vec4 dt=texture(sn,vec3(vW.xz*1.73+.2,a==4?3.:a==5?0.:10.));wN.xy+=(dt.xy-.5)*.55*nd;cc*=1.+(dt.x+dt.y-1.)*.35*nd;}
         {float q=(a==4?bl:b==4?1.-bl:0.);wN.xy=mix(wN.xy,vec2(.5),q*(.35+.45*smoothstep(3.,22.,vd)));}
+        if(k.b>.02&&(a==1||b==1)){float q=(a==1?bl:1.-bl)*min(1.,k.b*1.6);float g=dot(cc,vec3(.4,.4,.2));cc=mix(cc,g*vec3(.86,.78,.66),q*.8);}
+        {float q=(a==5?bl:b==5?1.-bl:0.);if(q>.01){float oil=smoothstep(.60,.76,zb.r)*.45+smoothstep(.66,.80,zc.a)*.28;cc*=mix(vec3(1.),vec3(.96,.95,.92)*(1.-oil)*(.80+.40*za.b),q);cc=mix(cc,vec3(dot(cc,vec3(.33)))*vec3(1.05,1.,.90),q*.35);}}
         if(a==0)cc*=mix(vec3(1.),vec3(.76,.86,.62),bl);else if(b==0)cc*=mix(vec3(.76,.86,.62),vec3(1.),bl);diffuseColor.rgb=cc;`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=wN.b;')
       .replace('#include <normal_fragment_maps>','normal=tnApply(normal,-vViewPosition,gU,normalize(vec3(wN.xy*2.-1.,.80)),1.);').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=skyL(inverseTransformDirection(normal,viewMatrix))*diffuseColor.rgb;')};
