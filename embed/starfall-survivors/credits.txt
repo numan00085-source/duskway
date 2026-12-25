@@ -1,0 +1,4 @@
+STARFALL SURVIVORS - credits
+A game by Duskway. Creatures, crystals, land and effects are our own work.
+Hero: body and clothes made with MakeHuman assets (CC0).
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.
