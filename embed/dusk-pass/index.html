@@ -74,6 +74,7 @@ select{width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,.0
 #rotate b{font-size:22px}#rotate span{opacity:.7;font-size:14px}
 #rotate .ph{width:58px;height:96px;border:4px solid #f0b062;border-radius:12px;animation:rot 2.2s ease-in-out infinite;margin-bottom:10px;box-shadow:0 0 30px rgba(240,176,98,.3)}
 @keyframes rot{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (max-width:800px){body.touch #posBox,body.touch #deltaBox{left:max(14px,env(safe-area-inset-left));top:92px;transform:none;padding:3px 14px;display:flex;align-items:center;gap:8px}body.touch #posBox.hidden,body.touch #deltaBox.hidden{display:none}body.touch #posNum,body.touch #deltaNum{font-size:18px}}@media (max-width:670px){body.touch #mapWrap{display:none}}
 @media (orientation:portrait){body.touch #rotate{display:flex}}
 body.touch #t_steerL{left:max(18px,env(safe-area-inset-left));bottom:26px;width:96px;height:96px;font-size:34px}
 body.touch #t_steerR{left:calc(max(18px,env(safe-area-inset-left)) + 110px);bottom:26px;width:96px;height:96px;font-size:34px}
@@ -119,4 +120,4 @@ body.touch .tb{backdrop-filter:blur(3px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
 <div id="result" class="panel hidden"><div class="card"><h2 id="rTitle">Finish</h2><div class="big" id="rTime">0:00.000</div><div id="rBest" style="color:var(--mut);margin-bottom:12px"></div><div id="rSplits"></div><div id="rDamage" style="color:var(--mut);margin-top:10px;font-size:12px"></div><div class="row"><button class="btn pri hidden" id="roamBtn" style="font-size:15px">Roam the arena</button><button class="btn pri" id="again" style="font-size:15px">Drive again</button><button class="btn" id="rMenu">Menu</button></div></div></div>
 <div id="loading"><h1>DUSK<em>PASS</em></h1><p>Preparing the light…</p><div id="lb"><div id="loadBar"></div></div><div id="loadPct">0%</div></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')</script>
-<script src="game.js?v=22"></script><script src="music.js?v=1"></script></body></html>
+<script src="game.js?v=04893a91"></script><script src="music.js?v=1"></script></body></html>

@@ -1,0 +1,3 @@
+#!/bin/bash
+# game.src.js is the readable copy of the first bundle; patch.py adds cars.js and nature.js
+cd "$(dirname "$0")" && python3 patch.py && O=../../embed/dusk-pass && /home/claude/tdnm/.bin/esbuild game.patched.js --minify --outfile=$O/game.js --allow-overwrite --log-level=error && cp ../../embed/night-highway/{car.bin,car_t.bin,car_ao.webp} $O/ && V=$(sha1sum $O/game.js | cut -c1-8) && sed -i -E "s/game\.js(\?v=[0-9a-f]+)?\"/game.js?v=$V\"/" $O/index.html && sed 's/NIGHT HIGHWAY/DUSK PASS/;s/The road, sky.*own work\./The roads, towns, trees, sky and people are our own work./' ../../embed/night-highway/credits.txt > $O/credits.txt && rm game.patched.js && du -sh $O

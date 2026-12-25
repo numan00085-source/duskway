@@ -576,7 +576,7 @@
  {
   "slug": "dusk-pass",
   "title": "Dusk Pass",
-  "short": "Drive a 7 km sunset mountain road in 6 original cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
+  "short": "Drive a 7 km sunset mountain road in 6 cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
   "tagline": "6 cars, 5 stages, online duo race",
   "category": "car",
   "badges": [
@@ -621,7 +621,7 @@
   "faq": [
    [
     "Which cars are in the game?",
-    "Six original cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
+    "Six cars: Valkor Stratos R, Kuroha GT-9, Aurelia Veloce S, Sovereign M-8, the electric Solstice E-X and the off-road Valiant Terra. None are real brands."
    ],
    [
     "Is it free?",
@@ -639,7 +639,7 @@
   "thumb": "assets/games/dusk-pass-thumb.jpg",
   "hero": "assets/games/dusk-pass-hero.jpg",
   "embed": "embed/dusk-pass/index.html",
-  "credits": "Created by Duskway.",
+  "credits": "Created by Duskway. Car shape: \"Car Concept\" by Eric Chadwick (CC BY 4.0), changed.",
   "orient": "landscape"
  },
  {
