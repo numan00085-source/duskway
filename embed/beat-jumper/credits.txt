@@ -1,0 +1,3 @@
+BEAT JUMPER - credits
+A game by Duskway. City, road, cubes, light and music are our own work.
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.

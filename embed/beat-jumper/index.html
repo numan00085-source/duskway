@@ -58,7 +58,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #boot .chc img{height:150px;width:auto;border-radius:16px;display:block;border:3px solid #fff8}#boot .chn{font-family:'Lilita',sans-serif;font-weight:400;letter-spacing:.08em;font-size:24px;max-width:150px;text-align:left;line-height:1.05;color:#ffe070;-webkit-text-stroke:5px #3a1004;paint-order:stroke fill;text-shadow:0 4px 0 #3a1004}
 body.banner .go,body.banner .trk,body.banner .how,body.banner #mute{display:none}body.banner #ovS{background:none;padding-top:2vh}body.banner #ovS .logo{font-size:.62em}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="v" style="position:fixed;inset:0;width:100%;height:100%"></canvas><canvas id="c"></canvas>
 <button id="mute" aria-label="Sound"></button>
 <div class="ov" id="ovS"><div class="logo"><span class="sp" style="left:-5%;top:-4%" data-i="spark"></span><span class="sp" style="right:-3%;top:40%;animation-delay:.6s" data-i="spark"></span><span class="a"><span class="o">Beat</span><span class="f">Beat</span></span><span class="b"><span class="o">Jumper</span><span class="f">Jumper</span></span></div>
 <div class="trk" id="trk"></div><button class="go" id="bGo">Click to start!</button><div class="how">Tap, click or press Space to jump. Jump to the beat and land on the blocks. Hold to keep jumping.</div></div>
@@ -67,6 +67,7 @@ body.banner .go,body.banner .trk,body.banner .how,body.banner #mute{display:none
 <div class="chc"><img src="char.jpg" alt=""><div class="chn">Your runner<br>is ready!</div></div>
 <div class="bar"><div id="bF"></div></div><div id="bL">LOADING 0%</div><div id="tip"></div></div>
 <script src="dwicons.js"></script>
+<script src="scene.js?v=c3ae8d5d"></script>
 <script>
 (function(){
 'use strict';
@@ -180,18 +181,9 @@ var mb=$('mute');mb.innerHTML=DWI(muted?'mute':'spk','22px');
 mb.addEventListener('click',function(e){e.stopPropagation();initAudio();muted=!muted;lss('bj_mute',muted?1:0);mb.innerHTML=DWI(muted?'mute':'spk','22px');if(mst)mst.gain.value=muted?0:.9});
 /* ===== canvas / rendering ===== */
 var cv=$('c'),ctx=cv.getContext('2d'),W=0,H=0,DPR=1,B=60,GY=0,PX=0;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;B=Math.min(H/9.3,W/13);GY=Math.round(H*.74);PX=W*.26;buildBG()}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;B=Math.min(H/9.3,W/13);GY=Math.round(H*.74);PX=W*.26;if(V3)V3.fit()}
 function mkc(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
-var bgL=[];
-function buildBG(){var T=TR[tk];bgL=[];
- for(var l=0;l<3;l++){var w=Math.ceil(W*1.2)+400,hh=Math.round(H*.8),c=mkc(w,hh),x=c.getContext('2d'),r=rngf(T.seed*7+l);
-  var col=l===0?T.col[0]:l===1?T.col[1]:'#ffffff';x.globalAlpha=.1+l*.07;
-  for(var i=0;i<(l===0?9:l===1?14:22);i++){var bx=r()*w,bw=(l===0?150:l===1?90:50)*(.6+r()*.9),bh=hh*(l===0?.55:l===1?.38:.22)*(.5+r()*.8);
-   var g=x.createLinearGradient(0,hh-bh,0,hh);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(bx,hh-bh,bw,bh);
-   x.globalAlpha=(.12+l*.08);x.fillStyle=col;for(var wy=hh-bh+10;wy<hh-10;wy+=18)for(var wx=bx+8;wx<bx+bw-8;wx+=16)if(r()<.3)x.fillRect(wx,wy,6,8);x.globalAlpha=.1+l*.07}
-  bgL.push(c)}
- stars=[];var r2=rngf(5);for(var s=0;s<80;s++)stars.push({x:r2()*W,y:r2()*H*.6,r:.6+r2()*1.6,p:r2()*TAU})}
-var stars=[];
+var V3=null;
 var pt=[];
 function emit(x,y,n,col,sp,life,sz){for(var i=0;i<n;i++){var a=Math.random()*TAU,s=Math.random()*sp;pt.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-sp*.3,l:life*(.5+Math.random()*.7),m:life,c:col,s:sz*(.5+Math.random())})}}
 var S={st:'title',att:1,prog:0,t:0,pulse:0,shake:0,rot:0,pst:null,jh:false,lastBeat:-1,trail:0,cl:0,win:false};
@@ -200,49 +192,10 @@ function newRun(){P={x:0,y:0,vy:0,gr:true,dead:false};S.t=0;S.rot=0;S.win=false;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function sx(wx){return PX+(wx-P.x)*B}
 function syf(wy){return GY-wy*B}
-function drawPlayer(){var px=PX,py=syf(P.y),s=B*.82;ctx.save();ctx.translate(px,py-s/2);ctx.rotate(S.rot);
- var T=TR[tk];var g=ctx.createLinearGradient(-s/2,-s/2,s/2,s/2);g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#ffb02a');
- ctx.shadowColor=T.col[0];ctx.shadowBlur=22;ctx.fillStyle=g;rr(-s/2,-s/2,s,s,s*.14);ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=Math.max(2,s*.07);ctx.strokeStyle='#1a0a40';ctx.stroke();
- // cap
- ctx.fillStyle='#16121e';ctx.beginPath();ctx.moveTo(-s/2,-s*.12);ctx.lineTo(-s/2,-s*.5);ctx.lineTo(s/2,-s*.5);ctx.lineTo(s/2,-s*.12);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#ff7a1a';rr(s*.1,-s*.2,s*.62,s*.13,s*.05);ctx.fill();
- // eyes
- ctx.fillStyle='#1a0a40';ctx.fillRect(-s*.2,s*.0,s*.13,s*.2);ctx.fillRect(s*.12,s*.0,s*.13,s*.2);ctx.fillStyle='#fff';ctx.fillRect(-s*.17,s*.02,s*.05,s*.07);ctx.fillRect(s*.15,s*.02,s*.05,s*.07);
- ctx.strokeStyle='#1a0a40';ctx.lineWidth=s*.06;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,s*.2,s*.14,.15*Math.PI,.85*Math.PI);ctx.stroke();
- ctx.restore()}
-function drawSpike(x,y){var T=TR[tk],w=B*.92,h=B*.86;ctx.save();ctx.translate(x+B*.5,y);ctx.shadowColor='#ff3a5a';ctx.shadowBlur=14;var g=ctx.createLinearGradient(0,-h,0,0);g.addColorStop(0,'#ffe0e8');g.addColorStop(.5,'#ff3a5a');g.addColorStop(1,'#8a0a30');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-w/2,0);ctx.lineTo(0,-h);ctx.lineTo(w/2,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#2a0418';ctx.lineWidth=Math.max(2,B*.06);ctx.stroke();ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.moveTo(-w*.1,-h*.55);ctx.lineTo(0,-h*.9);ctx.lineTo(w*.04,-h*.55);ctx.closePath();ctx.fill();ctx.restore()}
-function drawBlock(o){var T=TR[tk],x=sx(o.x),w=o.w*B,h=o.h*B,y=GY-h;ctx.save();var g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,T.col[1]+'ee');g.addColorStop(1,'#10082acc');ctx.fillStyle=g;ctx.shadowColor=T.col[1];ctx.shadowBlur=16;ctx.fillRect(x,y,w,h);ctx.shadowBlur=0;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=Math.max(2,B*.06);ctx.strokeRect(x+1,y+1,w-2,h-2);ctx.strokeStyle='#ffffff30';ctx.lineWidth=1.5;for(var i=1;i<o.w;i++){ctx.beginPath();ctx.moveTo(x+i*B,y);ctx.lineTo(x+i*B,y+h);ctx.stroke()}for(var j=1;j<o.h;j++){ctx.beginPath();ctx.moveTo(x,y+j*B);ctx.lineTo(x+w,y+j*B);ctx.stroke()}
- ctx.fillStyle='#fff';ctx.fillRect(x,y,w,Math.max(3,B*.08));ctx.fillStyle='#ffffff22';for(var k=0;k<o.w;k++)for(var m=0;m<o.h;m++){ctx.fillRect(x+k*B+B*.3,y+m*B+B*.3,B*.4,B*.4)}ctx.restore()}
-function drawPad(o){var x=sx(o.x),y=GY;ctx.save();ctx.shadowColor='#ffe23a';ctx.shadowBlur=20;var g=ctx.createLinearGradient(0,y-B*.25,0,y);g.addColorStop(0,'#fff6a0');g.addColorStop(1,'#ffb000');ctx.fillStyle=g;rr(x+B*.08,y-B*.22,B*.84,B*.22,B*.1);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#5a3a00';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
-var lastR=0;
-function render(){var T=TR[tk];ctx.setTransform(DPR,0,0,DPR,0,0);
- var pul=S.pulse;
- var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // beat glow
- var rg=ctx.createRadialGradient(W*.5,GY,10,W*.5,GY,Math.max(W,H)*.8);rg.addColorStop(0,T.col[0]+Math.floor(30+pul*70).toString(16).padStart(2,'0'));rg.addColorStop(1,'#0000');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
- var tm=performance.now()/1000;stars.forEach(function(s){ctx.globalAlpha=.4+.4*Math.sin(tm*2+s.p);ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.r,s.r)});ctx.globalAlpha=1;
- // sun / moon
- var sg=ctx.createRadialGradient(W*.72,GY-H*.34,6,W*.72,GY-H*.34,B*(2.2+pul*.4));sg.addColorStop(0,'#fff');sg.addColorStop(.35,T.col[1]);sg.addColorStop(1,'#0000');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(W*.72,GY-H*.34,B*3,0,TAU);ctx.fill();
- var cx=P?P.x:0;
- for(var l=0;l<3;l++){var c=bgL[l],sp=[.1,.2,.35][l]*B,off=-((cx*sp)%(c.width-W-1));ctx.drawImage(c,off,GY-c.height+4)}
- // ground
- var gg=ctx.createLinearGradient(0,GY,0,H);gg.addColorStop(0,'#1a0a40');gg.addColorStop(1,'#05020e');
- // draw ground with gaps
- ctx.fillStyle=gg;var segs=[],gx=cx-PX/B-1,ex=cx+(W-PX)/B+1;
- var gaps=LV.O.filter(function(o){return o.t==='g'&&o.x+o.w>gx&&o.x<ex}).sort(function(a,b){return a.x-b.x}),cur=gx;
- gaps.forEach(function(o){if(o.x>cur)segs.push([cur,o.x]);cur=o.x+o.w});segs.push([cur,ex]);
- segs.forEach(function(s){var a=sx(s[0]),b=sx(s[1]);ctx.fillStyle=gg;ctx.fillRect(a,GY,b-a,H-GY);ctx.save();ctx.shadowColor=T.gr;ctx.shadowBlur=18+pul*20;ctx.fillStyle=T.gr;ctx.fillRect(a,GY-2,b-a,5);ctx.restore();
-  ctx.save();ctx.beginPath();ctx.rect(a,GY,b-a,H-GY);ctx.clip();ctx.strokeStyle=T.gr+'33';ctx.lineWidth=1.5;var o2=-((cx*B)%B);for(var x=o2;x<W;x+=B){ctx.beginPath();ctx.moveTo(x,GY);ctx.lineTo(x,H);ctx.stroke()}for(var y=GY+B*.5;y<H;y+=B*.5){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore()});
- // gap glow
- gaps.forEach(function(o){var a=sx(o.x),b=sx(o.x+o.w);var pg=ctx.createLinearGradient(0,GY,0,H);pg.addColorStop(0,T.gr+'66');pg.addColorStop(1,'#0000');ctx.fillStyle=pg;ctx.fillRect(a,GY,b-a,H-GY)});
- // objects
- for(var i=0;i<LV.O.length;i++){var o=LV.O[i];if(o.x+(o.w||1)<cx-PX/B-2)continue;if(o.x>cx+(W-PX)/B+2)break;
-  if(o.t==='s')drawSpike(sx(o.x),GY-o.b*B);else if(o.t==='b')drawBlock(o);else if(o.t==='p')drawPad(o)}
- // finish line
- var fx=sx(LV.len);if(fx<W+50){ctx.fillStyle='#ffffffcc';for(var q=0;q<20;q++){ctx.fillStyle=q%2?'#fff':'#111';ctx.fillRect(fx,GY-q*B*.5-B*.5,B*.5,B*.5);ctx.fillStyle=q%2?'#111':'#fff';ctx.fillRect(fx+B*.5,GY-q*B*.5-B*.5,B*.5,B*.5)}}
- // particles
- pt.forEach(function(p){var a=Math.max(0,p.l/p.m);ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});ctx.globalAlpha=1;
- if(P&&!P.dead)drawPlayer();
+/* the picture is 3D (scene.js); the progress bar is drawn on top */
+var lastD=0;
+function render(){var T=TR[tk];ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);if(!V3)return;
+ V3.draw({T:T,pul:S.pulse,time:performance.now()/1000,B:B,GY:GY,PX:PX,x:P?P.x:0,y:P?P.y:0,rot:S.rot,show:!!(P&&!P.dead),gap:!!(P&&inGap(LV.O,P.x)),O:LV.O,len:LV.len,pt:pt,shake:S.shake});var nw=performance.now();if(lastD)V3.tune(Math.min(.2,(nw-lastD)/1000));lastD=nw;
  // HUD
  if(S.st==='play'||S.st==='end'){var bw=Math.min(W*.6,520),bx=(W-bw)/2,by=18,pr=P?clamp(P.x/LV.len,0,1):0;ctx.fillStyle='#0008';rr(bx,by,bw,16,8);ctx.fill();var pg2=ctx.createLinearGradient(bx,0,bx+bw,0);pg2.addColorStop(0,T.col[0]);pg2.addColorStop(1,T.col[1]);ctx.fillStyle=pg2;rr(bx,by,Math.max(16,bw*pr),16,8);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;rr(bx,by,bw,16,8);ctx.stroke();
   ctx.font='28px Lilita, Trebuchet MS';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#1a0a40';ctx.fillStyle='#fff';var tx=Math.floor(pr*100)+'%';ctx.strokeText(tx,W/2,by+48);ctx.fillText(tx,W/2,by+48);
@@ -299,14 +252,15 @@ addEventListener('pointerup',function(){ptrDown=false});addEventListener('pointe
 document.addEventListener('visibilitychange',function(){if(!ac)return;if(document.hidden){ac.suspend()}else ac.resume()});
 $('bGo').addEventListener('click',function(){startRun(false)});
 $('bAg').addEventListener('click',function(e){e.stopPropagation();startRun(true)});
-$('bMn').addEventListener('click',function(e){e.stopPropagation();S.st='title';S.dm=null;$('ovEnd').classList.remove('on');$('ovS').classList.add('on');setPhys();LV=genLevel(TR[tk]);buildBG()});
+$('bMn').addEventListener('click',function(e){e.stopPropagation();S.st='title';S.dm=null;$('ovEnd').classList.remove('on');$('ovS').classList.add('on');setPhys();LV=genLevel(TR[tk])});
 function buildTracks(){var h='';TR.forEach(function(T,i){h+='<button class="tk'+(i===tk?' sel':'')+'" data-i="'+i+'" style="background:linear-gradient(160deg,'+T.col[0]+'cc,'+T.bg[0]+')"><b>'+T.n+'</b><small>'+T.bpm+' BPM</small><i><u style="width:'+best[i]+'%"></u></i><small>BEST '+best[i]+'%</small></button>'});$('trk').innerHTML=h;
- [].forEach.call(document.querySelectorAll('.tk'),function(b){b.addEventListener('click',function(e){e.stopPropagation();tk=+b.getAttribute('data-i');lss('bj_trk',tk);S.dm=null;setPhys();LV=genLevel(TR[tk]);buildBG();buildTracks()})})}
+ [].forEach.call(document.querySelectorAll('.tk'),function(b){b.addEventListener('click',function(e){e.stopPropagation();tk=+b.getAttribute('data-i');lss('bj_trk',tk);S.dm=null;setPhys();LV=genLevel(TR[tk]);buildTracks()})})}
 /* ===== boot ===== */
 var TIPS=['Jump a moment before each spike.','Yellow pads launch you high.','Land on top of blocks, never hit their side.','Hold the button to keep jumping.','The beat helps you time every jump.','Each track gets harder.'];
 (function(){var sf=$('sf'),h='';for(var i=0;i<70;i++)h+='<i style="left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+Math.random()*3+'s;transform:scale('+(.5+Math.random()*1.2)+')"></i>';sf.innerHTML=h;var e='';for(var k=0;k<18;k++)e+='<u style="animation-delay:'+(k%6)*.09+'s;animation-duration:'+(.4+Math.random()*.5)+'s"></u>';$('eq').innerHTML=e})();
 function setP(p){$('bF').style.width=p+'%';$('bL').textContent='LOADING '+p+'%'}
 $('tip').textContent='TIP: '+TIPS[Math.floor(Math.random()*TIPS.length)];
+try{V3=BJView($('v'),{mobile:matchMedia('(pointer:coarse)').matches,seed:11})}catch(e){console.error(e);$('tip').textContent='This game needs WebGL. Please switch on graphics acceleration in your browser.'}
 function boot(){resize();setPhys();buildTracks();S.st='title';$('ovS').classList.add('on');requestAnimationFrame(tick);
  var p=0,iv=setInterval(function(){p+=FAST?25:7+Math.floor(Math.random()*9);if(p>=100){p=100;clearInterval(iv);setP(100);setTimeout(function(){$('boot').classList.add('hide')},FAST?100:450)}else setP(p)},FAST?60:170)}
 addEventListener('resize',resize);
