@@ -74,6 +74,24 @@ body{background:#121212}
 .go{background:linear-gradient(180deg,#f7c948,#c28d17);color:#201500}.go.alt{background:#3a3a3e;color:#fff}
 .ov{background:#0a0a0bdd}
 
+/* wooden board: walnut frame, maple tiles with burned-in numbers, blue ink for your own */
+body{background:#1a1310}
+#app{background:radial-gradient(90% 90% at 38% 30%,#0000 0%,#0009 100%),var(--desk,none) 0 0/760px,#2b1c13}
+#board{border:calc(var(--bw)/30) solid #4a2a16;border-image:var(--rail,none) 40 round;border-radius:6px;background:#3a2112;overflow:visible;gap:0;box-shadow:0 2px 0 #0008,0 calc(var(--bw)/40) calc(var(--bw)/16) #000c,inset 0 0 14px #000a}
+.c,.c.g{border:0;border-radius:calc(var(--bw)/110);margin:calc(var(--bw)/340);background:var(--tile,none) 0 0/600px,#e0b983;color:#1d4fa8;box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 1px #6b3d1a88,0 1px 2px #000a;font-weight:800;text-shadow:0 1px 0 #ffffff55;transition:filter .12s,box-shadow .12s}
+.c.g{color:#2b1408;font-weight:900;background-blend-mode:multiply;background-color:#d9ab70;text-shadow:0 1px 0 #ffffff70,0 -1px 0 #0005}
+.c.r3,.c.r3.c3{border:0;margin-bottom:calc(var(--bw)/95)}.c.c3{border:0;margin-right:calc(var(--bw)/95)}
+.c{background-blend-mode:multiply;background-color:#f3dcb8}.c.rel{background:var(--tile,none) 0 0/600px,#bcd3ea;background-blend-mode:multiply}.c.g.rel{background-color:#b9a98c}.c.same,.c.g.same{background:var(--tile,none) 0 0/600px,#ffc04d;background-blend-mode:multiply}
+.c.sel{background:var(--tile,none) 0 0/600px,#7fb4ff!important;background-blend-mode:multiply!important;filter:none;box-shadow:inset 0 0 0 calc(var(--bw)/170) #1d4fa8,0 0 14px #8fc0ffaa}
+.c.err{color:#b3121e!important;background:var(--tile,none) 0 0/600px,#ff9a8a!important;background-blend-mode:multiply!important}
+.n{color:#5a3416;font-weight:800;text-shadow:none}
+.pad button{background:var(--tile,none) 0 0/600px,#d9ab70;background-blend-mode:multiply;color:#2b1408;border:0;box-shadow:inset 0 1px 0 #fff8,0 4px 0 #6b3d1a,0 7px 12px #000a;text-shadow:0 1px 0 #ffffff70}
+.pad button small{color:#5a3416}.pad button:active{box-shadow:inset 0 1px 0 #fff8,0 1px 0 #6b3d1a;transform:translateY(3px)}
+.tools button{background:linear-gradient(180deg,#4a3526,#2c1d13);border:1px solid #7a5634;box-shadow:inset 0 1px 0 #ffffff22,0 3px 0 #150c07,0 6px 12px #0008;color:#f6e6cc}
+.tools button.on{background:linear-gradient(180deg,#ffd06a,#d18f1c);color:#2b1408}
+.top .seg{background:#1a100acc;border-color:#7a563466}.info span{background:#1a100acc;border-color:#7a563466}
+.card{background:linear-gradient(180deg,#4a3323,#24160d);border-color:#c9a24a}
+
 .info span{white-space:nowrap}.top .seg button{min-height:36px}
 .tools button{min-width:0;padding:0 4px}@media(max-width:420px){.tools{gap:5px}.tools button{font-size:12px;gap:4px}.tools svg{width:16px;height:16px}}
 .side #app{display:grid;grid-template-columns:var(--bw) min(300px,calc(100vw - var(--bw) - 44px));grid-template-rows:1fr auto auto auto 1fr;column-gap:18px;row-gap:9px;padding:10px}
@@ -81,6 +99,16 @@ body{background:#121212}
 .side .info{width:100%;justify-content:space-between}.side .pad{grid-column:2;grid-row:3;width:100%;grid-template-columns:repeat(5,1fr);gap:6px}.side .pad button{height:46px;font-size:21px}
 .side .tools{grid-column:2;grid-row:4;width:100%;flex-wrap:wrap}.side .tools button{flex:1 1 30%;height:42px}
 </style></head><body>
+<script>/* wood drawn once: desk, frame rail, maple tiles */(function(){var rs=document.documentElement.style,sd=11;function r(){sd=(sd*16807)%2147483647;return sd/2147483647}
+function wood(w,h,base,dark,light,n,kn){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,w,h);
+ for(var j=0;j<n;j++){var y=r()*h,a=1+r()*5,p=r()*6.28,k=r();x.strokeStyle=(k>.4?dark:light)+(.05+r()*.16).toFixed(3)+')';x.lineWidth=.5+r()*2.2;for(var o=-h;o<=h;o+=h){x.beginPath();for(var q=0;q<=w;q+=10){var yy=y+o+Math.sin(q/w*6.2832+p)*a+Math.sin(q/w*12.566+p*2)*a*.35;q?x.lineTo(q,yy):x.moveTo(q,yy)}x.stroke()}}
+ for(j=0;j<n*3;j++){x.fillStyle=dark+(.05+r()*.14).toFixed(3)+')';x.fillRect(r()*w,r()*h,4+r()*14,.8)}return c}
+function u(c){return 'url('+c.toDataURL('image/jpeg',.88)+')'}
+try{var d=wood(760,480,'#3a2618','rgba(14,6,2,','rgba(190,130,80,',260),x=d.getContext('2d');for(var i=0;i<4;i++){x.fillStyle='rgba(0,0,0,'+(r()*.22)+')';x.fillRect(0,i*120,760,120);x.fillStyle='rgba(0,0,0,.75)';x.fillRect(0,i*120,760,2.5);x.fillStyle='rgba(255,220,180,.08)';x.fillRect(0,i*120+2.5,760,1.5);var jx=100+r()*560;x.fillStyle='rgba(0,0,0,.7)';x.fillRect(jx,i*120,2,120)}
+rs.setProperty('--desk',u(d));rs.setProperty('--tile',u(wood(600,600,'#fff4e2','rgba(150,84,30,','rgba(255,255,255,',210)));
+var N=240,B=40,c=document.createElement('canvas');c.width=c.height=N;x=c.getContext('2d');var w=wood(N,B,'#6b3d1f','rgba(28,10,3,','rgba(230,170,110,',60);
+for(i=0;i<4;i++){x.save();x.translate(N/2,N/2);x.rotate(i*Math.PI/2);x.translate(-N/2,-N/2);x.beginPath();x.moveTo(0,0);x.lineTo(N,0);x.lineTo(N-B,B);x.lineTo(B,B);x.closePath();x.clip();x.drawImage(w,0,0);var g=x.createLinearGradient(0,0,0,B);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.25,'rgba(255,220,170,.18)');g.addColorStop(.6,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.65)');x.fillStyle=g;x.fillRect(0,0,N,B);x.restore()}
+rs.setProperty('--rail','url('+c.toDataURL()+')')}catch(e){}})()</script>
 <div id="app">
 <div class="top"><div class="seg" id="diff"><button data-d="easy">Easy</button><button data-d="medium" class="on">Medium</button><button data-d="hard">Hard</button></div>
 <div class="info"><span id="mist">Mistakes <b>0/3</b></span><span id="tm"><b>0:00</b></span></div></div>
