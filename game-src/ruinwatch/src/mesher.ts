@@ -59,6 +59,10 @@ export function worldMaterial(fade=0,dark=false){
         vec4 zn=texture2D(nz,vec2(vWp.x*.021+vWp.z*.016,vWp.y*.011+vWp.z*.006-vWp.x*.004));float mac=.72+.36*zn.g,gr=.08+.27*zn.r;
         ${ALT?`{// a second reading, turned and shifted, breaks up the repeat of flaked and stained walls
           vec2 t2=vT*.731+vec2(.37,.61);float q=smoothstep(.40,.60,zn.b);vec4 w2=texture(sc,vec3(t2,L)),n2=texture(sn,vec3(t2,L));float on=step(.5,L)*step(L,1.5)*q;wc=mix(wc,w2,on);wN=mix(wN,n2,on);}`:''}
+        if(L==4.){// rust comes in runs and patches of its own size: elsewhere the sheet is read from its clean ribs
+          vec2 u4=vec2(.40+mod(vT.x-.40,.1666667),vT.y*.73+.21);vec2 gx=dFdx(vT),gy=dFdy(vT);vec4 c4=textureGrad(sc,vec3(u4,4.),gx,gy),n4=textureGrad(sn,vec3(u4,4.),gx,gy);
+          float al=vWp.x+vWp.z;vec4 a4=texture2D(nz,vec2(al*.043,vWp.y*.017+.3)),b4=texture2D(nz,vec2(al*.0113+.5,vWp.y*.006));float low=smoothstep(1.7,.0,vH)*.22;
+          float kp=smoothstep(.50,.60,a4.b*.62+b4.r*.42+low-.03);wc=mix(c4,wc,kp);wN=mix(n4,wN,kp);wc.rgb*=.90+.22*a4.g;wc.rgb=mix(wc.rgb,wc.rgb*vec3(.80,.66,.52),smoothstep(.50,.72,texture2D(nz,vec2(al*.31,vWp.y*.02)).r)*.45);}
         diffuseColor.rgb=wc.rgb*(vTi.rgb*1.275)*(.72+.75*gr)*(.8+.22*mac);
         ${LO?'float nd=0.;if(false){':'float nd=1.-smoothstep(4.,17.,vd);if(nd>.01){'}vec4 dt=texture(sn,vec3(vT*5.3+.37,L==13.||L==4.?13.:0.));wN.xy+=(dt.xy-.5)*.5*nd;diffuseColor.rgb*=1.+(dt.x+dt.y-1.)*.4*nd;}
         // splashed dirt and damp low on the walls

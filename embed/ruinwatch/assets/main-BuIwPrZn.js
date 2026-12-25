@@ -3725,6 +3725,10 @@ precision highp sampler2DArray;uniform sampler2DArray sc,sn;uniform sampler2D nz
         vec4 zn=texture2D(nz,vec2(vWp.x*.021+vWp.z*.016,vWp.y*.011+vWp.z*.006-vWp.x*.004));float mac=.72+.36*zn.g,gr=.08+.27*zn.r;
         ${Ca?`{// a second reading, turned and shifted, breaks up the repeat of flaked and stained walls
           vec2 t2=vT*.731+vec2(.37,.61);float q=smoothstep(.40,.60,zn.b);vec4 w2=texture(sc,vec3(t2,L)),n2=texture(sn,vec3(t2,L));float on=step(.5,L)*step(L,1.5)*q;wc=mix(wc,w2,on);wN=mix(wN,n2,on);}`:""}
+        if(L==4.){// rust comes in runs and patches of its own size: elsewhere the sheet is read from its clean ribs
+          vec2 u4=vec2(.40+mod(vT.x-.40,.1666667),vT.y*.73+.21);vec2 gx=dFdx(vT),gy=dFdy(vT);vec4 c4=textureGrad(sc,vec3(u4,4.),gx,gy),n4=textureGrad(sn,vec3(u4,4.),gx,gy);
+          float al=vWp.x+vWp.z;vec4 a4=texture2D(nz,vec2(al*.043,vWp.y*.017+.3)),b4=texture2D(nz,vec2(al*.0113+.5,vWp.y*.006));float low=smoothstep(1.7,.0,vH)*.22;
+          float kp=smoothstep(.50,.60,a4.b*.62+b4.r*.42+low-.03);wc=mix(c4,wc,kp);wN=mix(n4,wN,kp);wc.rgb*=.90+.22*a4.g;wc.rgb=mix(wc.rgb,wc.rgb*vec3(.80,.66,.52),smoothstep(.50,.72,texture2D(nz,vec2(al*.31,vWp.y*.02)).r)*.45);}
         diffuseColor.rgb=wc.rgb*(vTi.rgb*1.275)*(.72+.75*gr)*(.8+.22*mac);
         ${da?"float nd=0.;if(false){":"float nd=1.-smoothstep(4.,17.,vd);if(nd>.01){"}vec4 dt=texture(sn,vec3(vT*5.3+.37,L==13.||L==4.?13.:0.));wN.xy+=(dt.xy-.5)*.5*nd;diffuseColor.rgb*=1.+(dt.x+dt.y-1.)*.4*nd;}
         // splashed dirt and damp low on the walls
@@ -3778,9 +3782,9 @@ vW=position;vNw=normal;`),i.fragmentShader=i.fragmentShader.replace("#include <c
       precision highp sampler2DArray;uniform sampler2DArray sc,sn;uniform sampler2D ct,nz;uniform vec2 lk;varying vec3 vW;varying vec3 vNw;vec4 wN;vec2 gU;${pm}${Ar}`).replace("#include <map_fragment>",`vec4 k=texture2D(ct,vW.xz/1200.+.5);vec4 za=texture2D(nz,vW.xz*.0065+.3),zb=texture2D(nz,vW.xz*.043);vec4 zc=texture2D(nz,vW.xz*.171+.61);float n1=.72+.36*zb.g,n2=.08+.27*zb.r,n3=.06+.13*za.b;float fn=(zc.r-.5)*.9;
         float sl=1.-normalize(vNw).y+fn*.045;float nz=(n2-.25)*1.1+fn*.16;
         float w[7];w[0]=.42;w[1]=clamp(k.g*1.25+smoothstep(.125,.080,n3)*.50,0.,1.)+nz*.30;w[2]=smoothstep(.10,.30,sl+nz*.12)*1.7;w[3]=smoothstep(3.4,1.6,vW.y+nz*1.6+lk.y*1.7*(1.-smoothstep(360.,460.,length(vW.xz))))*1.5*(1.-k.b);w[4]=k.r*2.2+nz*.25*k.r;{float br=smoothstep(.56,.70,zb.a*.62+zc.g*.38)*k.b;w[5]=k.b*1.5+nz*.3*k.b-br*1.35;w[1]+=br*.75;}w[6]=k.a*.95+nz*1.1*k.a-k.r-k.b*.6;
-        float L[7];L[0]=9.;L[1]=10.;L[2]=11.;L[3]=12.;L[4]=3.;L[5]=0.;L[6]=8.;
+        float L[7];L[0]=9.;L[1]=10.;L[2]=11.;L[3]=12.;L[4]=3.;L[5]=15.;L[6]=8.;
         int a=0,b=1;if(w[1]>w[0]){a=1;b=0;}for(int i=2;i<7;i++){if(w[i]>w[a]){b=a;a=i;}else if(w[i]>w[b])b=i;}
-        float Sa=L[a]==11.?.17:L[a]==3.?.41:.31,Sb=L[b]==11.?.17:L[b]==3.?.41:.31;gU=vW.xz;
+        float Sa=L[a]==11.?.17:L[a]==3.?.41:L[a]==15.?.127:.31,Sb=L[b]==11.?.17:L[b]==3.?.41:L[b]==15.?.127:.31;gU=vW.xz;
         vec3 ca=texture(sc,vec3(vW.xz*Sa,L[a])).rgb,cb=texture(sc,vec3(vW.xz*Sb,L[b])).rgb;
         // the taller grains of either surface show through first, as in nature
         float ha=dot(ca,vec3(.5,.6,.3)),hb=dot(cb,vec3(.5,.6,.3));float bl=smoothstep(-.10,.10,(w[a]-w[b])*.9+(ha-hb)*.55+fn*.10);bl=max(bl,smoothstep(.05,.30,w[a]-w[b]));

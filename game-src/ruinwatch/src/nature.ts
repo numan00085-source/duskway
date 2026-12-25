@@ -79,9 +79,9 @@ export function terrain(size=2048){
       .replace('#include <map_fragment>',`vec4 k=texture2D(ct,vW.xz/1200.+.5);vec4 za=texture2D(nz,vW.xz*.0065+.3),zb=texture2D(nz,vW.xz*.043);vec4 zc=texture2D(nz,vW.xz*.171+.61);float n1=.72+.36*zb.g,n2=.08+.27*zb.r,n3=.06+.13*za.b;float fn=(zc.r-.5)*.9;
         float sl=1.-normalize(vNw).y+fn*.045;float nz=(n2-.25)*1.1+fn*.16;
         float w[7];w[0]=.42;w[1]=clamp(k.g*1.25+smoothstep(.125,.080,n3)*.50,0.,1.)+nz*.30;w[2]=smoothstep(.10,.30,sl+nz*.12)*1.7;w[3]=smoothstep(3.4,1.6,vW.y+nz*1.6+lk.y*1.7*(1.-smoothstep(360.,460.,length(vW.xz))))*1.5*(1.-k.b);w[4]=k.r*2.2+nz*.25*k.r;{float br=smoothstep(.56,.70,zb.a*.62+zc.g*.38)*k.b;w[5]=k.b*1.5+nz*.3*k.b-br*1.35;w[1]+=br*.75;}w[6]=k.a*.95+nz*1.1*k.a-k.r-k.b*.6;
-        float L[7];L[0]=9.;L[1]=10.;L[2]=11.;L[3]=12.;L[4]=3.;L[5]=0.;L[6]=8.;
+        float L[7];L[0]=9.;L[1]=10.;L[2]=11.;L[3]=12.;L[4]=3.;L[5]=15.;L[6]=8.;
         int a=0,b=1;if(w[1]>w[0]){a=1;b=0;}for(int i=2;i<7;i++){if(w[i]>w[a]){b=a;a=i;}else if(w[i]>w[b])b=i;}
-        float Sa=L[a]==11.?.17:L[a]==3.?.41:.31,Sb=L[b]==11.?.17:L[b]==3.?.41:.31;gU=vW.xz;
+        float Sa=L[a]==11.?.17:L[a]==3.?.41:L[a]==15.?.127:.31,Sb=L[b]==11.?.17:L[b]==3.?.41:L[b]==15.?.127:.31;gU=vW.xz;
         vec3 ca=texture(sc,vec3(vW.xz*Sa,L[a])).rgb,cb=texture(sc,vec3(vW.xz*Sb,L[b])).rgb;
         // the taller grains of either surface show through first, as in nature
         float ha=dot(ca,vec3(.5,.6,.3)),hb=dot(cb,vec3(.5,.6,.3));float bl=smoothstep(-.10,.10,(w[a]-w[b])*.9+(ha-hb)*.55+fn*.10);bl=max(bl,smoothstep(.05,.30,w[a]-w[b]));
