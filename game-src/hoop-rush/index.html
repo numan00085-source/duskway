@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><script src="/assets/dwround.js"></script><script src="/assets/dwgame.js"></script><script src="/assets/dwplus.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hoop Rush</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#120905;color:#fff4ea;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+#app{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:flex-start;padding:0 max(6vw,24px);z-index:5;background:linear-gradient(90deg,rgba(18,7,2,.92),rgba(18,7,2,.6) 46%,rgba(18,7,2,0) 80%)}.ov.on{display:flex}
+.card{animation:in .5s cubic-bezier(.2,.9,.2,1);max-width:min(460px,88vw)}@keyframes in{from{transform:translateX(-36px);opacity:0}to{transform:none;opacity:1}}
+.big{font:italic 900 clamp(50px,13vh,112px)/.86 "Arial Black",Archivo,system-ui;letter-spacing:-.03em;transform:skewX(-4deg);margin:0 0 14px;color:#fff}.big b{display:block;color:#ff7a1f;font-weight:900}
+.card h2{margin:0 0 4px;font-size:clamp(20px,4vh,28px);color:#ffb27a}.card p{margin:0 0 20px;color:#f0d6c2;line-height:1.5;font-size:16px;max-width:40ch}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:14px 30px;font-size:18px;font-weight:800;color:#fff;background:#e8620f;box-shadow:0 10px 30px rgba(232,98,15,.4);transition:transform .12s,background .2s}button:hover{background:#ff7a1f}button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
+.sm{position:absolute;top:14px;right:14px;z-index:6;width:40px;height:40px;padding:0;background:rgba(16,9,6,.8);border:1px solid rgba(255,255,255,.2);box-shadow:none;display:flex;align-items:center;justify-content:center}.sm svg{width:20px;height:20px;fill:none;stroke:#fff4ea;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-aspect-ratio:1/1){.ov{align-items:flex-end;padding:0 24px 12vh;background:linear-gradient(0deg,rgba(18,7,2,.95),rgba(18,7,2,.6) 45%,rgba(18,7,2,0) 80%)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+</style></head><body>
+<div id="app"><canvas id="g"></canvas><canvas id="c"></canvas>
+<button class="sm" id="bSnd" title="Sound"></button>
+<div class="ov on" id="ovStart"><div class="card"><div class="big">HOOP<b>RUSH</b></div><p>Drag back like a slingshot and let go to shoot. Sink as many baskets as you can in 60 seconds. A clean swish earns bonus time.</p><button id="bGo">Play</button></div></div>
+<div class="ov" id="ovEnd"><div class="card"><h2>Time!</h2><div class="big" id="fs">0</div><p id="fp"></p><button id="bAgain">Play again</button></div></div>
+</div>
+<script src="game.js"></script></body></html>

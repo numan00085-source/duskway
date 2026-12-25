@@ -1,0 +1,4 @@
+HOOP RUSH - credits
+A game by Duskway.
+People in the stands: based on MakeHuman (CC0 1.0, makehumancommunity.org), with our own clothes and poses.
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.
