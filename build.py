@@ -218,7 +218,7 @@ def hero_block():
     return f'''<section class="hero2"><div class="wrap"><h1>{E(CFG["site"]["hero_title"])}</h1><p class="sub">{E(CFG["site"]["hero_text"])}</p>
 <div class="h2grid"><div class="hmain">{gbar(m)}<div class="player" data-src="/{m['embed']}" data-title="{E(m['title'])}" data-slug="{m['slug']}" data-orient="{m.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{m['hero']})"></div>{vloop(m)}<div class="pb"><span class="pill2">Featured · {E(next((n for s_,n,_ in CATS if s_==m.get('category')),'Game'))}</span><h2{' style="height:0;margin:5px 0;overflow:hidden"' if m.get('hero_logo') else ''}>{E(m['title'])}</h2><button class="btn" data-play style="font-size:20px;padding:16px 34px"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M7 4.200v15.600a1.200 1.200 0 0 0 1.840 1.010l12.200-7.800a1.200 1.200 0 0 0 0-2.020L8.840 3.190A1.200 1.200 0 0 0 7 4.200z"/></svg>Play now</button>{tbtn(m)}<small>Free · plays right here in your browser</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0"><span class="chip">Free</span>{"".join(f'<span class="chip">{E(b)}</span>' for b in m.get('badges',[]))}</div><span><a class="btn ghost" href="/play/{m['slug']}/" style="margin-right:8px">Game page</a></span></div></div>
-<div class="rail" aria-label="More popular games">{rail}</div></div>
+<div class="rail" aria-label="More games">{rail}</div></div>
 <form class="search" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"><button class="btn" type="submit">Search</button></form></div></section>'''
 
 
