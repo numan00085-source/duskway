@@ -1,0 +1,6 @@
+HOLLOWDUCT - credits
+A game by Duskway. The ducts, rooms, objects, textures, light, creature design, hair, animation, story, music and sound effects are our own work.
+Human base mesh: MakeHuman (CC0), reshaped and repainted by us.
+Radio voice: made with the Kokoro speech model (Apache License 2.0).
+Fonts: Big Shoulders Stencil, Big Shoulders, Chivo Mono (SIL Open Font License).
+3D library: three.js, MIT License, Copyright 2010-2023 three.js authors.

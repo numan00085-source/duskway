@@ -1,0 +1,23 @@
+import VO from'./voice.json';
+const N={palm:5,knee:3,bang:4,nail:4,hit:4,creak:4,bash:2};
+const ONE='palm0 palm1 palm2 palm3 palm4 knee0 knee1 knee2 br_calm br_fear br_in br_out heart bang0 bang1 bang2 bang3 nail0 nail1 nail2 nail3 hit0 hit1 hit2 hit3 creak0 creak1 creak2 creak3 door slam bash0 bash1 scream farcry rattle sniff growl ratchet spark power buzz pop fan click pick wheel hatch sting riser amb dread chase'.split(' ');
+export class Sound{
+  constructor(base){this.base=base;this.b={};this.set={vol:.9,scare:1,voice:1};this.loops={}}
+  start(){if(this.c){this.c.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.c=new C,l=this.lim=c.createDynamicsCompressor();l.threshold.value=-8;l.ratio.value=9;l.attack.value=.003;l.release.value=.2;l.connect(c.destination);this.out=c.createGain();this.out.gain.value=this.set.vol;this.out.connect(l);
+    // the ducts ring: a short metallic echo
+    const n=c.sampleRate*1.5|0,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),D=[.0067,.0103,.0149].map(x=>Math.round(x*c.sampleRate*(1+k*.04)));for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.exp(-i/n*6)*.5;for(const q of D)if(i>=q)d[i]+=d[i-q]*.27}}
+    this.cv=c.createConvolver();this.cv.buffer=ir;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=160;this.cv.connect(hp);const g=c.createGain();g.gain.value=.55;hp.connect(g);g.connect(this.out);this.duck=c.createGain();this.duck.connect(this.out);this.ready=this.load()}
+  async get(n){if(this.b[n])return this.b[n];try{const r=await fetch(this.base+n+'.mp3'),a=await r.arrayBuffer();return this.b[n]=await new Promise((y,x)=>{const p=this.c.decodeAudioData(a,y,x);p&&p.catch&&p.catch(x)})}catch(e){return null}}
+  async load(){const q=ONE.slice();await Promise.all([0,1,2,3,4,5].map(async()=>{while(q.length)await this.get(q.shift())}))}
+  volume(v){this.set.vol=v;if(this.out)this.out.gain.setTargetAtTime(v,this.c.currentTime,.05)}
+  ear(p,f){const l=this.c&&this.c.listener;if(!l)return;const t=this.c.currentTime;if(l.positionX){l.positionX.setTargetAtTime(p.x,t,.02);l.positionY.setTargetAtTime(p.y,t,.02);l.positionZ.setTargetAtTime(p.z,t,.02);l.forwardX.setTargetAtTime(f.x,t,.02);l.forwardY.setTargetAtTime(f.y,t,.02);l.forwardZ.setTargetAtTime(f.z,t,.02)}else{l.setPosition(p.x,p.y,p.z);l.setOrientation(f.x,f.y,f.z,0,1,0)}}
+  // n: name or family; o: g volume, r pitch, p position, far 0..1 how much steel lies between, loop
+  play(n,o={}){const c=this.c;if(!c)return null;if(N[n])n+=Math.floor(Math.random()*N[n]);const b=this.b[n];if(!b){this.get(n);return null}const s=c.createBufferSource();s.buffer=b;s.loop=!!o.loop;s.playbackRate.value=(o.r||1)*(o.j===0||o.loop?1:.94+Math.random()*.12);const g=c.createGain();g.gain.value=o.g===undefined?1:o.g;let x=s;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.far?Math.max(260,9000*Math.pow(1-Math.min(1,o.far),2.2)):18000;x.connect(f);f.connect(g);let pn=null;
+    if(o.p){pn=c.createPanner();pn.panningModel=o.hq?'HRTF':'equalpower';pn.distanceModel='inverse';pn.refDistance=o.ref||1.6;pn.rolloffFactor=1.1;const set=p=>{if(pn.positionX){pn.positionX.value=p.x;pn.positionY.value=p.y;pn.positionZ.value=p.z}else pn.setPosition(p.x,p.y,p.z)};set(o.p);g.connect(pn);pn.connect(o.dry?this.out:this.duck);const w=c.createGain();w.gain.value=o.wet===undefined?.5+(o.far||0)*.8:o.wet;pn.connect(w);w.connect(this.cv);s.move=set}
+    else{g.connect(o.dry?this.out:this.duck);if(o.wet){const w=c.createGain();w.gain.value=o.wet;g.connect(w);w.connect(this.cv)}}
+    s.start(c.currentTime+(o.at||0));s.g=g.gain;s.f=f.frequency;s.to=(v,k=.3)=>g.gain.setTargetAtTime(v,c.currentTime,k);s.muf=v=>f.frequency.setTargetAtTime(Math.max(260,9000*Math.pow(1-Math.min(1,v),2.2)),c.currentTime,.12);s.end=(k=.2)=>{s.to(0,k);try{s.stop(c.currentTime+k*6)}catch(e){}};return s}
+  loop(id,n,g,o={}){let s=this.loops[id];if(!s){if(g<=.001||!this.b[n])return null;s=this.loops[id]=this.play(n,{...o,loop:true,g:0,j:0});if(!s){delete this.loops[id];return null}s.n=n}else if(s.n!==n){s.end(.12);delete this.loops[id];return this.loop(id,n,g,o)}s.to(g,o.k||.25);return s}
+  stopAll(k=.2){for(const i in this.loops){this.loops[i].end(k);delete this.loops[i]}if(this.vo){this.vo.end(.05);this.vo=null}}
+  async say(id,cb){const t=VO.text[id];await this.get('v/'+id);if(this.vo)this.vo.end(.05);this.vo=this.play('v/'+id,{g:.85*this.set.voice,j:0,dry:1});cb&&cb(t,VO.dur[id]);return VO.dur[id]}
+  mimic(id,p,far){this.get('v/'+id).then(()=>this.play('v/'+id,{g:1.5,p,j:0,far:far*.6,ref:2.6}))}
+}

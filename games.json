@@ -1286,13 +1286,13 @@
     "Michigan's. For example: 25 mph in town and in the school zone, 55 on county roads, 55 to 70 on the interstate, at least 20 feet from a stopped school bus with red lights, and parking within 12 inches of the curb. The game is not connected with the State of Michigan."
    ],
    [
-     "How do I learn parallel parking here?",
-     "Lesson 10 shows it to you first: the instructor parks the car while you watch the wheel, the mirrors and a drawing from above. Then you do it yourself in small steps: stop beside the front car, wheel full right and roll back to about 40 degrees, wheel straight, wheel full left, then move to the middle. The game shows how many inches you are from the curb. After that you leave the space, and park once more in a smaller one without help."
-    ],
-    [
-     "What is the skills test yard?",
-     "Lesson 11 follows the three basic control exercises in Michigan's driving skills test study guide: stop within two feet of a line, back into an opening on the left, and parallel park in a space as long as your car plus six feet. Touching a line or making an extra move is an error, and more than six errors fail."
-    ],
+    "How do I learn parallel parking here?",
+    "Lesson 10 shows it to you first: the instructor parks the car while you watch the wheel, the mirrors and a drawing from above. Then you do it yourself in small steps: stop beside the front car, wheel full right and roll back to about 40 degrees, wheel straight, wheel full left, then move to the middle. The game shows how many inches you are from the curb. After that you leave the space, and park once more in a smaller one without help."
+   ],
+   [
+    "What is the skills test yard?",
+    "Lesson 11 follows the three basic control exercises in Michigan's driving skills test study guide: stop within two feet of a line, back into an opening on the left, and parallel park in a space as long as your car plus six feet. Touching a line or making an extra move is an error, and more than six errors fail."
+   ],
    [
     "What is a Michigan left?",
     "On many Michigan boulevards you cannot turn left at the crossing. You drive past it, make a U-turn through a turnaround in the grass median, come back and turn right. One lesson teaches exactly that."
@@ -1330,6 +1330,101 @@
   "hero": "assets/games/lanewise-hero.jpg",
   "embed": "embed/lanewise/index.html",
   "credits": "Created by Duskway. Car shape based on Car Concept by Eric Chadwick, Darmstadt Graphics Group (CC BY 4.0). Trees by LOLIPOP (CC BY 4.0). Hands from the MakeHuman base mesh (CC0). Full list in the game's credits.txt.",
+  "orient": "landscape"
+ },
+ {
+  "slug": "hollowduct",
+  "ad_when": "round",
+  "reward": "start again with the boxes you already repaired",
+  "rating": "Teen",
+  "title": "HOLLOWDUCT",
+  "short": "Crawl through the air shafts of a closed hospital",
+  "tagline": "A first-person horror game inside the air ducts of an abandoned hospital. Repair the junction boxes, find the intake hatch and get out. Something else crawls in there. It cannot see well, but it hears almost everything, and it has learned to copy the voice on your radio. Shut a grille behind you, hold your breath, and watch it pass.",
+  "category": "action",
+  "badges": [
+   "3D",
+   "Horror",
+   "First person",
+   "Stealth",
+   "5 nights",
+   "Jump scares"
+  ],
+  "controls": [
+   [
+    "Crawl",
+    "W A S D or arrow keys (touch: left thumb)"
+   ],
+   [
+    "Look",
+    "Mouse (touch: right thumb)"
+   ],
+   [
+    "Crawl fast (loud)",
+    "Shift"
+   ],
+   [
+    "Crawl slowly (quiet)",
+    "C or Ctrl"
+   ],
+   [
+    "Use, repair, open and shut grilles",
+    "E or left click"
+   ],
+   [
+    "Hold your breath",
+    "Space"
+   ],
+   [
+    "Torch",
+    "F"
+   ],
+   [
+    "Scanner with map",
+    "Q or right click"
+   ],
+   [
+    "Pause",
+    "P or Esc"
+   ]
+  ],
+  "faq": [
+   [
+    "What do I have to do?",
+    "Each night some junction boxes are broken. Find them with the scanner, keep the use button pressed to repair them, then leave through the intake hatch. Five nights tell the story, and after that Overtime goes on without an end."
+   ],
+   [
+    "How do I hide from it?",
+    "Crawl into a side duct and shut the grille before it sees you. When it sniffs at the grille, hold your breath. If it hears you breathe, it tears the grille off."
+   ],
+   [
+    "What does it react to?",
+    "Mostly sound: fast crawling, repairs, slamming grilles and gasping for air. It also notices the light of your torch when you point it at it."
+   ],
+   [
+    "Is it the same every time?",
+    "No. The ducts, rooms, lamps and boxes are laid out new for every night you start. If you are caught, you can try the same ducts again."
+   ],
+   [
+    "Is it very scary?",
+    "Yes. There are sudden loud noises, a frightening creature, dark narrow spaces and flickering light. It is made for ages 13 and up. In Settings you can make the scares quieter, reduce the flashing or choose Calm."
+   ],
+   [
+    "Does it work on Chromebooks and phones?",
+    "Yes. The picture quality adjusts itself. If it is slow, open Settings and choose Low. On a phone, turning it sideways gives you the best view. The first load is about 10 MB."
+   ],
+   [
+    "Is my progress saved?",
+    "Yes, in this browser: your nights, your best times and the tapes you found. No account is needed."
+   ],
+   [
+    "Is it free?",
+    "Yes, free in your browser with no download and no sign-up."
+   ]
+  ],
+  "thumb": "assets/games/hollowduct-thumb.jpg",
+  "hero": "assets/games/hollowduct-hero.jpg",
+  "embed": "embed/hollowduct/index.html",
+  "credits": "Created by Duskway. Human base mesh from MakeHuman (CC0). Full list in the game's credits.txt.",
   "orient": "landscape"
  }
 ]

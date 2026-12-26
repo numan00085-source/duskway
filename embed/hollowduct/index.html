@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><script src="/assets/dwgame.js"></script><script src="/assets/dw3d.js"></script><script src="/assets/dwround.js"></script><script src="/assets/dwreward.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>HOLLOWDUCT - crawl, listen, hold your breath</title><meta name="theme-color" content="#050807">
+<style>
+@font-face{font-family:Stencil;font-weight:900;src:url(f/st9.woff2) format("woff2");font-display:block}
+@font-face{font-family:Shoulders;font-weight:700;src:url(f/bs7.woff2) format("woff2");font-display:block}
+@font-face{font-family:Shoulders;font-weight:800;src:url(f/bs8.woff2) format("woff2");font-display:block}
+@font-face{font-family:Mono;font-weight:500;src:url(f/cm5.woff2) format("woff2");font-display:block}
+:root{--l:#dcf6df;--d:#8fa798;--am:#ffb52e;--rd:#ff4a35;--k:#050807}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#050807;color:var(--l);font:700 18px/1.35 Shoulders,system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+button{font:800 20px/1.1 Shoulders,system-ui,sans-serif;letter-spacing:.03em;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--am);outline-offset:3px}
+svg{display:block}.hide{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:auto;touch-action:pan-y;padding:max(22px,env(safe-area-inset-top)) max(34px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(34px,env(safe-area-inset-left))}
+.sh{background:linear-gradient(90deg,#040706f0 0,#040706c8 42%,#04070600 78%)}
+.fl{background:#040706e8}
+/* the name: the second O is a lamp in the duct */
+.logo{font:900 clamp(58px,13.2vw,168px)/.8 Stencil,Shoulders,sans-serif;letter-spacing:-.005em;display:flex;align-items:center;color:#cfe3d3;text-shadow:0 0 34px #b8ffcb2b;white-space:nowrap}
+.logo .lamp{height:.74em;width:auto;margin:0 .035em 0 .03em;overflow:visible}
+.logo .gl{animation:lit 7.3s infinite}
+.logo .ha{animation:lit 7.3s infinite;opacity:.9}
+.logo span{animation:shade 7.3s infinite}
+@keyframes lit{0%,41%,43.5%,46%,71%,72.4%,100%{opacity:1}42%,45%,71.6%{opacity:.08}42.7%{opacity:.7}}
+@keyframes shade{0%,41%,43.5%,46%,71%,72.4%,100%{color:#d6ebda}42%,45%,71.6%{color:#3c4a41}42.7%{color:#93a698}}
+@media (prefers-reduced-motion:reduce){.logo *{animation:none!important}}
+/* loading */
+#boot{position:fixed;inset:0;z-index:60;background:#050807;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:opacity .7s;overflow:hidden}#boot.out,#load.out{opacity:0;pointer-events:none}
+.duct{position:absolute;inset:0;display:grid;place-items:center;opacity:.55}.duct i{position:absolute;width:120vmax;height:104vmax;border:2.4vmax solid #16211b;box-shadow:inset 0 0 9vmax #000,0 0 4vmax #000;animation:cr 5.6s linear infinite;opacity:0}.duct i:nth-child(2){animation-delay:-1.4s}.duct i:nth-child(3){animation-delay:-2.8s}.duct i:nth-child(4){animation-delay:-4.2s}@keyframes cr{0%{transform:scale(.03);opacity:0}25%{opacity:.5}80%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+#boot>*{position:relative}.bar{width:min(320px,60vw);height:3px;background:#1c2a22;overflow:hidden}.bar i{display:block;height:100%;background:var(--l);transform-origin:0 50%;transform:scaleX(.02);transition:transform .35s}
+#bootm{color:var(--d);text-align:center;min-height:1.4em}
+#load{position:fixed;inset:0;z-index:50;background:#040605;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:7vmin;gap:6px;transition:opacity .65s}#lN{color:var(--am);font-size:22px}#lT{font:900 clamp(44px,9vw,104px)/.9 Stencil,Shoulders;color:#d6ebda}#load .bar{margin-top:22px}
+/* menu */
+#menu{justify-content:space-between;gap:18px}
+.mm{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.play{display:flex;align-items:stretch;background:var(--l);color:#08110c;text-align:left;margin-bottom:12px;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.play b{display:block;padding:13px 40px 13px 20px;font-size:31px;line-height:1}.play small{display:block;font:700 17px/1.2 Shoulders;opacity:.72;margin-top:4px}
+.play i{width:12px;background:repeating-linear-gradient(135deg,#08110c 0 7px,var(--am) 7px 14px)}
+.play:hover{background:#fff}.lk_{padding:7px 0;font-size:23px;color:#c3d6c8}.lk_:hover{color:#fff}.lk_:hover::before{content:'';display:inline-block;width:18px;height:3px;background:var(--am);margin-right:10px;vertical-align:middle}
+.tag{max-width:30ch;color:#a9bfb0;font-size:20px}
+.foot{font:500 13px/1.45 Mono,monospace;color:#8ba294;letter-spacing:0;max-width:60ch}
+.pn{width:min(760px,100%);margin:auto 0}.pn h2{font:900 clamp(38px,6.4vw,66px)/.92 Stencil,Shoulders;margin-bottom:16px;color:#d6ebda}.pn p{font-size:20px;color:#c6d8cb;max-width:58ch;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;align-items:center}.b1{background:var(--l);color:#08110c;padding:14px 26px;font-size:23px}.b1:hover{background:#fff}.b2{padding:13px 22px;border:2px solid #587062;font-size:21px}.b2:hover{border-color:var(--l)}
+.dwrw{margin-left:0!important;text-align:left!important}
+#nl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.nt{display:flex;gap:16px;align-items:center;text-align:left;border:2px solid #40564a;padding:12px 16px;min-height:76px;background:#0a120ecc}.nt b{font:900 46px/1 Stencil,Shoulders;color:var(--am);min-width:30px}.nt span{font-size:22px}.nt small{display:block;font:700 16px Shoulders;color:var(--d)}.nt:hover:not(:disabled){border-color:var(--l)}.nt.lk{opacity:.42;cursor:default}
+.tp{border-left:4px solid var(--am);padding:4px 0 4px 16px;margin-bottom:16px}.tp b{color:var(--am);font-size:19px}.tp p{margin:3px 0 0;font-size:19px}.tp.lk{border-color:#3a4a41}.tp.lk b,.tp.lk p{color:#7d9385}
+.row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,1.5fr);gap:8px 20px;align-items:center;padding:9px 0;border-bottom:1px solid #22312a;font-size:20px}.row small{display:block;font:700 15px/1.3 Shoulders;color:var(--d)}.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.tg{border:2px solid #40564a;padding:8px 13px;font-size:18px}.seg button[aria-pressed=true]{background:var(--l);color:#08110c;border-color:var(--l)}
+.tg{width:78px;text-align:center}.tg::after{content:'Off'}.tg[aria-pressed=true]{background:var(--l);color:#08110c;border-color:var(--l)}.tg[aria-pressed=true]::after{content:'On'}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;touch-action:none}input[type=range]::-webkit-slider-runnable-track{height:5px;background:#40564a}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:28px;margin-top:-11px;background:var(--l)}input[type=range]::-moz-range-track{height:5px;background:#40564a}input[type=range]::-moz-range-thumb{width:16px;height:28px;border:0;border-radius:0;background:var(--l)}
+.how{display:grid;grid-template-columns:auto 1fr;gap:7px 20px;font-size:20px;align-items:baseline;margin-bottom:14px}.how kbd{font:500 15px Mono,monospace;border:1px solid #587062;padding:3px 8px;white-space:nowrap;letter-spacing:0}.how span{color:#c6d8cb}
+#dead h2{color:var(--rd)}
+/* while playing */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;transition:opacity .5s}.ing #hud{opacity:1}
+#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#e9fff0cc}
+#pr{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity .15s;text-shadow:0 1px 6px #000}#pr.on{opacity:1}#pr div{display:flex;gap:10px;align-items:center;font-size:22px}#pr kbd{font:500 15px Mono,monospace;border:1.5px solid var(--l);padding:3px 9px;background:#0008}#pr.off{color:#ffc9a8}#pr.off kbd,.touch #pr kbd{display:none}
+#prw{width:190px;height:5px;background:#0009;display:none}#pr.hold #prw{display:block}#prb{height:100%;background:var(--am);transform-origin:0 50%;transform:scaleX(0)}
+#obj{position:absolute;left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));text-shadow:0 1px 6px #000;font-size:20px}#obn{display:flex;gap:6px;margin-top:7px}#obn i{width:15px;height:15px;border:2px solid var(--am)}#obn i.d{background:var(--am)}
+#bars{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:grid;gap:9px;font-size:16px;text-shadow:0 1px 5px #000}.br{display:grid;grid-template-columns:20px 118px;gap:9px;align-items:center;transition:opacity .3s}.br u{display:block;height:6px;background:#000a;overflow:hidden}.br u i{display:block;height:100%;background:var(--l);transform-origin:0 50%}.br svg{width:20px;height:20px;fill:none;stroke:var(--l);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#airw,#runw{opacity:0}#airw.on,#runw.on{opacity:1}.lo i,i.lo{background:var(--rd)!important}
+#eye{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));margin-left:-23px;width:46px;opacity:0;transition:opacity .25s;stroke:var(--l);fill:none;stroke-width:2}#eye.hot{stroke:var(--rd)}#eye.hot circle{fill:var(--rd)}
+#hint,#sub{position:absolute;left:50%;transform:translateX(-50%);width:min(620px,86vw);text-align:center;opacity:0;transition:opacity .35s;text-shadow:0 1px 7px #000,0 0 2px #000}#hint{top:19%;font-size:23px;color:var(--am)}#sub{bottom:11%;font-size:23px}#sub::before{content:'Radio: ';color:var(--am)}#hint.on,#sub.on{opacity:1}
+#note{position:absolute;right:max(20px,env(safe-area-inset-right));top:17%;width:min(350px,70vw);background:#d9d2b9;color:#231f16;padding:16px 18px;font-size:19px;line-height:1.32;opacity:0;transform:translateX(24px) rotate(.6deg);transition:.35s}#note.on{opacity:1;transform:rotate(.6deg)}
+#touch{position:fixed;inset:0;z-index:11;display:none;touch-action:none}.touch.ing #touch{display:block}.tb{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid #dcf6df70;background:#0a120e80;display:grid;place-items:center}.tb svg{width:30px;height:30px;fill:none;stroke:var(--l);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tb.on,.tb.dn{background:#dcf6df;border-color:#dcf6df}.tb.on svg,.tb.dn svg{stroke:#08110c}
+#tU{right:calc(96px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));width:80px;height:80px;opacity:.4}#tU.can{opacity:1;border-color:var(--am)}#tH{right:calc(16px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:76px;height:76px}#tR{right:calc(104px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}#tT{right:calc(18px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom))}#tS{right:calc(18px + env(safe-area-inset-right));bottom:calc(190px + env(safe-area-inset-bottom))}#tP{right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:48px;height:48px}
+#stick{position:absolute;width:116px;height:116px;margin:-58px;border-radius:50%;border:2px solid #dcf6df50;display:none;place-items:center}#stick.on{display:grid}#knob{width:50px;height:50px;border-radius:50%;background:#dcf6df90}
+.touch #bars{bottom:auto;top:calc(78px + env(safe-area-inset-top))}.touch #sub{bottom:5%;width:min(420px,46vw);font-size:19px}.tall.touch #sub{bottom:38%;width:86vw}
+@media (max-height:520px){.logo{font-size:clamp(46px,21vh,110px)}.scr{padding-top:14px;padding-bottom:14px}#menu{gap:8px}.play{margin-bottom:4px}.play b{padding:9px 32px 9px 16px;font-size:26px}.lk_{padding:3px 0;font-size:20px}.tag{display:none}.pn{margin:0}.mm{gap:0}.foot{font-size:11px}#menu .foot{max-width:44ch;position:absolute;right:20px;bottom:12px;text-align:right}}
+@media (max-width:560px){.logo{font-size:19.5vw}.scr{padding-left:20px;padding-right:20px}.sh{background:linear-gradient(#040706d0 0,#04070640 34%,#040706c0 60%,#040706f0)}.row{grid-template-columns:1fr}.how{gap:4px 12px;font-size:18px}.pn{margin:0}}
+</style></head><body>
+<canvas id="c" aria-label="Game picture"></canvas>
+<div id="hud"><div id="dot"></div><div id="obj"><span id="obt"></span><div id="obn"></div></div>
+<svg id="eye" viewBox="0 0 46 28" aria-hidden="true"><path d="M2 14C10 4 17 2 23 2s13 2 21 12C36 24 29 26 23 26S10 24 2 14z"/><circle cx="23" cy="14" r="6"/></svg>
+<div id="pr"><div><kbd>E</kbd><span id="prt"></span></div><div id="prw"><div id="prb"></div></div></div>
+<div id="bars"><div class="br" id="airw"><svg viewBox="0 0 24 24"><path d="M12 3v9M12 9c-2 2-3 2-4 3-3 3-5 6-4 8 1 1 5 1 6-1 .6-1.500.5-5 .5-7M12 9c2 2 3 2 4 3 3 3 5 6 4 8-1 1-5 1-6-1-.6-1.500-.5-5-.5-7"/></svg><u><i id="air"></i></u></div><div class="br" id="runw"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg><u><i id="run"></i></u></div><div class="br" id="batw"><svg viewBox="0 0 24 24"><path d="M3 9h9l4-3h4v12h-4l-4-3H3zM7 9v6"/></svg><u><i id="bat"></i></u></div></div>
+<div id="hint" role="status"></div><div id="sub" role="status"></div><div id="note"><span id="notet"></span></div></div>
+<div id="touch"><div id="stick"><div id="knob"></div></div>
+<button class="tb" id="tP" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button class="tb" id="tS" aria-label="Scanner"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8 8h8v6H8zM9 18h6M17 4V1"/></svg></button>
+<button class="tb" id="tT" aria-label="Torch"><svg viewBox="0 0 24 24"><path d="M3 9h9l4-3h4v12h-4l-4-3H3zM7 9v6"/></svg></button>
+<button class="tb" id="tR" aria-label="Crawl fast"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
+<button class="tb" id="tH" aria-label="Hold your breath"><svg viewBox="0 0 24 24"><path d="M12 3v9M12 9c-2 2-3 2-4 3-3 3-5 6-4 8 1 1 5 1 6-1 .6-1.500.5-5 .5-7M12 9c2 2 3 2 4 3 3 3 5 6 4 8-1 1-5 1-6-1-.6-1.500-.5-5-.5-7"/></svg></button>
+<button class="tb" id="tU" aria-label="Use"><svg viewBox="0 0 24 24"><path d="M8 12V5.500a1.500 1.500 0 013 0V11V4a1.500 1.500 0 013 0v7V5.500a1.500 1.500 0 013 0V14c0 4-2 7-6 7-3 0-4.500-1.500-6-4l-2-4a1.500 1.500 0 012.600-1.500z"/></svg></button></div>
+<section class="scr fl hide" id="warn"><div class="pn"><h2>Before you crawl in</h2><p>This game has sudden loud noises, a frightening creature, narrow dark spaces and flickering light. It is made for players aged 13 and up.</p><p>If flashing light is a problem for you, turn on "Less flashing" in the settings. There you can also make the scares quieter. Headphones make it much better, and much worse.</p><div class="btns"><button class="b1" id="wOk">I understand</button></div></div></section>
+<section class="scr sh hide" id="menu"><div><h1 class="logo" aria-label="Hollowduct"><span>H</span><span>O</span><span>LL</span><svg class="lamp" viewBox="0 0 60 104" aria-hidden="true"><defs><radialGradient id="g1"><stop offset="0" stop-color="#d9ffe3" stop-opacity=".55"/><stop offset="1" stop-color="#d9ffe3" stop-opacity="0"/></radialGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#c9f5d3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#bfeccb"/></linearGradient></defs><ellipse class="ha" cx="30" cy="52" rx="92" ry="112" fill="url(#g1)"/><rect x="2" y="2" width="56" height="100" rx="27" fill="#1b2620" stroke="#8fa798" stroke-width="3"/><rect class="gl" x="10" y="10" width="40" height="84" rx="19" fill="url(#g2)"/><path d="M8 34h44M8 52h44M8 70h44M30 8v88" stroke="#1b2620" stroke-width="4"/></svg><span>W</span><span>DUCT</span></h1><p class="tag" style="margin-top:14px">Something in the air shafts has learned to use the radio.</p></div>
+<div class="mm"><button class="play"><b><span id="mP"></span><small id="mPs"></small></b><i></i></button><button class="lk_" id="mN">Choose a night</button><button class="lk_" id="mT">Found tapes</button><button class="lk_" id="mH">How to survive</button><button class="lk_" id="mS">Settings</button></div>
+<p class="foot">Loud sounds, sudden scares, flickering light. 13+</p></section>
+<section class="scr fl hide" id="nights"><div class="pn"><h2>Nights</h2><div id="nl"></div><div class="btns"><button class="b2 bk">Back</button></div></div></section>
+<section class="scr fl hide" id="tapes"><div class="pn"><h2>Found tapes</h2><div id="tl"></div><div class="btns"><button class="b2 bk">Back</button></div></div></section>
+<section class="scr fl hide" id="how"><div class="pn"><h2>How to survive</h2><p>Repair every junction box, then leave through the intake hatch. It cannot see well. It hears almost everything.</p><div class="how"><kbd>W A S D</kbd><span>Crawl</span><kbd>Shift</kbd><span>Crawl fast. It is loud, and you run out of breath</span><kbd>C</kbd><span>Crawl slowly, almost without a sound</span><kbd>E or click</kbd><span>Use. Keep it pressed to repair</span><kbd>Space</kbd><span>Hold your breath</span><kbd>F</kbd><span>Torch on or off</span><kbd>Q or right click</kbd><span>Scanner: map, broken boxes, movement</span><kbd>P or Esc</kbd><span>Pause</span></div><p>A side duct with a shut grille hides you, as long as it did not see you go in and you make no sound. A grille across the main duct holds it back for a few seconds.</p><div class="btns"><button class="b2 bk">Back</button></div></div></section>
+<section class="scr fl hide" id="set"><div class="pn"><h2>Settings</h2>
+<div class="row"><div>Difficulty<small>Calm: slower, worse hearing, longer battery</small></div><div class="seg" id="s_hard"><button data-v="calm">Calm</button><button data-v="normal">Normal</button></div></div>
+<div class="row"><div>Picture<small>Low runs best on old computers</small></div><div class="seg" id="s_q"><button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+<label class="row"><span>Volume</span><input type="range" id="s_vol" min="0" max="100"></label>
+<label class="row"><span>Loudness of sudden scares</span><input type="range" id="s_scare" min="0" max="100"></label>
+<div class="row"><div>Less flashing</div><button class="tg" id="s_flash" aria-label="Less flashing"></button></div>
+<label class="row"><span>Look speed</span><input type="range" id="s_sens" min="25" max="250"></label>
+<label class="row"><span>Head movement</span><input type="range" id="s_bob" min="0" max="100"></label>
+<div class="row"><div>Invert up and down</div><button class="tg" id="s_inv" aria-label="Invert vertical look"></button></div>
+<div class="row"><div>Subtitles</div><button class="tg" id="s_sub" aria-label="Subtitles"></button></div>
+<div class="btns"><button class="b2 bk">Back</button></div></div></section>
+<section class="scr fl hide" id="pause"><div class="pn"><h2>Paused</h2><p>It waits too.</p><div class="btns"><button class="b1" id="pR">Go on</button><button class="b2" id="pS">Settings</button><button class="b2" id="pA">Start this night again</button><button class="b2" id="pM">Leave the shift</button></div></div></section>
+<section class="scr fl hide" id="dead"><div class="pn"><h2>It found you</h2><p id="dT"></p><p id="dTip" style="color:var(--am)"></p><div class="btns"><button class="b1" id="dA">Try again</button><button class="b2" id="dM">Leave the shift</button></div></div></section>
+<section class="scr fl hide" id="win"><div class="pn"><h2 id="wT"></h2><p id="wS"></p><div class="btns"><button class="b1" id="wA"></button><button class="b2" id="wM">Leave the shift</button></div></div></section>
+<div id="load" class="hide"><span id="lN"></span><span id="lT"></span><div class="bar"><i id="lb"></i></div></div>
+<div id="boot"><div class="duct"><i></i><i></i><i></i><i></i></div><div class="logo" style="font-size:clamp(46px,11vw,120px)"><span>H</span><span>O</span><span>LL</span><svg class="lamp" viewBox="0 0 60 104" aria-hidden="true"><rect x="2" y="2" width="56" height="100" rx="27" fill="#1b2620" stroke="#8fa798" stroke-width="3"/><rect class="gl" x="10" y="10" width="40" height="84" rx="19" fill="#e9ffef"/><path d="M8 34h44M8 52h44M8 70h44M30 8v88" stroke="#1b2620" stroke-width="4"/></svg><span>W</span><span>DUCT</span></div><div class="bar"><i id="bootb"></i></div><p id="bootm">Crawling in</p></div>
+<script>window.HDV='93f8d9ad'</script><script src="game.js?v=93f8d9ad"></script></body></html>
