@@ -1,4 +1,4 @@
-// The instructor: watches every move and explains it. Distances follow common US handbooks: signal 100 ft before a turn, 3 seconds behind the next car.
+// The instructor: watches every move and explains it. Rules follow the Michigan Vehicle Code and the state's driver handbook.
 import {dirs,edges,nodes,near,inLot,H,MPH,FT,clamp,route as findRoute,RAIL,laneOff} from './net.js';
 import {light,legOf,train} from './sim.js';
 export const FA={// key: [points, title, why, critical]
@@ -10,17 +10,18 @@ export const FA={// key: [points, title, why, critical]
  speed2:[15,'Far over the speed limit','At double the speed you need about four times the distance to brake.',1],
  sig:[5,'No turn signal','Signal at least 100 feet before a turn, so others know your plan.'],
  lane:[5,'Lane change without a signal','Mirror, signal, look over your shoulder, then move.'],
- wrong:[15,'Wrong side of the road','In America you drive on the right. Keep the yellow line on your left.',1],
+ wrong:[15,'Wrong side of the road','Drive on the right. Keep the yellow line on your left.',1],
  off:[8,'You left the road','Look where you want to go, not at the edge. Your hands follow your eyes.'],
+ oneway:[25,'Wrong way on a one-way road','The two sides of a boulevard are one-way roads. DO NOT ENTER and WRONG WAY signs mean turn around now.',1],
  line:[4,'Between two lanes','Choose one lane and keep the car in the middle of it.'],
  near:[5,'Too close to the car ahead','Pick a sign. When the car ahead passes it, count three seconds. More in rain or at night.'],
  hard:[3,'Hard braking','Brake early and gently. Lift off the gas as soon as you see a reason to slow down.'],
- lights:[5,'Headlights are off','Turn them on at night, in rain and in fog. Others must see you.'],
+ lights:[5,'Headlights are off','Michigan law: lights on from half an hour after sunset to half an hour before sunrise, and any time you cannot see clearly. Rain and fog count.'],
  belt:[6,'No seat belt','Buckle up before the car moves. Every person, every trip.'],
  rail:[25,'You crossed with the gates down','A train can need a mile to stop. Wait behind the line until the lights stop flashing.',1],
  ped:[20,'You did not yield to a person','Stop for people in or near a crosswalk and wait until they are across.',1],
- bus:[25,'You passed a stopped school bus','Red flashing lights mean children are crossing. On a street like this, traffic in both directions must stop.',1],
- slow:[3,'Too slow for this road','Driving far below the limit surprises the cars behind you.'],
+ bus:[25,'You passed a stopped school bus','Red flashing lights mean children are crossing. In Michigan you stop at least 20 feet away and wait until the lights go off. On a street like this that is true for both directions.',1],
+ slow:[3,'Too slow for this road','Driving far below the limit surprises the cars behind you. On a Michigan freeway the minimum is 55.'],
  merge:[5,'Too slow on the ramp','Use the ramp to reach the speed of the traffic, then slide into a gap.'],
  yield:[8,'You took the right of way','The first car to stop goes first. If both stop together, the car on the right goes first.']};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -30,7 +31,7 @@ export class Rules{constructor(g){this.g=g;this.reset()}
   praise(t,p=1){if(this.quiet)return;this.good+=p;this.g.onGood(t)}
   hold(k,on,dt,T){this.tm[k]=on?(this.tm[k]||0)+dt:0;if(this.tm[k]>T){this.tm[k]=0;return true}return false}
   /** which road, direction and lane the car is in */
-  locate(){const c=this.g.car;let b=null,bs=1e9;const L=near(c.x,c.z,16),g_=this.g.guide.r;for(const q of L){if(Math.abs(q.lat)>q.e.hw+3)continue;const h=q.dx*Math.sin(c.a)+q.dz*Math.cos(c.a);let s=Math.max(0,Math.abs(q.lat)-q.e.hw)*6+(1-Math.abs(h))*9+Math.min(20,q.ov*3);if(this.D&&this.D.e===q.e)s-=1.2;if(q.e.k=='ramp'&&c.z<-748&&(q.e.b.id=='HA'?c.x>300:c.x<2090))s+=g_&&g_.some(D=>D.e===q.e)&&Math.abs(q.lat)<q.e.hw+1.6?-9:c.z>-754.6?-4:5;if(s<bs){bs=s;b={...q,h}}}
+  locate(){const c=this.g.car;let b=null,bs=1e9;const L=near(c.x,c.z,16),g_=this.g.guide.r;for(const q of L){if(Math.abs(q.lat)>q.e.hw+3)continue;const h=q.dx*Math.sin(c.a)+q.dz*Math.cos(c.a);let s=Math.max(0,Math.abs(q.lat)-q.e.hw)*6+(1-Math.abs(h))*9+Math.min(20,q.ov*3);if(this.D&&this.D.e===q.e)s-=1.2;if(q.e.k=='ramp'&&c.z<-748&&(q.e.b.id=='HA'?c.x>300:c.x<2090))s+=g_&&g_.some(D=>D.e===q.e)&&Math.abs(q.lat)<q.e.hw+1.6?-9:c.z>-754.6?-4:5;if(q.e.k=='xo')s+=g_&&g_.some(D=>D.e===q.e)&&Math.abs(q.lat)<q.e.hw+1&&h>.4?-9:this.D&&this.D.e===q.e?0:3;if(s<bs){bs=s;b={...q,h}}}
     let box=null;for(const k in nodes){const n=nodes[k];if(n.box&&Math.abs(c.x-n.x)<n.r&&Math.abs(c.z-n.z)<n.r){const inX=n.legs.some(l=>{const rx=c.x-n.x,rz=c.z-n.z,al=rx*l.dx+rz*l.dz;return al>l.stop-1.5&&Math.abs(-rx*l.dz+rz*l.dx)<l.e.hw+1});if(!inX)box=n}}
     this.lot=inLot(c.x,c.z,1);this.at=b;this.boxWas=this.box;this.box=box;return b}
   dirOf(b,sg){return dirs.find(d=>d.e===b.e&&d.d==(b.e.one?1:sg))}
@@ -52,9 +53,10 @@ export class Rules{constructor(g){this.g=g;this.reset()}
       else{c.wait=null;c.waitT=0}
       // right side, lanes
       if(!b.e.one&&this.hold('wr',b.lat*sg<-.55&&v>1.5&&Math.abs(b.h)>.8&&b.e.k!='drv'&&!g.allowWrong,dt,1.3))this.fault('wrong');
+      if(b.e.one&&this.hold('ow',b.h<-.7&&c.vx>1.2,dt,1))this.fault('oneway');
       const n=e.n;if(n>1){const x=e.one?b.lat+n*e.lw/2:b.lat*sg,i=Math.floor(x/e.lw),f=x/e.lw-i;const ok=i>=0&&i<n;if(ok&&f>.2&&f<.8&&fr>1){if(this.li>=0&&i!=this.li&&this.lD===D){const right=i>this.li;if(!(right?S.r:S.l)&&!(g.now-(right?g.sigRt:g.sigLt)<2.5))this.fault('lane');else this.praise('Clean lane change.')}this.li=i;this.lD=D}if(this.hold('ln',ok&&(f<.13||f>.87)&&i!=(f<.5?0:n-1)&&v>4&&!S.l&&!S.r,dt,3.2))this.fault('line')}else{this.li=-1}
       if(e.k=='ramp'&&e.b.id=='HA'&&c.x>640&&mph<42&&this.hold('mg',true,dt,1))this.fault('merge');
-      if(this.hold('slow',e.lim>=45&&mph<e.lim*.55&&fr>160&&s>120&&e.len-s>120&&!this.lead(60)&&c.gear=='D'&&!g.slowOk,dt,9))this.fault('slow')}
+      if(this.hold('slow',e.lim>=45&&mph<(e.k=='hwy'?53:e.lim*.55)&&fr>160&&s>120&&e.len-s>120&&!this.lead(60)&&c.gear=='D'&&!g.slowOk,dt,9))this.fault('slow')}
     // ---- out of a crossing: was it announced?
     if(this.pt&&!this.box&&D&&D!==this.pt.D){const P=this.pt,n=P.D.next.find(q=>q.to===D);if(n){if(n.t&&!(n.t>0?P.r:P.l))this.fault('sig');else if(n.t)this.praise(n.t>0?'Good right turn.':'Good left turn.');if(P.red&&P.min<=.35&&n.t<=0)this.fault('red')}this.pt=null}
     if(D&&b)this.D=D;
@@ -64,14 +66,14 @@ export class Rules{constructor(g){this.g=g;this.reset()}
     for(const h of g.people.list)if(h.road||h.o.near){const rx=h.x-c.x,rz=h.z-c.z,f=rx*Math.sin(c.a)+rz*Math.cos(c.a),l=rx*Math.cos(c.a)-rz*Math.sin(c.a);if(Math.abs(l)<2.2&&f>-c.hz&&f<c.hz+1.6&&v>1.4)this.fault('ped')}
     if(g.bus&&g.bus.red){const B=g.bus,rx=c.x-B.x,rz=c.z-B.z,f=rx*Math.sin(B.a)+rz*Math.cos(B.a);if(this.bf!==undefined&&this.bf*f<0&&Math.hypot(rx,rz)<14&&v>1)this.fault('bus');this.bf=f}else this.bf=undefined}
   lead(R){const c=this.g.car,sn=Math.sin(c.a),cs=Math.cos(c.a);let m=null;for(const k of this.g.traffic.cars){const rx=k.x-c.x,rz=k.z-c.z,f=rx*sn+rz*cs;if(f<2||f>R)continue;const l=rx*cs-rz*sn;if(Math.abs(l)<1.6&&Math.cos(k.a-c.a)>.7&&(!m||f<m.f))m={c:k,f}}return m}
-  enter(D){this.g.onRoad(D)}}
+  enter(D){const S=this.g.sig;if(D.e.k=='xo'&&this.D&&this.D.e.k=='blv'){if(!S.l&&!(this.g.now-this.g.sigLt<3))this.fault('sig');else this.praise('Into the turnaround. Good.')}this.g.onRoad(D)}}
 // ---------- the way to go ----------
 export class Guide{constructor(g){this.g=g;this.r=null}
   set(list,end){this.r=list;this.i=0;this.end=end;this.lost=0;this.done=false}
   to(D,s){const from=this.g.rules.D||D;const r=findRoute(from,D);if(!r)return false;this.set(r,s);return true}
   clear(){this.r=null}
   step(dt){if(!this.r)return;const R=this.g.rules,D=R.D||this.r[0];const k=this.r.indexOf(D,this.i);if(k>=0){this.i=k;this.lost=0}else if(!R.box&&!R.lot){this.lost+=dt;if(this.lost>1.6){this.lost=0;const T=this.r[this.r.length-1],r=findRoute(D,T);if(r){this.set(r,this.end);this.g.onReroute&&this.g.onReroute()}}}
-    const c=this.g.car;this.next=null;let d=this.remOf(D);for(let j=this.i;j<this.r.length-1;j++){const a=this.r[j],n=a.next.find(q=>q.to===this.r[j+1]);if(n&&(n.t||(a.to.ctl=='join'&&(this.r[j+1].e.k=='ramp'||a.e.k=='ramp')))){this.next={d,t:n.t,to:this.r[j+1],a,merge:a.e.k=='ramp'&&a.to.id=='HA',exit:this.r[j+1].e.k=='ramp'&&a.e.k=='hwy',D:a};break}d+=this.r[j+1].e.len}
+    const c=this.g.car;this.next=null;let d=this.remOf(D);for(let j=this.i;j<this.r.length-1;j++){const a=this.r[j],n=a.next.find(q=>q.to===this.r[j+1]);if(n&&(n.t||(a.to.ctl=='join'&&(this.r[j+1].e.k=='ramp'||this.r[j+1].e.k=='xo'||a.e.k=='ramp')))){this.next={d,t:n.t,to:this.r[j+1],a,merge:a.e.k=='ramp'&&a.to.id=='HA',exit:this.r[j+1].e.k=='ramp'&&a.e.k=='hwy',D:a};break}d+=this.r[j+1].e.len}
     const T=this.r[this.r.length-1];if(this.i==this.r.length-1&&D===T&&R.at){const s=D.d>0?R.at.s:D.e.len-R.at.s;this.left=this.end-s;if(this.left<3)this.done=true}else{this.left=1e9}
     // the metres that are left
     let t=0;for(let j=this.i;j<this.r.length;j++)t+=j==this.i?this.remOf(D):j==this.r.length-1?this.end:this.r[j].e.len;if(this.i==this.r.length-1)t=Math.max(0,this.left);this.total=t}

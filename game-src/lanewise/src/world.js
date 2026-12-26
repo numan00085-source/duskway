@@ -20,15 +20,15 @@ export function build(M,rd,hi){
   const gaps=[];// openings in the kerb for driveways: {e,side,s0,s1}
   const cut=(x0,x1,z,side,name)=>{const q=edges.find(e=>e.name==name&&Math.min(e.a.x,e.b.x)<=x0&&Math.max(e.a.x,e.b.x)>=x1);if(q)gaps.push({e:q,side,s0:x0-q.a.x,s1:x1-q.a.x})};
   cut(68,78,0,-1,'North St');cut(307,333,0,1,'County Rd 12');
-  for(const q of edges){const l=q.line,a=q.trimA,b=q.len-q.trimB,n=Math.max(2,Math.round((b-a)/(q.ctrl.length>2||q.len>400?6:12))),P=[],ramp=q.k=='ramp';
+  for(const q of edges){const l=q.line,a=q.trimA,b=q.len-q.trimB,n=Math.max(2,Math.round((b-a)/(q.ctrl.length>2||q.len>400?6:12))),P=[],ramp=q.k=='ramp'||q.k=='xo';
     for(let i=0;i<=n;i++){const s=lerp(a,b,i/n),p=l.at(s);P.push({x:p.x,z:p.z,nx:-p.dz,nz:p.dx,s,hw:q.hw,y:ramp?-.012:0})}
     const on=q.name=='I-48 East ramp';const xs=s=>l.at(s).x;
-    const mk=s=>{if(q.k=='hwy'){const x=xs(s);const er=x<560?1:x<850?2:x<1900?1:x<1985?2:1;return[q.lw,3,0,8+1+3*er]}if(ramp){const x=xs(s);const el=on?(x>545?0:1):(x<1990?0:1);const er=1;return[q.lw,1,0,8+el+3*er]}return[q.lw,q.n,q.c=='dy'?1:q.c=='ds'?2:0,q.edge?1:0]};
+    const mk=s=>{if(q.k=='blv'){const x=l.at(s).x,z=l.at(s).z;const gap=q.a.id=='B3'&&x>66||q.a.id=='B4'&&z>617&&x<506;return[q.lw,2,0,8+(gap?2:1)+3]}if(q.k=='xo')return[q.lw,1,0,s<30?8:8+1+3];if(q.k=='hwy'){const x=xs(s);const er=x<560?1:x<850?2:x<1900?1:x<1985?2:1;return[q.lw,3,0,8+1+3*er]}if(ramp){const x=xs(s);const el=on?(x>545?0:1):(x<1990?0:1);const er=1;return[q.lw,1,0,8+el+3*er]}return[q.lw,q.n,q.c=='dy'?1:q.c=='ds'?2:0,q.edge?1:0]};
     if(q.name=='County Rd 12'){const mk0=mk;road(P,s=>{const r=mk0(s);const p=l.at(s);if(Math.abs(l.bend(s))>.0016||s<120||s>q.len-160||Math.abs(p.z-RAIL.z)<110)r[2]=1;return r})}else road(P,mk,ramp?'ramp':'road');
     for(const sd of[1,-1]){if(q.k=='hwy'&&sd>0){}const W=q.walk?(dt(q)?MAINP:TOWN):LANE;let Q=P.map(p=>({x:p.x+p.nx*q.hw*sd,z:p.z+p.nz*q.hw*sd,ox:p.nx*sd,oz:p.nz*sd,s:p.s}));if(sd<0)Q=flip(Q);
       const gp=gaps.filter(k=>k.e===q&&k.side===sd);let runs=[Q];
       if(gp.length){const f=[];for(const k of gp)f.push(k);runs=[];const pt=s=>{const p=l.at(s);return{x:p.x-p.dz*q.hw*sd,z:p.z+p.dx*q.hw*sd,ox:-p.dz*sd,oz:p.dx*sd,s}};let s=a;for(const k of f.sort((x,y)=>x.s0-y.s0)){runs.push([s,k.s0]);s=k.s1}runs.push([s,b]);runs=runs.map(([u,v])=>{const m=Math.max(1,Math.round((v-u)/8)),r=[];for(let i=0;i<=m;i++)r.push(pt(lerp(u,v,i/m)));return sd<0?r.reverse():r})}
-      const mx=q.k=='ramp'||q.k=='hwy'?14:99;for(const r of runs)strip(r,W,mx)}}
+      const mx=q.k=='ramp'||q.k=='hwy'||q.k=='xo'||q.k=='blv'?14:99;for(const r of runs)strip(r,W,mx)}}
   // ---- crossings
   for(const k in nodes){const n=nodes[k];if(!n.box)continue;const L=n.legs.map(l=>{const h=l.e.hw,t=l.trim;return{l,an:Math.atan2(l.dz,l.dx),R:[n.x+l.dx*t-l.dz*h,n.z+l.dz*t+l.dx*h],L:[n.x+l.dx*t+l.dz*h,n.z+l.dz*t-l.dx*h]}}).sort((a,b)=>a.an-b.an);const ring=[];
     for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];let da=b.an-a.an;if(da<=0)da+=Math.PI*2;ring.push(a.L,a.R);const p0=a.R,p3=b.L;let C;
@@ -68,7 +68,7 @@ export function build(M,rd,hi){
   {const C=11,x0=-1560,x1=3560,z0=-1130,z1=860,nx=Math.round((x1-x0)/C),nz=Math.round((z1-z0)/C),hh=new Float32Array((nx+1)*(nz+1)),gc=new Float32Array((nx+1)*(nz+1)*3);const r=rng(5);
     // fields in the country
     const F=[];for(let i=0;i<46;i++){const x=lerp(480,3300,r()),z=lerp(-380,700,r()),w=90+r()*150,d=80+r()*120;F.push([x-w/2,z-d/2,x+w/2,z+d/2,r()<.5?.45:.9,r()<.5?1:0])}for(let i=0;i<14;i++){const x=lerp(-1400,-760,r()),z=lerp(-600,700,r());F.push([x-80,z-70,x+80,z+70,r()<.5?.45:.9,r()<.5?1:0])}
-    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*C,z=z0+j*C,k=j*(nx+1)+i,gp=roadGap(x,z,30);let y=H(x,z)-gapDrop(gp);if(inLot(x,z,14))y=Math.min(y,H(x,z)-.27);if(z<-775&&z>-800)y-=.9*Math.sin((z+775)/-25*3.14159);const far=Math.max(0,z<-820?(-820-z):0);y+=far*.045+ss(0,200,far)*4*Math.sin(x*.006);const fs=ss(560,860,z);y+=fs*7;hh[k]=y;
+    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*C,z=z0+j*C,k=j*(nx+1)+i,gp=roadGap(x,z,30);let y=H(x,z)-gapDrop(gp);if(inLot(x,z,14))y=Math.min(y,H(x,z)-.27);if(z<-775&&z>-800)y-=.9*Math.sin((z+775)/-25*3.14159);const far=Math.max(0,z<-820?(-820-z):0);y+=far*.045+ss(0,200,far)*4*Math.sin(x*.006);const fs=ss(560,860,z)*ss(13,30,gp);y+=fs*7;hh[k]=y;
       if(gp>16&&(x>470||x<-740))for(const f of F)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3]){gc[k*3+1]=f[4];gc[k*3+2]=f[5];break}}
     land.hh=hh;Object.assign(land,{C,x0,z0,nx,nz});const T=20;for(let tj=0;tj<nz;tj+=T)for(let ti=0;ti<nx;ti+=T){const P=[],N=[],G=[],I=[];const w=Math.min(T,nx-ti),h=Math.min(T,nz-tj);for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){const a=ti+i,b=tj+j,k=b*(nx+1)+a;P.push(x0+a*C,hh[k],z0+b*C);const X=hh[b*(nx+1)+Math.max(0,a-1)]-hh[b*(nx+1)+Math.min(nx,a+1)],Z=hh[Math.max(0,b-1)*(nx+1)+a]-hh[Math.min(nz,b+1)*(nx+1)+a],l=Math.hypot(X,2*C,Z);N.push(X/l,2*C/l,Z/l);G.push(gc[k*3],gc[k*3+1],gc[k*3+2])}for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=j*(w+1)+i;I.push(a,a+w+1,a+1,a+1,a+w+1,a+w+2)}
       const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('gc',new THREE.Float32BufferAttribute(G,3));q.setIndex(I);const m=new THREE.Mesh(q,M.lawn);m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='land';g.add(m)}}
@@ -78,4 +78,4 @@ export const land={};
 /** height of the grass sheet itself */
 export function landY(x,z){const{hh,C,x0,z0,nx,nz}=land,a=clamp((x-x0)/C,0,nx-.001),b=clamp((z-z0)/C,0,nz-.001),i=a|0,j=b|0,u=a-i,v=b-j,k=j*(nx+1)+i;return u+v<1?hh[k]+(hh[k+1]-hh[k])*u+(hh[k+nx+1]-hh[k])*v:hh[k+nx+2]+(hh[k+nx+1]-hh[k+nx+2])*(1-u)+(hh[k+1]-hh[k+nx+2])*(1-v)}
 /** where a wheel or a foot stands near a town road: kerb and verge */
-export function groundY(x,z){const g=roadGap(x,z,16);if(g<=0||inLot(x,z))return H(x,z);const town=x>-300&&x<300&&z>-160&&z<470;const P=town?TOWN:LANE;if(g<14){for(let i=0;i<P.length-1;i++)if(g>=P[i][0]&&g<=P[i+1][0]&&P[i+1][0]>P[i][0])return H(x,z)+lerp(P[i][1],P[i+1][1],(g-P[i][0])/(P[i+1][0]-P[i][0]))}return landY(x,z)}
+export function groundY(x,z){const g=roadGap(x,z,16);if(g<=0||inLot(x,z))return H(x,z);const town=x>-300&&x<300&&z>-160&&z<470&&!(z>156&&x>262)&&!(z>270&&x<-157);const P=town?TOWN:LANE;if(g<14){for(let i=0;i<P.length-1;i++)if(g>=P[i][0]&&g<=P[i+1][0]&&P[i+1][0]>P[i][0])return H(x,z)+lerp(P[i][1],P[i+1][1],(g-P[i][0])/(P[i+1][0]-P[i][0]))}return landY(x,z)}

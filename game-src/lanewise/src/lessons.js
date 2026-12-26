@@ -1,4 +1,4 @@
-// Twelve lessons and a road test. Every step: what the instructor says, and how the game knows it is done.
+// Thirteen lessons and a road test. Every step: what the instructor says, and how the game knows it is done.
 import {dirs,edges,nodes,MPH,FT,H,route} from './net.js';
 import {train} from './sim.js';
 export const dir=(a,b,name)=>dirs.find(d=>d.from.id==a&&d.to.id==b&&(!name||d.e.name==name));
@@ -12,7 +12,7 @@ const Y={x:393,z:140};// the practice lot
 const stopped=g=>g.car.v<.1;
 export const LESSONS=[
 {id:'cabin',name:'Behind the wheel',sub:'Belt, start, gears, signals',time:'3 min',where:'lot',real:1,view:'in',start:g=>g.place(352,140,Math.PI/2),steps:[
- act('Welcome. I am Dana, your instructor. This is an automatic car, like most cars in America. First, your seat belt. Press B.',g=>g.car.belt,{key:'belt'}),
+ act('Welcome. I am Dana, your instructor. This car is automatic. First, your seat belt: in Michigan everybody in front must wear one. Press B.',g=>g.car.belt,{key:'belt'}),
  act('Now hold the brake pedal down with your right foot, and press the start button.',g=>g.car.on,{key:'start',also:'brake'}),
  act('Look at the letters P R N D. P is park, R is reverse, N is neutral, D is drive. A signal light tells others where you want to go. Switch on the left signal.',g=>g.sig.l,{key:'left'}),
  act('Good. Now the right signal.',g=>g.sig.r,{key:'right'}),
@@ -52,30 +52,36 @@ export const LESSONS=[
  go(['M1','M2','M3'],90,'Main Street has two lanes in each direction. Keep right unless you pass or turn left. Yellow means the light is about to turn red: stop if you can do it safely.'),
  go(['M2','M3','M4','N4'],45,'At Orchard Avenue turn left. Move to the left lane first: mirror, signal, shoulder check. Green does not mean go for you alone. Cars that come straight at you go first.'),
  go(['M4','N4','N3','M3'],50,'Turn left at the stop sign, then left again at the light onto Depot Avenue.'),
- go(['N3','M3','M2','E2'],40,'Now turn right onto Main Street. If the light is red you may turn right after a full stop, when the road is clear and no sign forbids it. After that turn left onto Center Avenue.')]},
+ go(['N3','M3','M2','E2'],40,'Now turn right onto Main Street. If the light is red you may turn right after a full stop, when the road is clear and no sign forbids it. After that turn left onto Center Avenue. One more Michigan rule: a left turn on red is allowed onto a one-way road, after a full stop.')]},
 {id:'people',name:'People first',sub:'School zone, crosswalks, school bus',time:'5 min',where:'town',traffic:6,start(g){g.on('N1','M1',24);g.ready();const P=g.people;P.clear();
    P.add([[-271,123.6],[-289,123.6]],{wait:.1,when:p=>p.z>70&&p.z<112&&Math.abs(p.x+280)<8});P.add([[-270,125],[-289.5,124.8]],{wait:.1,i:3,when:p=>p.z>70&&p.z<112&&Math.abs(p.x+280)<8});P.add([[-271.5,60],[-271.5,20]],{loop:6});P.add([[-288.4,30],[-288.4,95]],{loop:5,i:4});
    P.add([[-149,131],[-149,149.5]],{wait:.1,i:1,near:1,when:p=>Math.abs(p.z-140)<8&&p.x>-205&&p.x<-160});P.add([[-117,133],[-60,133]],{loop:9,i:2});P.add([[-40,297.4],[40,297.4]],{loop:4,i:5});g.putBus(18,288.2,-Math.PI/2)},steps:[
- go(['N1','M1','E1'],100,'This is School Street. The limit in the school zone is 20. Children do not always look, so you look for them. Somebody may want to cross at the end.'),
+ go(['N1','M1','E1'],100,'This is School Street. The school zone limit is 25. Michigan never sets it lower than that. Children do not always look, so you look for them. Somebody may want to cross at the end.'),
  {say:'Wait for people in the crosswalk until they are all the way across. Then turn left onto Elm Street.',init(g){const r=chain(['M1','E1','E2']);g.guide.set(r,60)},test:g=>g.guide.done,drive:1},
  go(['E1','E2','R2'],80,'Turn right at the four-way stop. Look for people on both sides before you move.'),
- {say:'Turn left onto Oak Drive. If you see a school bus with flashing red lights: stop, on both sides of the road, and wait until the lights go off.',init(g){const r=chain(['E2','R2','R4:Oak Dr']);g.guide.set(r,232)},test:g=>g.guide.done,drive:1}]},
+ {say:'Turn left onto Oak Drive. If you see a school bus with flashing red lights: stop at least 20 feet away, on both sides of the road, and wait until the lights go off.',init(g){const r=chain(['E2','R2','R4:Oak Dr']);g.guide.set(r,232)},test:g=>g.guide.done,drive:1}]},
 {id:'parallel',name:'Parallel parking',sub:'The part everybody fears',time:'5 min',where:'town',traffic:3,start(g){g.on('E2','E3',22);g.ready();const B=g.world.bays.filter(b=>b.par&&b.e.a.id=='E2'&&b.sd>0);const b=B[6];g.pb=b;const z=b.z+.10;g.fix('sedan',B[5].x-.55,z,b.a,'grey');g.fix('suv',B[7].x+.75,z,b.a,'red');g.fix('hatch',B[8].x+1.1,z,b.a,'white');g.fix('sedan',B[4].x-1,z,b.a,'navy')},steps:[
  {say:'We park between the grey car and the red car on the right. Signal right, drive past the free space and stop next to the red car, about two feet away.',init(g){const b=g.pb;g.mark({x:b.x+7.6,z:142.55,a:Math.PI/2,w:3,l:6.6})},test(g,s,dt){const c=g.car,b=g.pb;const ok=Math.abs(c.x-b.x-7.6)<1.9&&Math.abs(c.z-142.55)<.95;g.markOk(ok);s.h=ok&&c.v<.12?(s.h||0)+dt:0;return s.h>.4},end:g=>g.mark(null)},
  {say:'Shift to reverse. Turn the wheel all the way to the right and roll back slowly. When you see the whole front of the grey car in your left mirror, turn the wheel to the left.',init(g){const b=g.pb;g.mark({x:b.x+.1,z:b.z+.06,a:b.a,w:2.5,l:7.6,back:1})},test(g,s,dt){const c=g.car,b=g.pb;const ok=Math.abs(c.x-b.x-.1)<1.4&&Math.abs(c.z-b.z-.06)<.42&&Math.abs(Math.atan2(Math.sin(c.a-b.a),Math.cos(c.a-b.a)))<.10;g.markOk(ok);s.h=ok&&c.v<.1?(s.h||0)+dt:0;return s.h>.5},end(g){g.mark(null);const gap=(146.1-(g.car.z+g.car.hx))*39.37;g.good('Parked, '+Math.max(1,Math.round(gap))+' inches from the curb.')},key:'gearR',also:'brake'},
- act('Close enough. Many states want 12 inches or less from the curb. Shift to P.',g=>g.car.gear=='P',{key:'gearP',also:'brake'})]},
+ act('Michigan law wants your wheels within 12 inches of the curb. Shift to P.',g=>g.car.gear=='P',{key:'gearP',also:'brake'})]},
+{id:'mleft',name:'The Michigan left',sub:'Boulevard, turnaround, left on red',time:'5 min',where:'town',traffic:12,start:g=>{g.on('E5','B2',250);g.ready()},steps:[
+ {say:'We drive south on Mill Street to Lakeland Boulevard. A boulevard is two one-way roads with grass between them. We want to go left, to the east, but the signs do not allow a left turn here.',init(g){g.guide.set(chain(['E5','B2']),395)},test:g=>g.guide.done,drive:1},
+ {say:'So we make a Michigan left. Stop at the sign, turn right, then move to the left lane: mirror, signal, shoulder check.',init(g){g.guide.set(chain(['E5','B2','B3']),70)},test:g=>g.guide.done,drive:1},
+ {say:'Signal left and drive into the turnaround. Stop at the end and look right for traffic. When the road is clear, turn left. Now you go east.',init(g){g.guide.set(chain(['B2','B3','B1','B4']),70)},test:g=>g.guide.done,drive:1,end:g=>g.good('That was your first Michigan left.')},
+ {say:'Now from the boulevard to a street on the left side. You cannot turn left at Mill Street, so drive past it. Stay in the left lane and take the next turnaround.',init(g){g.guide.set(chain(['B1','B4','B5:Turnaround','B2']),60)},test:g=>g.guide.done,drive:1},
+ {say:'You are going west again. Move to the right lane, signal, and turn right onto Mill Street. Pass the street, turn around, turn right: that is how Michigan turns left.',init(g){g.guide.set(chain(['B5','B2','E5']),60)},test:g=>g.guide.done,drive:1,end:g=>g.good('Three easy turns instead of one dangerous one.')}]},
 {id:'country',name:'Country road',sub:'55 mph, curves, railway crossing',time:'6 min',where:'country',traffic:12,start:g=>{g.on('M5','X',1250);g.ready();g.car.vx=18;g.car.gi=4;train.next=9999},steps:[
- go(['M5','X'],1650,'County Road 12. The limit is 55. Hold a steady speed and keep three seconds behind the car ahead. Double yellow line means no passing.'),
+ go(['M5','X'],1650,'County Road 12. The limit on a Michigan county road is 55 unless a sign says something else. Hold a steady speed and keep three seconds behind the car ahead. Double yellow line means no passing.'),
  go(['M5','X'],2010,'A curve is coming. Yellow signs warn you early. Slow down before the curve, then hold the speed through it.'),
- {say:'A round yellow sign with R R: railway ahead. When the red lights flash and the gates come down, stop before the line and wait.',init(g){g.guide.set(chain(['M5','X']),2420);train.next=9999;g.trainAt=2015},test(g){const b=g.rules.at;if(g.trainAt&&b&&b.s>g.trainAt){train.next=-1;g.trainAt=0}return g.guide.done},end:g=>g.good('Never race a train.'),drive:1}]},
+ {say:'A round yellow sign with R R: railway ahead. When the red lights flash and the gates come down, stop at least 15 feet before the tracks and wait.',init(g){g.guide.set(chain(['M5','X']),2420);train.next=9999;g.trainAt=2015},test(g){const b=g.rules.at;if(g.trainAt&&b&&b.s>g.trainAt){train.next=-1;g.trainAt=0}return g.guide.done},end:g=>g.good('Never race a train.'),drive:1}]},
 {id:'interstate',name:'Interstate',sub:'Merge, change lanes, exit',time:'5 min',where:'interstate',traffic:18,start:g=>{g.on('J','W',150);g.ready();g.car.vx=11;g.car.gi=2},steps:[
  {say:'We take Interstate 48 East. The ramp is there to build up speed. Look over your left shoulder for a gap.',init(g){g.guide.set(chain(['J','W','HA','HB']),40)},test:g=>g.guide.done,drive:1},
- {say:'Good. You are on the interstate, limit 65. Now change to the middle lane: mirror, signal, shoulder check, move.',init(g){g.guide.set(chain(['HA','HB']),1000)},test:g=>g.rules.li==1,key:'left',drive:1},
+ {say:'Good. You are on the interstate. In Michigan the limit is 70 and the minimum is 55. Now change to the middle lane: mirror, signal, shoulder check, move.',init(g){g.guide.set(chain(['HA','HB']),1000)},test:g=>g.rules.li==1,key:'left',drive:1},
  {say:'Now go back to the right lane. The left lanes are for passing.',test:g=>g.rules.li==2,key:'right',drive:1},
  {say:'Exit 9 is ours. Signal, move into the exit lane, and slow down only after you have left the interstate.',init(g){g.guide.set(chain(['HA','HB','X']),440)},test:g=>g.guide.done,drive:1},
- {say:'Stop at the end of the ramp. You came down from 65, so 25 feels very slow now. Trust the speedometer, not the feeling.',init(g){g.guide.set(chain(['HB','X']),462)},test:g=>stopped(g)&&g.rules.front<8&&g.rules.front>-1.2,end:g=>g.good('That was a clean exit.'),key:'brake'}]},
+ {say:'Stop at the end of the ramp. You came down from 70, so 25 feels very slow now. Trust the speedometer, not the feeling.',init(g){g.guide.set(chain(['HB','X']),462)},test:g=>stopped(g)&&g.rules.front<8&&g.rules.front>-1.2,end:g=>g.good('That was a clean exit.'),key:'brake'}]},
 {id:'storm',name:'Rain at night',sub:'Lights, distance, soft hands',time:'5 min',where:'town',traffic:10,hour:'night',sky:'rain',start:g=>{g.on('M4','M3',30,1);g.ready();g.lightsOn=false},steps:[
- act('It is dark and it rains. Turn on your headlights before you move. In many states the law says: wipers on, lights on.',g=>g.lightsOn,{key:'lights'}),
+ act('It is dark and it rains. Turn on your headlights before you move. Michigan law wants them on from half an hour after sunset, and any time you cannot see clearly.',g=>g.lightsOn,{key:'lights'}),
  go(['M4','M3','M2','M1','J'],140,'A wet road needs about twice the distance to stop. Leave more space, brake earlier, and steer softly.'),
  go(['M1','J'],760,'River Road has bends and no street lamps. Drive only as fast as you can see. If you cannot stop inside your light, you are too fast.',{slow:1}),
  go(['M1','J','N3'],110,'At the stop sign turn right, back to town. If the car ever slides, look where you want to go and steer there gently. No hard brake.')]}];
@@ -89,4 +95,4 @@ export const TEST={id:'test',name:'Road test',sub:'Everything together',time:'8 
  {say:'Turn right onto Elm Street and drive back to the practice lot.',init(g){g.guide.set(chain(['R4','E4','E5','D']),52)},test:g=>g.guide.done,drive:1},
  box(354.35,192.2,0,2.95,6.4,'Last task. Park in the marked bay, nose first, and shift to P.',{tw:.62,tl:1.1,ta:.2,done:'Parked.'}),
  act('Shift to P.',g=>g.car.gear=='P',{key:'gearP',also:'brake'})]};
-export const PLACES=[['Practice lot','E5','D',45],['Market','N3','N4',74],['School','N1','M1',110],['Gas station','M5','X',36],['Willow Loop','R2','R4:Willow Loop',260],['Farms, County Rd 12','M5','X',1200],['Exit 9','HB','X',440],['River Road','M1','J',620],['Town center','M2','M3',70]];
+export const PLACES=[['Practice lot','E5','D',45],['Market','N3','N4',74],['School','N1','M1',110],['Gas station','M5','X',36],['Willow Loop','R2','R4:Willow Loop',260],['Farms, County Rd 12','M5','X',1200],['Exit 9','HB','X',440],['Lakeland Blvd','B1','B4',40],['River Road','M1','J',620],['Town center','M2','M3',70]];

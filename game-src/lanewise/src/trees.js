@@ -15,6 +15,9 @@ export function trees(built,shrubs,q){
   // along the streets
   for(const e of edges)if(e.walk&&e.k!='main'){const l=e.line;for(const sd of[1,-1])for(let s=20+r()*4;s<e.len-20;s+=e.k=='res'?15:19){if(r()<.12)continue;const p=l.at(s),o=e.hw+.8,x=p.x-p.dz*sd*o,z=p.z+p.dx*sd*o;if(e.name=='North St'&&sd<0&&x>62&&x<86)continue;if(built.some(b=>b[2]<14&&Math.hypot(b[0]-x,b[1]-z)<14.5&&r()<.35))continue;const t={x,z};add(x,z,1,.40+r()*.22,.12);solids.push({x,z,R:.22})}}
   for(let i=0;i<4;i++)for(const sd of[-1,1])for(let x=-262+i*140;x<-160+i*140;x+=22){const X=x+4,Z=sd*8.35;add(X,Z,1,.30+r()*.07,.15);solids.push({x:X,z:Z,R:.18})}
+  // the green middle of the boulevard
+  for(let x=-150;x<690;x+=15.5){for(const z of[596.5+r()*2,603.5+r()*2]){const X=x+r()*7;if(r()<.22||roadGap(X,z,20)<7.5||(X>252&&X<306))continue;const k=r()<.25?0:1;add(X,z,k,k?.55+r()*.35:.55+r()*.3);solids.push({x:X,z,R:.3})}}
+  for(const e of edges)if(e.name=='Lakeland Blvd'||e.name=='Lakeland Dr'||(e.name=='Mill St'&&e.k=='riv'))for(const sd of e.one?[1]:[1,-1])for(let s=26;s<e.len-24;s+=21){if(r()<.35)continue;const p=e.line.at(s),o=e.hw+7+r()*5,x=p.x-p.dz*sd*o,z=p.z+p.dx*sd*o;if(roadGap(x,z,20)<6.5||!clear(x,z,3)||(x>705&&z>560&&z<640))continue;const k=r()<.3?0:1;add(x,z,k,.7+r()*.5);solids.push({x,z,R:.35})}
   // gardens and the middle of the blocks
   for(let i=0;i<520;i++){const x=lerp(-420,330,r()),z=lerp(-215,520,r());if(Math.abs(z)<62&&Math.abs(x)<290)continue;if(roadGap(x,z,20)<9||inLot(x,z,7)||!clear(x,z,3.6))continue;const k=r()<.24?0:1;add(x,z,k,(k?.62:.7)+r()*.5);solids.push({x,z,R:.35})}
   // behind the shops
