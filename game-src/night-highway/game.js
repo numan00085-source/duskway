@@ -50,8 +50,11 @@ function spawn(){
 }
 function updCars(dt){
   var density=Math.min(.55,.22+P.dist/90000);
-  if(Math.random()<density*dt*7)spawn();
-  for(var i=G.cars.length-1;i>=0;i--){var c=G.cars[i];c.z=(c.z+dt*c.speed);var s=seg(c.z);
+  if(G.state==='play'&&Math.random()<density*dt*7)spawn();
+  for(var i=G.cars.length-1;i>=0;i--){var c=G.cars[i],sp=c.speed,gz=P.pos+segLen*10-c.z,mn=(c.kind===2?17.5:14)*segLen;
+    // whoever is behind you in your lane brakes and keeps a distance instead of driving through you
+    if(gz>0&&gz<mn+segLen*26&&Math.abs(P.x-c.offset)<(c.w+.28)/2+.05){sp=Math.min(sp,gz<mn?P.speed*.86:P.speed+Math.max(0,(gz-mn)/segLen/26)*maxSpeed*.3)}
+    c.v=(c.v==null?sp:c.v+Math.max(-maxSpeed*dt*1.4,Math.min(maxSpeed*dt*.25,sp-c.v)));c.z=(c.z+dt*c.v);var s=seg(c.z);
     if(s!==c.seg){var k=c.seg.cars.indexOf(c);if(k>-1)c.seg.cars.splice(k,1);s.cars.push(c);c.seg=s}
     if(c.z<P.pos-segLen*6||c.z>P.pos+segLen*600){var k2=c.seg.cars.indexOf(c);if(k2>-1)c.seg.cars.splice(k2,1);G.cars.splice(i,1)}}
 }
@@ -61,7 +64,7 @@ function update(dt){
   if(G.state!=='play'&&G.state!=='over'){P.pos=(P.pos+dt*maxSpeed*.2)%trackLen;return}
   var k=G.keys,left=k.ArrowLeft||k.a||k.A||G.touchL,right=k.ArrowRight||k.d||k.D||G.touchR,brake=k.ArrowDown||k.s||k.S,nit=k[' ']||G.nitroBtn;
   var s=seg(P.pos+segLen*10),sp=P.speed/maxSpeed;
-  if(G.state==='over'){P.speed=Math.max(0,P.speed+decel*2*dt);P.pos=(P.pos+dt*P.speed)%trackLen;engine();return}
+  if(G.state==='over'){P.speed=Math.max(0,P.speed+decel*2*dt);P.pos+=dt*P.speed;if(P.pos>=trackLen){P.pos-=trackLen;G.cars.forEach(function(c){c.z-=trackLen})}updCars(dt);engine();return}
   P.t+=dt;
   var top=P.top+Math.min(.3,P.dist/160000);
   P.pos=(P.pos+dt*P.speed);if(P.pos>=trackLen){P.pos-=trackLen;G.cars.forEach(function(c){c.z-=trackLen})}
@@ -80,15 +83,13 @@ function update(dt){
   // collisions & near misses
   var pz=P.pos+segLen*10,pw=.28;
   G.cars.forEach(function(c){
-    var dz=c.z-pz;
-    if(!c.passed&&dz<0&&dz>-segLen*2.2){ // car is at player depth
-      if(P.speed>c.speed*.5||true){
-        var dxo=Math.abs(P.x-c.offset);
-        if(overlap(P.x,pw,c.offset,c.w,.8)&&dz>-segLen*1.6){if(P.inv<=0)crash(c)}
-        else if(!c.crashed&&dz<-segLen*.4&&dxo<.62&&P.speed>c.speed){c.passed=true;nearMiss(dxo)}
-      }
+    var dz=c.z-pz,L=(c.kind===2?9.7:6.4)*segLen;// real lengths: both noses and tails count
+    if(!c.passed&&dz<L&&dz>-L){
+      var dxo=Math.abs(P.x-c.offset);
+      if(overlap(P.x,pw,c.offset,c.w)){if(P.inv<=0){if(dz>L*.55)P.pos-=L-dz;else P.x+=(P.x<c.offset?-1:1)*Math.max(0,(pw+c.w)/2-dxo+.02);crash(c)}}
+      else if(!c.crashed&&dz<-L*.35&&dxo<.62&&P.speed>c.speed){c.passed=true;nearMiss(dxo)}
     }
-    if(dz<-segLen*2.2)c.passed=true;
+    if(dz<-L)c.passed=true;
   });
   engine();
 }

@@ -37,7 +37,7 @@ h2{margin:0 0 6px;font-size:40px;letter-spacing:.02em;text-shadow:0 3px 0 #0006}
 .hint{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;color:#fffd;text-shadow:0 1px 3px #0008;pointer-events:none;z-index:3}
 #toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);font-size:26px;font-weight:900;text-shadow:0 3px 0 #0007;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s;text-align:center;white-space:nowrap}
 /* ---- gold logo ---- */
-.logo{position:relative;display:inline-block;font-weight:900;font-style:italic;font-size:min(17vw,124px);line-height:1;letter-spacing:.01em;font-family:"Trebuchet MS","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif}
+.pill b{white-space:nowrap}.logo{position:relative;display:inline-block;font-weight:900;font-style:italic;font-size:min(17vw,15.5vh,124px);line-height:1;letter-spacing:.01em;font-family:"Trebuchet MS","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif}
 .logo span{display:block;white-space:nowrap}
 .logo i{display:block;font-style:inherit;font-size:.5em;letter-spacing:.16em;line-height:.95;margin-bottom:-.04em}
 .logo .g{background:linear-gradient(180deg,#f6feff 0%,#c4f1ff 20%,#74cdf7 47%,#2f93e2 52%,#4db2f2 74%,#aee6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #1d62ad;paint-order:stroke fill;filter:drop-shadow(0 0 3px #eaf9ff) drop-shadow(0 4px 0 #1a56a0) drop-shadow(0 8px 0 #0e3472) drop-shadow(0 18px 16px #082a6a99)}
@@ -75,13 +75,14 @@ body.banner .sel,body.banner .wal,body.banner #bGo,body.banner #mute,body.banner
 .tipc{margin-top:12px;font-size:clamp(13px,2.6vw,17px);font-weight:700;text-shadow:0 2px 4px #0a1a4a}.tipc b{color:#ffe27a;margin-right:8px}
 
 @media(max-height:430px){#ovS .logo{font-size:min(17vw,86px)}#ovS{padding:12px 16px 10px}}
+@media(max-width:480px){#hud{gap:5px}#hud .pill{padding:4px 8px;min-width:0}#hud .pill b{font-size:16px}#hud .pill small{font-size:8.5px;letter-spacing:.06em}#hud .pill i{font-size:9px}#mute{flex:none;width:38px;height:38px}}
 </style></head><body>
 <div id="sun"></div><canvas id="c"></canvas>
 <div class="hud off" id="hud"><div class="pill lvp"><small>LEVEL</small><b id="hL">1</b><i id="hP"></i></div><div class="pill"><small>DISTANCE</small><b id="hD">0 m</b></div><div class="pill cash"><small>CASH</small><b id="hG">$0</b></div><button id="mute" aria-label="Sound"></button></div>
 <div id="prog" class="off"><i id="pf"></i></div>
 <div id="toast"></div><div class="hint off" id="hint"></div>
 <div class="ov" id="ovS"><div><div class="logo pop"><span class="g"><i>Snow</i>Frostline</span><span class="cap" aria-hidden="true"><i>Snow</i>Frostline</span><span class="shine" aria-hidden="true"><i>Snow</i>Frostline</span></div></div>
-<div><div class="sel"><button id="lvPrev" aria-label="Previous level"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 4.500v15L5 12z"/></svg></button><div class="lv"><small>LEVEL</small><b id="lvN">1</b><span id="lvName"></span></div><button id="lvNext" aria-label="Next level"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15L19 12z"/></svg></button></div><button class="go ice" id="bGo">Click to start!</button><div class="wal">Wallet <b id="wS">$0</b> · Steer: ← → / A D or drag · Flying levels: ↑ ↓</div></div></div>
+<div><div class="sel"><button id="lvPrev" aria-label="Previous level"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M17 4.500v15L5 12z"/></svg></button><div class="lv"><small>LEVEL</small><b id="lvN">1</b><span id="lvName"></span></div><button id="lvNext" aria-label="Next level"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15L19 12z"/></svg></button></div><button class="go ice" id="bGo">Click to start!</button><div class="wal">Wallet <b id="wS">$0</b> &nbsp; Steer: left and right keys, A D or drag &nbsp; Flying levels: also up and down</div></div></div>
 <div class="ov" id="ovWin"><div class="card"><h2 id="wT">Level complete!</h2><div class="stars" id="wStars">★︎★︎★︎</div><div class="stats"><div><small>CASH THIS LEVEL</small><b id="wC" style="color:#7dff9a">$0</b></div><div><small>BONUS</small><b id="wB" style="color:#ffe27a">$0</b></div><div><small>WALLET</small><b id="wW" style="color:#7dff9a">$0</b></div></div><p id="wP"></p><button class="go gold" id="bNx">Next level</button><button class="go alt" id="bRp">Replay</button><button class="go alt" id="bM2">Levels</button></div></div>
 <div class="ov" id="ovEnd"><div class="card"><h2 id="eT">Wiped out!</h2><div class="stats"><div><small>LEVEL</small><b id="eL">1</b></div><div><small>DISTANCE</small><b id="eD">0</b></div><div><small>CASH EARNED</small><b id="eG" style="color:#7dff9a">$0</b></div></div><p id="eP"></p><button class="go" id="bAg">Slide again</button><button class="go alt" id="bM1">Levels</button></div></div>
 <div id="boot"><div class="bsnow"></div><div class="bsnow b"></div>
@@ -569,7 +570,7 @@ function step(dt){
  shadow.position.set(S.x,.04,S.z);var sh=1/(1+S.y*.35);shadow.scale.set(1.1*sh,.01,1.8*sh);shadow.material.opacity=.10*sh;shadow.visible=true;if(st==='title'||st==='boot'){shadow.position.set(P.position.x+.5,hAt(P.position.x,0)+.1,-.6);shadow.scale.set(2.4,.01,3.8);shadow.material.opacity=.2}
  /* camera */
  var spd=Math.min(1,S.v/40);
- if(st==='title'||st==='boot'){cam.position.x+=(4.2-cam.position.x)*Math.min(1,dt*3);cam.position.y+=(10.5-cam.position.y)*Math.min(1,dt*3);cam.position.z=10.5;cam.lookAt(-.4,8.6,-5);cam.rotation.z=0}
+ if(st==='title'||st==='boot'){cam.position.x+=(4.2-cam.position.x)*Math.min(1,dt*3);cam.position.y+=(10.5-cam.position.y)*Math.min(1,dt*3);cam.position.z=10.5;cam.lookAt(-.4,innerWidth<innerHeight?8.6:9.55,-5);cam.rotation.z=0}
  else{var cx=S.x*.62,cy=S.fly?S.y*.8+4.3:5.3+S.y*.35-spd*.5,cz=S.z+(S.fly?11.8:9.6)+spd*1.2;
   cam.position.x+=(cx-cam.position.x)*Math.min(1,dt*7);cam.position.y+=(cy-cam.position.y)*Math.min(1,dt*6);cam.position.z=cz;
   cam.lookAt(S.x*.78,S.fly?S.y*.85+.6:1.4+S.y*.4,S.z-13);cam.rotation.z=-S.bank*.35*(st==='play'?1:0)}

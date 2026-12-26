@@ -23812,7 +23812,7 @@ a=extmap-allow-mixed`) !== -1) {
   };
   var de = (i) => document.getElementById(i), nf = 6972, fl = [22, 1312, 2712, 4012, 5412], ps = matchMedia("(pointer:coarse)").matches || /Android|iPhone|iPad/i.test(navigator.userAgent), pM = { high: { pr: 1.75, shadows: true, res: 2048, bloom: true, dens: 1 }, medium: { pr: 1.25, shadows: true, res: 1024, bloom: false, dens: 0.7 }, low: { pr: 0.85, shadows: false, res: 512, bloom: false, dens: 0.4 } }, L = { scene: "loading", paused: false, mode: "free", car: 0, paint: Ou[An[0].paint][1], paintIdx: An[0].paint, stage: 0, map: 0, units: "mph", qualitySetting: "auto", tier: ps ? "low" : "high", sound: true, camMode: 0, t: 0, raceT: 0, count: 0, time: 0, fps: 60, fpsAcc: 0, fpsN: 0, lowT: 0, manual: /[?&]manual=1/.test(location.search) }, Ma = JSON.parse(localStorage.getItem("dp_best") || "{}"), Ti = new vu({ antialias: false, powerPreference: "high-performance", stencil: false });
   Ti.toneMapping = fo;
-  Ti.toneMappingExposure = 0.82;
+  Ti.toneMappingExposure = 1.06;
   Ti.shadowMap.enabled = true;
   Ti.shadowMap.type = Lh;
   de("stage").appendChild(Ti.domElement);

@@ -83,7 +83,7 @@ html,body,#app{background:#05060c}
   <button id="bNew" title="New game"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8M4 4v6h6"/></svg></button></div>
 </header>
 <main><div id="board"></div></main>
-<div class="hint">Swipe or use arrow keys / WASD</div>
+<style>@media(min-aspect-ratio:1/1){.hint{left:18px!important;right:auto!important;bottom:14px!important;text-align:left!important}}</style><div class="hint">Swipe or use arrow keys / WASD</div>
 <div id="over"><div class="card"><h2 id="ot">Game over</h2><p id="op"></p><div class="row2"><button id="bAgain">Play again</button><button id="bGo" class="alt" style="display:none">Keep going</button></div></div></div>
 </div>
 <script>

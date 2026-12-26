@@ -164,16 +164,31 @@ table.rs td:last-child,table.rs th:last-child{text-align:right;font-weight:900}
 @media (max-height:520px){.rooms{max-height:calc(100vh - 250px)}#lobby .card2{padding:10px}#lobby .note{display:none}.qm{margin:6px 0 6px}}
 @media (max-height:420px){.card2{padding:12px}.tag{margin-bottom:8px}.btn{padding:9px 14px}}
 
-/* classic look: flat colors, white slanted oval, plain corner numbers */
-.frame{background:var(--c1)}.frame::after{background:linear-gradient(120deg,#ffffff30 0%,transparent 40%)}
-.frame::before{display:none}
-.oval{width:7.4em;height:10.6em;margin:-5.3em 0 0 -3.7em;border-radius:50%;transform:rotate(28deg);box-shadow:none;background:#fff}
-.oval .g{transform:rotate(-28deg);font-size:4.6em;color:var(--c1);text-shadow:.03em .04em 0 #0003;font-family:"Arial Black",Impact,system-ui,sans-serif}
-.oval .g.sp svg{width:1em;height:1em}
-.c-w .frame{background:#15151c}.c-w .oval{background:conic-gradient(#e8333a 0 25%,#1f6fd8 25% 50%,#2fa84f 50% 75%,#f7c515 75% 100%)}
-.c-w .oval .g{color:#fff;font-size:3.6em;text-shadow:0 .04em .1em #000b}
-.cor{font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:1.7em}
-.c-w .cor{color:#fff}
+/* our own card design: enamel in four jewel colors, a cut stone in the middle, a sign for every color so nobody needs to tell them apart by color alone */
+:root{--hx:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%)}
+.c-r{--k0:#ff6a6f;--k1:#d4253f;--k2:#7c0d2b}.c-a{--k0:#ffd35a;--k1:#ec9a12;--k2:#9a5404}.c-g{--k0:#4fdc9a;--k1:#12945c;--k2:#06492f}.c-b{--k0:#66b4ff;--k1:#2467d6;--k2:#0e2f7e}.c-w{--k0:#8a74d8;--k1:#352a66;--k2:#130e2c}
+.face{background:linear-gradient(150deg,#fff7dc,#e2bd78 30%,#fff0c4 52%,#b98a42);padding:.34em}
+.frame{background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff12 0 10deg,transparent 10deg 20deg),radial-gradient(ellipse at 50% 44%,var(--k0) -12%,var(--k1) 46%,var(--k2) 108%);border-radius:.72em}
+.frame::before{display:block;inset:.42em;border:.09em solid #ffe9b4a8;border-radius:.42em}
+.frame::after{background:linear-gradient(118deg,#ffffff55 0%,#ffffff14 26%,transparent 40%,transparent 72%,#ffffff18 100%);box-shadow:inset 0 0 1.4em #0006}
+.oval{width:7.1em;height:7.9em;margin:-3.95em 0 0 -3.55em;border-radius:0;transform:none;box-shadow:none;background:linear-gradient(150deg,#fffbe8,#e9c680 45%,#fff2c8 60%,#a87a36);clip-path:var(--hx);-webkit-clip-path:var(--hx)}
+.oval::before{content:"";position:absolute;inset:.32em;clip-path:var(--hx);-webkit-clip-path:var(--hx);background:conic-gradient(from -30deg,var(--k1) 0 60deg,var(--k2) 60deg 120deg,var(--k1) 120deg 180deg,var(--k2) 180deg 240deg,var(--k1) 240deg 300deg,var(--k0) 300deg 360deg)}
+.oval::after{content:"";position:absolute;inset:1.15em;clip-path:var(--hx);-webkit-clip-path:var(--hx);background:linear-gradient(165deg,var(--k0) -10%,var(--k1) 45%,var(--k2) 115%)}
+.oval .g{transform:none;z-index:1;color:#fff;font-size:4em;font-weight:900;font-family:"Avenir Next","Segoe UI",Inter,system-ui,sans-serif;letter-spacing:-.04em;text-shadow:0 .035em 0 var(--k2),0 .07em .12em #0009}
+.oval .g.sp svg{width:.92em;height:.92em;filter:drop-shadow(0 .03em 0 var(--k2)) drop-shadow(0 .06em .08em #0008)}
+.c-w .oval{background:linear-gradient(150deg,#fffbe8,#e9c680 45%,#fff2c8 60%,#a87a36)}
+.c-w .oval::before{background:conic-gradient(from 0deg,#d4253f 0 90deg,#2467d6 90deg 180deg,#12945c 180deg 270deg,#ec9a12 270deg)}
+.c-w .oval::after{background:linear-gradient(165deg,#4a3d86,#130e2c)}
+.c-w .oval .g{color:#fff;font-size:3.3em;text-shadow:0 .04em .1em #000b}
+.cor{font-family:"Avenir Next","Segoe UI",Inter,system-ui,sans-serif;font-size:1.75em;letter-spacing:-.03em}.cor.tl{left:.44em;top:.36em}.cor.br{right:.44em;bottom:.36em}.cor.sm{font-size:1.4em}
+.cor::after{content:"";width:.42em;height:.42em;margin-top:.10em;background:#ffe9b4}
+.c-r .cor::after{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.c-a .cor::after{border-radius:50%}.c-g .cor::after{clip-path:polygon(50% 0,100% 100%,0 100%)}.c-b .cor::after{border-radius:.06em}.c-w .cor::after{clip-path:var(--hx)}
+.back{background:linear-gradient(150deg,#fff7dc,#e2bd78 30%,#fff0c4 52%,#b98a42);padding:.34em}
+.back .bk{border-radius:.72em;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff0d 0 7.5deg,transparent 7.5deg 15deg),radial-gradient(circle at 50% 50%,#4a3aa6 0,#171044 74%)}
+.back .bk i{width:6.4em;height:7.1em;margin:-3.55em 0 0 -3.2em;transform:none;border-radius:0;clip-path:var(--hx);-webkit-clip-path:var(--hx);box-shadow:none}
+.back .bk i b:nth-child(1){background:#d4253f}.back .bk i b:nth-child(2){background:#ec9a12}.back .bk i b:nth-child(3){background:#2467d6}.back .bk i b:nth-child(4){background:#12945c}
+.back .bk i::after{inset:27%;border-radius:0;clip-path:var(--hx);-webkit-clip-path:var(--hx);background:linear-gradient(#fff8e2,#e2bd78);opacity:1}
+#picker .c-r,#picker .c-a,#picker .c-g,#picker .c-b{background:radial-gradient(circle at 40% 30%,var(--k0),var(--k1) 55%,var(--k2))}
 </style></head><body>
 <div id="stage"><div id="rim"></div>
   <div id="ring"></div><div id="dir"></div>
@@ -270,7 +285,7 @@ function el(cd){
  if(/^\d$/.test(cd.v)){big='<div class="g">'+cd.v+'</div>';corner='<div class="cor tl">'+cd.v+'</div><div class="cor br">'+cd.v+'</div>'}
  else if(cd.v==='skip'||cd.v==='rev'){big='<div class="g sp">'+SP[cd.v]+'</div>';corner='<div class="cor tl sm">'+SP[cd.v].replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:3.4"')+'</div><div class="cor br sm">'+SP[cd.v].replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:3.4"')+'</div>'}
  else if(cd.v==='d2'){big='<div class="g">+2</div>';corner='<div class="cor tl">+2'+'</div><div class="cor br">+2'+'</div>'}
- else{var w4=cd.v==='w4';big='<div class="g">'+(w4?'+4':'')+'</div>';corner='<div class="cor tl sm">'+(w4?'+4':'')+'</div><div class="cor br sm">'+(w4?'+4':'')+'</div>'}
+ else{var w4=cd.v==='w4';big='<div class="g">'+(w4?'+4':'<svg viewBox="0 0 24 24"><path d="M12 1.500l2.800 7.700L22.500 12l-7.700 2.800L12 22.500l-2.800-7.700L1.500 12l7.700-2.800z"/></svg>')+'</div>';corner='<div class="cor tl sm">'+(w4?'+4':'')+'</div><div class="cor br sm">'+(w4?'+4':'')+'</div>'}
  e.innerHTML='<div class="inner down"><div class="face c-'+col+'"><div class="frame"><div class="oval">'+big+'</div>'+corner+'</div></div><div class="back"><div class="bk"><i><b></b><b></b><b></b><b></b></i></div></div></div>';
  stage.appendChild(e);cd.el=e;e.__cd=cd;e.onclick=function(){onCard(cd)};return e}
 function place(cd,x,y,r,s,z,up,dur){

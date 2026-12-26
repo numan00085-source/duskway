@@ -156,6 +156,8 @@ if GID:
                 if _q[0]=="Do I need an account?": _q[1]="Yes, a free one. Players who are 13 or older can use their Google account: one button creates the account and opens it again on any device. A username and password work too. You get a lasting player ID such as MVX-482K-917R."
 
 def write(path, content):
+    # pictures carry their own version, so a new banner shows at once instead of after a day in the browser's store
+    content = re.sub(r'(/assets/games/([\w.-]+\.(?:jpg|webp|png)))(?![\w?])', lambda m: m.group(1)+"?v="+ver("assets/games/"+m.group(2)), content)
     if path.endswith(".html"):
         open(path.strip("/"), "w").write(content); return
     d = os.path.join(".", path.strip("/")); os.makedirs(d, exist_ok=True)
