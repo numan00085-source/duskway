@@ -1220,12 +1220,13 @@
   "reward": "take your worst mistake off the result",
   "title": "LANEWISE",
   "short": "Learn to drive the Michigan way",
-  "tagline": "Buckle up, start the engine and learn to drive a car on Michigan roads. You sit in a detailed cockpit with both hands on the wheel, and an instructor talks you through thirteen lessons: smooth braking, turns and signals, four-way stops, traffic lights, school buses, parallel parking, the famous Michigan left, a railway crossing, the interstate, and rain at night. Then take the road test, or drive freely through the town of Maple Hollow in any weather.",
+  "tagline": "Buckle up, start the engine and learn to drive a car on Michigan roads. You sit in a detailed cockpit with both hands on the wheel, and an instructor talks you through fourteen lessons: smooth braking, turns and signals, four-way stops, traffic lights, school buses, parallel parking step by step, the three yard exercises of the skills test, the famous Michigan left, a railway crossing, the interstate, and rain at night. Then take the road test, or drive freely through the town of Maple Hollow in any weather.",
   "category": "car",
   "badges": [
    "3D",
    "Driving simulator",
-   "13 lessons",
+   "14 lessons",
+   "Parallel parking",
    "Michigan left",
    "Cockpit view"
   ],
@@ -1284,6 +1285,14 @@
     "Which rules does the game follow?",
     "Michigan's. For example: 25 mph in town and in the school zone, 55 on county roads, 55 to 70 on the interstate, at least 20 feet from a stopped school bus with red lights, and parking within 12 inches of the curb. The game is not connected with the State of Michigan."
    ],
+   [
+     "How do I learn parallel parking here?",
+     "Lesson 10 shows it to you first: the instructor parks the car while you watch the wheel, the mirrors and a drawing from above. Then you do it yourself in small steps: stop beside the front car, wheel full right and roll back to about 40 degrees, wheel straight, wheel full left, then move to the middle. The game shows how many inches you are from the curb. After that you leave the space, and park once more in a smaller one without help."
+    ],
+    [
+     "What is the skills test yard?",
+     "Lesson 11 follows the three basic control exercises in Michigan's driving skills test study guide: stop within two feet of a line, back into an opening on the left, and parallel park in a space as long as your car plus six feet. Touching a line or making an extra move is an error, and more than six errors fail."
+    ],
    [
     "What is a Michigan left?",
     "On many Michigan boulevards you cannot turn left at the crossing. You drive past it, make a U-turn through a turnaround in the grass median, come back and turn right. One lesson teaches exactly that."

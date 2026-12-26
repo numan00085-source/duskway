@@ -55,7 +55,7 @@ export class Rules{constructor(g){this.g=g;this.reset()}
       if(!b.e.one&&this.hold('wr',b.lat*sg<-.55&&v>1.5&&Math.abs(b.h)>.8&&b.e.k!='drv'&&!g.allowWrong,dt,1.3))this.fault('wrong');
       if(b.e.one&&this.hold('ow',b.h<-.7&&c.vx>1.2,dt,1))this.fault('oneway');
       const n=e.n;if(n>1){const x=e.one?b.lat+n*e.lw/2:b.lat*sg,i=Math.floor(x/e.lw),f=x/e.lw-i;const ok=i>=0&&i<n;if(ok&&f>.2&&f<.8&&fr>1){if(this.li>=0&&i!=this.li&&this.lD===D){const right=i>this.li;if(!(right?S.r:S.l)&&!(g.now-(right?g.sigRt:g.sigLt)<2.5))this.fault('lane');else this.praise('Clean lane change.')}this.li=i;this.lD=D}if(this.hold('ln',ok&&(f<.13||f>.87)&&i!=(f<.5?0:n-1)&&v>4&&!S.l&&!S.r,dt,3.2))this.fault('line')}else{this.li=-1}
-      if(e.k=='ramp'&&e.b.id=='HA'&&c.x>640&&mph<42&&this.hold('mg',true,dt,1))this.fault('merge');
+      if(e.k=='ramp'&&e.b.id=='HA'&&c.x>640&&mph<37&&this.hold('mg',true,dt,1))this.fault('merge');
       if(this.hold('slow',e.lim>=45&&mph<(e.k=='hwy'?53:e.lim*.55)&&fr>160&&s>120&&e.len-s>120&&!this.lead(60)&&c.gear=='D'&&!g.slowOk,dt,9))this.fault('slow')}
     // ---- out of a crossing: was it announced?
     if(this.pt&&!this.box&&D&&D!==this.pt.D){const P=this.pt,n=P.D.next.find(q=>q.to===D);if(n){if(n.t&&!(n.t>0?P.r:P.l))this.fault('sig');else if(n.t)this.praise(n.t>0?'Good right turn.':'Good left turn.');if(P.red&&P.min<=.35&&n.t<=0)this.fault('red')}this.pt=null}

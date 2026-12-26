@@ -38,6 +38,7 @@ export function build(M,rd,hi){
       const Q=C.map((c,q)=>{let ox=-ln.dz[q],oz=ln.dx[q];if((c[0]-n.x)*ox+(c[1]-n.z)*oz<0){ox=-ox;oz=-oz}return{x:c[0],z:c[1],ox,oz,s:ln.s[q]}});const town=a.l.e.walk&&b.l.e.walk,W=town?(dt(a.l.e)||dt(b.l.e)?MAINP:TOWN):LANE;
       // the winding must match the sides of the roads
       const w=(Q[1].x-Q[0].x)*Q[0].oz-(Q[1].z-Q[0].z)*Q[0].ox;strip(w>0?Q:flip(Q),W,inner?CR-.05:99)}
+    n.ring=ring.slice();
     // the middle, as a fan
     const q=bag.get('road',n.x,n.z,RA),v=q.p.length/3;const put=(x,z)=>{q.p.push(x,H(x,z),z);q.n.push(0,1,0);q.x.rd.push(0,0,99,0);q.x.rm.push(0,0,0,0)};put(n.x,n.z);for(const p of ring)put(p[0],p[1]);for(let i=0;i<ring.length;i++)q.i.push(v,v+1+(i+1)%ring.length,v+1+i)}
   // ---- parking lots

@@ -63,3 +63,6 @@ export function roadGap(x,z,max=40){let m=max;const R=Math.ceil(max/CELL);for(le
 export const LOTS=[{id:'yard',x0:340,x1:446,z0:82,z1:198,name:'Practice lot'},{id:'mart',x0:16,x1:132,z0:-262,z1:-166,name:'Market lot'},{id:'martin',x0:69,x1:77,z0:-166,z1:-143.5,name:'Market lot'},{id:'gas',x0:300,x1:340,z0:9,z1:44,name:'Gas station'},{id:'gasin',x0:308,x1:332,z0:4,z1:10,name:'Gas station'}];
 export const inLot=(x,z,m=0)=>LOTS.find(l=>x>l.x0-m&&x<l.x1+m&&z>l.z0-m&&z<l.z1+m);
 export const RAIL={z:-420,xs:[0,2260]};
+
+/** the crossing whose pavement (rounded corners included, m metres more) holds this point */
+export function onCrossing(x,z,m=0){for(const k in nodes){const n=nodes[k],P=n.ring;if(!P||Math.abs(x-n.x)>40||Math.abs(z-n.z)>40)continue;let c=false,d=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if((b>z)!=(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c;const u=e-a,v=f-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));d=Math.min(d,Math.hypot(a+u*t-x,b+v*t-z))}if(c||d<m)return n}return null}
