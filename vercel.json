@@ -34,15 +34,19 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     },
     {
-      "source": "/(site-config|games).json",
+      "source": "/assets/v.json",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
-          "value": "*"
+          "value": "https://duskway-admin.vercel.app"
         },
         {
           "key": "Cache-Control",
@@ -52,7 +56,7 @@
     }
   ],
   "buildCommand": "python3 build.py",
-  "outputDirectory": ".",
+  "outputDirectory": "dist",
   "redirects": [
     {
       "source": "/play/campau-corner/",
@@ -63,6 +67,16 @@
       "source": "/play/campau-corner",
       "destination": "/games/",
       "permanent": false
+    },
+    {
+      "source": "/dmca/",
+      "destination": "/terms/#copyright",
+      "permanent": true
+    },
+    {
+      "source": "/dmca",
+      "destination": "/terms/#copyright",
+      "permanent": true
     }
   ]
 }

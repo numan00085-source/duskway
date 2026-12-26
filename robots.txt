@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /embed/
-Disallow: /adcheck/
+Disallow: /api/
 
 Sitemap: https://duskwaygames.com/sitemap.xml

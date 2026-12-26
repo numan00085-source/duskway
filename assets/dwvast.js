@@ -1,4 +1,4 @@
-/* Reads a VAST video tag, follows wrappers, and refuses ads that do not fit a games site. Used by site.js and by /adcheck/. */
+/* Reads a VAST video tag, follows wrappers, and refuses ads that do not fit a games site. Used by site.js. */
 (function(){
   var BAD=/casino|gambl|betting|\bbets?\b|\d+x?bet\b|1xbet|bet365|sportsbook|poker|roulette|jackpot|\bslots?\b|lottery|dating|hook-?up|flirt|single (wom|m)en|hot girls?|escort|porn|\bsex|xxx|\badult\b|nude|onlyfans|webcam|livejasmin|stripchat|viagra|erection|penis|\bcbd\b|cannabis|\bvape|vodka|whisk|\bvpn\b|antivirus|virus (found|detected)|pc cleaner|cleaner app|driver update|browser extension|crypto|bitcoin|forex|binary option|payday/i;
   // tells a blocked address (device, network or ad blocker) from an answer that the browser may not read (the server gives no permission)

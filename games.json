@@ -46,7 +46,9 @@
   "hero": "assets/games/hue-sort-hero.jpg",
   "embed": "embed/hue-sort/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## How the puzzle works\nEvery tube holds four balls. Pick a tube and the top ball lifts out, then choose where it lands. If several balls of the same color sit on top of each other, they travel together, so a good move can shift three balls at once. A ball may only land on its own color or in an empty tube.\nLevel 1 starts with three colors and two empty tubes. One more color joins every two levels until ten are on the board. The game solves every level by itself before it shows it to you, so there is always a way out, even when it does not look like it.\n## Tips that really help\n- **Guard your empty tubes.** An empty tube is your only free space. Fill one only when the move opens a color you need right away.\n- **Dig where the color is buried deepest.** Look for the tube with the most different colors and take it apart first, while you still have room.\n- **Finish one color early.** A completed tube never needs attention again, and the board suddenly feels smaller.\n- **Look two moves ahead.** Before you lift a ball, check what is under it and whether that ball has a place to go.\n## Hint, Undo and the extra tube\nHint marks a move that keeps the level solvable. If it finds nothing, take back a step or two with Undo. You can also add one extra tube per level. It is worth saving for levels with eight colors or more. The counter remembers your lowest number of moves for each level, so you can return later and try to beat it.",
+  "added": "2026-12-18"
  },
  {
   "slug": "merge-orbit",
@@ -96,7 +98,9 @@
   "hero": "assets/games/merge-orbit-hero.jpg",
   "embed": "embed/merge-orbit/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## Eleven worlds, one rule\nYou slide the whole board and two equal worlds that meet become the next one. The chain goes like this: rock, moon, Mercury, Mars, Venus, Earth, Neptune, Uranus, Saturn, Jupiter and finally the Sun, which carries the number 2048. After every slide a new small orb appears on a free spot. Nine times out of ten it is a rock, and now and then a moon.\n## A plan that works\n- **Choose a corner and stay there.** Keep your biggest world in one corner and build the next biggest beside it. Most lost games start with the big one drifting to the middle.\n- **Use only three directions.** If your corner is at the bottom, avoid sliding up. One careless slide can put a small rock under your Saturn.\n- **Build a row in order.** Saturn next to Uranus next to Neptune falls together in three quick merges.\n- **Clean up early.** Small orbs block the board. When it is half full, merge the little ones before you chase the next record.\n## When you are stuck\nUndo takes back recent moves, so use it to look at both options before you choose. The game ends only when the board is full and no neighbors match. After the Sun you can keep going, because two Suns also merge and the score has no upper limit. The planets are drawn by the game itself, with craters on Mercury, bands on Jupiter and rings on Saturn.",
+  "added": "2026-12-18"
  },
  {
   "slug": "orb-pop",
@@ -150,7 +154,9 @@
   "hero": "assets/games/orb-pop-hero.jpg",
   "embed": "embed/orb-pop/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## Reading the board\nShoot a marble so that it touches at least two others of its color, and the whole group pops. The bigger win is what hangs below. Marbles that lose their connection to the ceiling all fall at once and give extra points, so the best target is often not the largest group but the one that holds the others up.\nFour colors are in play on the first two levels. A fifth joins on level 3 and a sixth on level 5. Clearing the board gives a bonus of 100 points times the level number.\n## The ROW IN counter\nThe counter next to your next marble shows how many shots without a pop you have left before a new row pushes in from the top. You start with seven. From the higher levels only four remain. Any pop resets it, so when the counter is at one, take a safe small group instead of a risky long shot.\n## Tips for a longer run\n- **Bank off the walls.** The aiming line shows the bounce. Behind a wide front row, the wall is often the only way in.\n- **Swap first, shoot second.** Tap the NEXT marble or press X to trade. It costs nothing.\n- **Work from the side.** Opening one side to the ceiling lets you drop whole sections with one shot.\n- **Do not bury a color.** If you must place a marble that pops nothing, put it next to its own color.\nThe round is over when a marble reaches the dashed line, so clear low hanging groups before you go for the big drop.",
+  "added": "2026-12-18"
  },
  {
   "slug": "hoop-rush",
@@ -196,7 +202,9 @@
   "hero": "assets/games/hoop-rush-hero.jpg",
   "embed": "embed/hoop-rush/index.html",
   "credits": "Created by Duskway. People in the stands based on MakeHuman (CC0).",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Sixty seconds on the clock\nYou shoot by dragging back, like with a slingshot. The farther you pull, the harder the throw, and the dotted line shows the first part of the flight. After every basket the hoop moves to a new place, so no two shots are the same.\n## How points are counted\n- A normal basket gives **2 points**.\n- A swish, a ball that touches neither rim nor board, gives **3 points** and puts **2 seconds** back on the clock.\n- Every basket in a row adds one more point, up to three extra. From the third in a row your ball is on fire.\n- One miss sets the row back to zero.\n## How to score higher\n- **Shoot high.** A steep arc drops through the ring from above. Flat shots hit the front of the rim.\n- **Set the power first, then the angle.** Hold the drag at one length and only turn it. Changing both at once is what makes most shots miss.\n- **Do not rush the first five.** A calm start builds the row, and the row is worth more than speed.\n- **Use the board when the hoop is close.** From far away aim for the swish and its two seconds.\nWith clean swishes a round can last well over a minute, and this is how the highest scores happen. Your best result is kept in your browser.",
+  "added": "2026-12-18"
  },
  {
   "slug": "classic-solitaire",
@@ -253,14 +261,16 @@
   "hero": "assets/games/classic-solitaire-hero.jpg",
   "embed": "embed/classic-solitaire/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## The rules in one minute\nSeven columns lie on the table and the rest of the deck waits in the stock. You build the columns downward in alternating colors, a red 6 on a black 7 for example, and carry the four suits from Ace to King to the foundations at the top. Only a King may move into an empty column. When all 52 cards are on the foundations, you have won.\n## How the score works\n- A card to the foundation: **10 points**.\n- Turning over a hidden card: **5 points**.\n- A card from the draw pile to a column: **5 points**.\n- Taking a card back from the foundation: **15 points less**.\n- Going through the stock again: **100 points less** in Draw 1, **20** in Draw 3.\n## Good habits\n- **Turn hidden cards first.** Between two moves, take the one that opens a face-down card, best of all in the longest column.\n- **Do not empty a column without a King.** An empty column that nobody can use is not worth much.\n- **Hold back low cards at times.** A red 5 on the foundation cannot carry a black 4 any more. Keep the suits about level.\n- **Look at the draw pile before you commit.** In Draw 3 the order matters, and playing one card changes which ones you reach next.\nNot every deal can be won, which is part of the real game. Undo goes back as far as you like, so you can find out which move decided it. When every card is face up, the game finishes the rest for you.",
+  "added": "2026-12-18"
  },
  {
   "slug": "night-highway",
   "reward": "one more life",
   "title": "Night Highway",
   "short": "Weave through dusk traffic, chain near misses and hit the nitro.",
-  "tagline": "Endless highway racer at dusk",
+  "tagline": "An endless highway at dusk. Weave through evening traffic, pass as close as you dare to build a combo, and use your nitro when the road opens up.",
   "category": "car",
   "badges": [
    "Free",
@@ -298,13 +308,15 @@
   "hero": "assets/games/night-highway-hero.jpg",
   "embed": "embed/night-highway/index.html",
   "credits": "Created by Duskway. Car shape: \"Car Concept\" by Eric Chadwick (CC BY 4.0), changed.",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Why close is good\nDriving safely in an empty lane gives you very few points. The score comes from near misses. Pass a car closely without touching it and you get a bonus, a longer combo and a bit of nitro. The combo climbs to nine, and each step makes both the bonus and the distance count for more. It runs out after three and a half seconds without another close pass.\n## Lives and crashes\nYou have three lives. A crash takes one, cuts your speed and ends the combo. For a moment afterwards nothing can hit you, so use that time to find a clear lane instead of accelerating straight away.\n## Driving better\n- **Look far ahead, not at your own car.** The gap you need is the one that will be open in two seconds.\n- **Lift before you dodge.** A short tap on the brake often makes room that steering alone does not.\n- **Save nitro for open road.** A full tank lasts about three and a half seconds. In dense traffic it only makes gaps close faster.\n- **Pass on the side with an exit.** If both neighbors are taken, one surprise lane change ends the run.\n- **Keep the combo alive with easy passes.** Three simple ones are worth more than one heroic one.\n## The setting\nThe sky changes while you drive, from the last orange light to the blue of the night. The game was made to run on simple laptops, so a school or office Chromebook handles it without trouble.",
+  "added": "2026-12-18"
  },
  {
   "slug": "daily-grid",
   "title": "Daily Grid",
-  "short": "A fresh number-logic puzzle every time, with notes, hints and three difficulty levels.",
-  "tagline": "Classic 9x9 number logic puzzle",
+  "short": "Number logic, new every time",
+  "tagline": "A calm 9 by 9 number puzzle in three levels. Every grid has exactly one solution, with pencil notes, hints and a clock for those who want to beat their own time.",
   "category": "puzzle",
   "badges": [
    "Free",
@@ -350,14 +362,16 @@
   "hero": "assets/games/daily-grid-hero.jpg",
   "embed": "embed/daily-grid/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## The rules\nFill the grid so that every row, every column and every 3 by 3 box contains the numbers 1 to 9 exactly once. You never have to guess. Each puzzle is tested before you see it, and it has only one solution.\n## Three levels\n- **Easy** starts with 40 given numbers.\n- **Medium** starts with 32.\n- **Hard** starts with 27, and here you will want pencil notes.\nThree wrong numbers end the round. Hints fill in a correct number, but a time with hints does not count as a personal record.\n## Techniques from simple to clever\n- **Last free cell.** Look for rows, columns and boxes with only one or two gaps. They solve themselves.\n- **Scanning.** Take one number, say 7, and follow the rows and columns where it already stands. Often only one cell of a box is left for it.\n- **Notes.** Press N and write down the candidates. When a cell has just one left, you have found it.\n- **Pairs.** If two cells in the same box can only be 2 and 5, no other cell of that box can be 2 or 5. Erase them there and new singles appear.\n## A small training plan\nStart with Easy without notes until you finish in under eight minutes. Move to Medium and use notes only when scanning stops. When you take on Hard, fill in the notes for every cell first. It feels slow, but it is faster in the end and saves you from the third mistake.",
+  "added": "2026-12-18"
  },
  {
   "slug": "neon-breaker",
   "reward": "one more life",
   "title": "Neon Breaker",
   "short": "Smash glowing bricks, catch power-ups and clear 10 levels.",
-  "tagline": "Neon brick breaker with power-ups",
+  "tagline": "Keep the ball in the air, break glowing bricks and catch falling power-ups through ten levels that get faster and tougher.",
   "category": "action",
   "badges": [
    "Free",
@@ -391,14 +405,16 @@
   "hero": "assets/games/neon-breaker-hero.jpg",
   "embed": "embed/neon-breaker/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## The combo is everything\nA brick is worth 10 points, tougher ones more. What counts is the combo. Each brick you break before the ball comes back to your paddle raises the multiplier, up to five times. When the ball touches the paddle, it starts again. So the way to a high score is to send the ball above the bricks, where it bounces between the wall and the top and clears a whole row by itself. Finishing a level adds 500 points.\n## Steering with the paddle\nWhere the ball lands decides where it goes. The middle sends it almost straight up, the edge sends it far to the side. Use the edges to open a gap at the left or right wall and then play the ball through it.\n## The four power-ups\n- **Wide paddle:** more room for 12 seconds. Good moment to try sharp angles.\n- **Multi-ball:** each ball becomes three. You lose a life only when the last one is gone.\n- **Slow ball:** eight seconds to breathe, most useful from level 7 on.\n- **Laser:** ten seconds of shooting with a click, a tap or Space. Best against the last lonely bricks.\nDo not leave the ball to chase a power-up. A missed capsule costs nothing, a missed ball costs one of your three lives.\n## How it gets harder\nThe ball leaves the paddle a little faster on every level and speeds up during long rallies. From level 3 the top rows need two hits, and from level 4 a few bricks need three.",
+  "added": "2026-12-18"
  },
  {
   "slug": "sky-stack",
   "reward": "keep the fallen tower",
   "title": "Sky Stack",
   "short": "Drop floor after floor and build a tower from the evening city up to the stars.",
-  "tagline": "One-tap stacking challenge",
+  "tagline": "Build a tower into the evening sky with a single tap. Drop each floor exactly on the one below, or watch the overhang break away.",
   "category": "casual",
   "badges": [
    "Free",
@@ -429,14 +445,16 @@
   "hero": "assets/games/sky-stack-hero.jpg",
   "embed": "embed/sky-stack/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## One tap, one floor\nA new floor hangs from the crane and swings across the tower. Tap at the right moment and it drops. Whatever sticks out over the edge breaks off and falls, and the next floor is only as big as what is left. A miss ends the building.\nThe direction changes every time. One floor comes from the left, the next from behind, so you have to line up both sides of the tower.\n## Points and perfect drops\n- A normal floor gives **1 point**.\n- A perfect drop gives **3 points** and keeps the full size.\n- From the **third perfect in a row**, the tower grows a little wider again. This is the only way to win back lost space.\n## How to build higher\n- **Watch the edge, not the middle.** Fix your eyes on one edge of the tower and tap when the edges meet.\n- **Tap a little early.** Most people react late, so most floors break off on the far side.\n- **Use the rhythm.** The speed goes up slowly and evenly. Count along with the swing and it becomes almost like music.\n- **Small tower, small goals.** When only a narrow strip is left, forget the points and wait for the safest pass. The floor swings back as often as you like.\n## The view\nThe higher you build, the more of the city lies below you, with its streets, river and bridges, until only the sky is left. The game needs one button, so it works just as well on a phone in one hand as with the space bar.",
+  "added": "2026-12-18"
  },
  {
   "slug": "tiny-defense",
   "reward": "10 more lives",
   "title": "Tiny Defense",
   "short": "Build gun posts, upgrade them and stop 20 waves of tanks and vehicles in 3D.",
-  "tagline": "Compact tower defense strategy",
+  "tagline": "Twenty waves of enemy vehicles roll toward your base. Build and upgrade three kinds of towers, spend your gold wisely and hold the road.",
   "category": "strategy",
   "badges": [
    "Free",
@@ -478,13 +496,15 @@
   "hero": "assets/games/tiny-defense-hero.jpg",
   "embed": "embed/tiny-defense/index.html",
   "credits": "Created by Duskway.",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Your three towers\n- **Blaster, 50 gold.** Fires more than twice a second at single targets. The backbone of every defense.\n- **Frost, 70 gold.** Little damage, but hit vehicles drive at half speed, so every other tower gets more shots.\n- **Cannon, 100 gold.** Slow and heavy. Its shell hurts everything around the target, which makes it perfect for tight columns.\nEach tower can be upgraded twice, for more damage, longer range and faster fire. Selling gives back 60 percent of what you spent, so moving a tower is allowed but not free.\n## What comes down the road\nScouts are quick and weak and appear from wave 3. Tanks join in wave 5. Every fifth wave brings the twin gun boss, which costs five lives if it gets through, while a normal vehicle costs one. You begin with 130 gold and 20 lives. A finished wave pays 20 gold plus 4 for each wave you have reached.\n## A solid opening\n- Put two Blasters at the first bend. In a curve, vehicles stay in range longer than on a straight road.\n- Add a Frost tower beside them before wave 5.\n- Buy the first Cannon when the groups get dense, around wave 6 or 7.\n- After that, upgrade the tower at the best spot before you build a new one at a poor spot.\n## Calling waves early\nPress Space or the wave button to start the next one at once. It saves time but gives you less time to build, so do it only when nothing got past your first bend. The speed button doubles the pace of the whole game.",
+  "added": "2026-12-18"
  },
  {
   "slug": "spot-kick",
   "title": "Spot Kick",
   "short": "A floodlit penalty shootout. Swipe to shoot, bend the ball and beat a diving keeper.",
-  "tagline": "Penalty shootout challenge",
+  "tagline": "Step up to the penalty spot in a full stadium. Swipe to shoot, bend the ball around the keeper and win round after round.",
   "category": "sports",
   "badges": [
    "Free",
@@ -526,14 +546,16 @@
   "hero": "assets/games/spot-kick-hero.jpg",
   "embed": "embed/spot-kick/index.html",
   "credits": "Created by Duskway. People based on MakeHuman (CC0).",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Five kicks, three goals\nA round has five penalties. Score three or more and you move on to the next one, against a keeper who reacts a bit faster and guesses a bit better. Score fewer and the shootout ends there.\n## Your finger is your foot\nSwipe up from anywhere on the screen. The direction sets the corner, the length and speed set the power, and a curved swipe bends the ball. There is no power bar, and after a few kicks you will feel how much is enough.\n## How a goal is scored\n- Every goal gives **100 points**.\n- A row of goals adds **20 more** for each one before.\n- The **top corner** is worth **150 extra**.\nA save, a miss or a hit on the post ends the row, but the points you have already collected stay.\n## Tips from the spot\n- **Corners beat power.** A medium shot low beside the post goes in more often than a hard one near the middle.\n- **Mix your sides.** Do not shoot three times in a row to the same corner.\n- **Bend it outward.** Aim just inside the post and let the curve carry the ball away from the gloves.\n- **Go for the top corner when you lead.** With three goals on the board the round is won, and the last kicks are free to take risks.\n- **Watch the replay once.** It shows clearly whether your shot was too central. After that a tap skips it.\nThe keeper changes his kit each round, and the crowd answers to what you do, so turn the sound on if you can.",
+  "added": "2026-12-18"
  },
  {
   "slug": "mine-field",
   "reward": "defuse the mine",
   "title": "Mine Field",
-  "short": "The classic mine-clearing logic puzzle with three board sizes.",
-  "tagline": "Classic mine-clearing logic puzzle",
+  "short": "Mine-clearing logic",
+  "tagline": "The classic puzzle of numbers and nerves. Open every safe tile, mark the mines and use logic instead of luck on three board sizes.",
   "category": "puzzle",
   "badges": [
    "Free",
@@ -571,13 +593,15 @@
   "hero": "assets/games/mine-field-hero.jpg",
   "embed": "embed/mine-field/index.html",
   "credits": "Created by Duskway.",
-  "orient": "portrait"
+  "orient": "portrait",
+  "guide": "## What the numbers tell you\nEvery open number says how many mines touch that tile, counting all eight neighbors. A blank tile has none, so the game opens everything around it for you. Your first click is always safe, and so are the tiles next to it, which means you start with a small open area.\n## Three boards\n- **Easy:** 9 by 9 with 10 mines.\n- **Medium:** 12 by 12 with 25 mines.\n- **Hard:** 16 by 14 with 50 mines, almost one tile in four.\nYour best time is saved for each board.\n## Patterns worth knowing\n- **All used up.** If a 1 already touches a flag, every other tile around it is safe.\n- **All needed.** If a 3 has exactly three closed neighbors, all three are mines.\n- **1 and 1 at a wall.** When two ones stand next to each other along the edge, starting from the wall, the third closed tile is safe.\n- **1, 2, 1.** Along a straight front, the mines are under the two ones and the tile above the 2 is safe.\n## Playing faster\nClick an open number whose mines are all flagged and it opens its other neighbors at once. This saves more time than anything else on the hard board. Flags are a help and not a duty, so skip the ones you do not need.\nOn a phone, press and hold to set a flag, or switch on Flag mode and just tap. If you have to guess, choose the spot where the numbers around it leave the most room, and prefer a corner far away from any number.",
+  "added": "2026-12-18"
  },
  {
   "slug": "dusk-pass",
   "title": "Dusk Pass",
-  "short": "Drive a 7 km sunset mountain road in 6 cars: four supercars, an electric flagship and an off-road SUV. Race a friend online with a 4-digit team code.",
-  "tagline": "6 cars, 5 stages, online duo race",
+  "short": "Mountain and city racing",
+  "tagline": "Drive six cars from an alpine lake to the harbor lights, or across Detroit to Hamtramck. Cruise freely, race your own ghost, take on four rivals or challenge a friend online.",
   "category": "car",
   "badges": [
    "Free",
@@ -640,7 +664,9 @@
   "hero": "assets/games/dusk-pass-hero.jpg",
   "embed": "embed/dusk-pass/index.html",
   "credits": "Created by Duskway. Car shape: \"Car Concept\" by Eric Chadwick (CC BY 4.0), changed.",
-  "orient": "landscape"
+  "orient": "landscape",
+  "guide": "## Two maps, very different roads\n**Alpine Pass** runs seven kilometers from a mountain lake to the sea. It has five stages: Glasswater Lake, Hollow Pines, Switchback Ridge, Amber Valley and Harbor Light Coast. The light changes as you drive, and the hairpins on the ridge decide most races.\n**Detroit and Hamtramck** is a city route of the same length, from the Riverfront through Downtown and Eastern Market over the freeway to Hamtramck. It ends in the Bangla Town arena, an open square where you can drift as long as you want.\n## Four ways to drive\n- **Free Drive:** no clock and no rivals. The best way to learn the corners.\n- **Time Trial:** race against the ghost of your own best run.\n- **Road Race:** four rivals on the same road.\n- **Duo Race:** create a team code, send it to a friend and drive the same race online.\n## Choosing a car\nEach of the six cars has its own values for speed, handling, acceleration and drift, shown on the start screen. The Solstice E-X is electric and pulls hard out of slow corners. The Valiant Terra is the off-road choice and forgives a wheel on the grass. All cars are free from the start.\n## Getting faster\n- Brake before the corner, not in it. A car that rolls through cleanly leaves the corner faster.\n- Use the handbrake for hairpins only. On open bends a drift looks good and costs time.\n- Keep the boost for uphill parts and long straights.\n- If you leave the road, press R at once. Climbing back costs more seconds.",
+  "added": "2026-12-19"
  },
  {
   "slug": "quartet-clash",
@@ -717,7 +743,9 @@
   "hero": "assets/games/quartet-clash-hero.jpg",
   "embed": "embed/quartet-clash/index.html",
   "credits": "Created by Duskway.",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## A quick look at strategy\n- **Keep one wild card for the end.** It lets you go out on any color. The risk is that it counts 50 points against you if somebody else finishes first.\n- **Watch what others draw.** When a rival draws on green, that player probably has no green. Stay on that color.\n- **Use action cards when they hurt.** A Skip or +2 is worth most when the next player holds two cards or fewer.\n- **Change the color with a number.** If your hand is mostly blue, look for a blue card with the same number as the one on the pile.\n## Playing as a team\nIn a 2v2 match your partner sits across the table. You win together, so sometimes the best move is not your own. If your partner is down to two cards, keep the color your partner just played, and use Reverse or Skip to keep the turn away from the rivals.\n## Points\nThe side that empties a hand first collects the points left in the other hands. Number cards count their value, Skip, Reverse and +2 count 20, and wild cards count 50. The first side to reach the target wins the match. You choose the target when you create a table.\n## The cards\nEach color has its own sign: fire for red, a spark for yellow, a leaf for green and a drop of water for blue. This makes the cards easy to tell apart for players who see colors differently.",
+  "added": "2026-12-21"
  },
  {
   "slug": "frostline",
@@ -779,7 +807,9 @@
   "hero": "assets/games/frostline-hero.jpg",
   "embed": "embed/frostline/index.html",
   "credits": "Created by Duskway.",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Ten places, a hundred levels\nThe journey goes through ten kinds of snowy places, among them Pine Hollow, Candy Cane Lane, Gingerbread Village, Frozen Lake, Aurora Peak, Reindeer Valley and Crystal Caverns. Later levels bring these places back with other slopes and tighter obstacles, so level 34 is not simply level 4 again.\n## Stars and dollars\nAt the finish you get one to three stars, depending on how many of the gifts you caught. Three stars need at least 60 percent, two need 30 percent. The bonus grows with the level: ten dollars, plus two for each level number, plus five for each star. This is play money and stays inside the game.\n## Riding well\n- **Look between the trees, not at them.** You steer to where you look.\n- **Steer early and gently.** Snow answers slowly. A long soft curve is safer than two sharp ones.\n- **Gold before red.** A gold gift is worth five red ones, so change your line for it and not for a single red one.\n- **Use the whole width.** The edges of the track often hold gifts that nobody in the middle can reach.\n## From level 51 you fly\nHalfway through the game the sled takes off behind the reindeer. Now up and down matter as well. Storm clouds are wide but slow, icicles come from above, and the big ornaments hang exactly where you want to go. Stay in the middle height when you can, so you have room in both directions.\nEverything you unlock is saved in your browser, and you can go back to any finished level to collect missing stars.",
+  "added": "2026-12-21"
  },
  {
   "slug": "rooftop-rush",
@@ -837,7 +867,9 @@
   "hero": "assets/games/rooftop-rush-hero.jpg",
   "embed": "embed/rooftop-rush/index.html",
   "credits": "Created by Duskway. Runner made with MakeHuman (CC0).",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Three moves for every roof\nYou run forward by yourself along three lanes. What you decide is where and how to pass. Low barriers and gaps are for jumping, high gates are for sliding, and crates and air conditioners can only be avoided by changing lanes.\n## Power-ups\nThe **magnet** pulls in the coins around you for nine seconds, so while it works you can stay in the safest lane and still collect. The **shield** forgives one crash and lasts twelve seconds. It is tempting to take risks with it, but its real value is getting you through a crowded row.\n## How the run changes\nAt the beginning the rows are far apart. The longer you run, the faster you get and the closer they come. Later there are gaps between the buildings, and these grow wider too. A jump that was easy at the start needs a cleaner take-off after a few minutes.\n## Tips\n- **Return to the middle lane.** From there you can escape to both sides.\n- **Read two rows at once.** Pass the first one in a way that puts you in the right lane for the second.\n- **Slide out of a jump.** Pressing down in the air brings you back to the roof faster.\n- **Coins mark a safe line.** If you are unsure, follow them.\n- **Do not jump too early.** At high speed the best moment is closer to the edge than it feels.\nThe city is at sunset the whole time, and the music is played live by the game while you run.",
+  "added": "2026-12-22"
  },
  {
   "slug": "dune-climber",
@@ -895,7 +927,9 @@
   "hero": "assets/games/dune-climber-hero.jpg",
   "embed": "embed/dune-climber/index.html",
   "credits": "Created by Duskway. Driver made with MakeHuman (CC0).",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Gas, brake and balance\nThere are only two pedals, but they do two jobs. On the ground they drive the car. In the air, gas turns the nose up and the brake turns it down. The whole game is about landing with the wheels on the slope and not on the roof.\n## Fuel decides how far you get\nThe fuel bar goes down all the time, but more than twice as fast while you press the gas. Red cans fill it. Learn where they stand and let the car roll downhill without gas in between.\n## Coins and flips\nA full turn in the air brings 25 extra coins if you land it, and two turns bring 50. The big hills after a rope bridge are good places to try. Do not try with an empty tank, because a failed flip ends the run and the next can is often just behind the hill.\n## Which upgrade first\n- **Tires** help most at the start. Without grip a strong engine only spins the wheels.\n- **Fuel tank** next, because longer runs bring more coins.\n- **Engine** when you get stuck on steep hills although the wheels hold.\nEach upgrade goes up to level seven, and every step costs about 70 percent more than the one before. Spread your coins instead of finishing one row.\n## Climbing steep hills\nTake speed with you from the valley, stay off full gas near the top, and lean the car forward with a short touch of the brake if the front wheels lift.",
+  "added": "2026-12-22"
  },
  {
   "slug": "starfall-survivors",
@@ -949,7 +983,9 @@
   "hero": "assets/games/starfall-survivors-hero.jpg",
   "embed": "embed/starfall-survivors/index.html",
   "credits": "Created by Duskway. Hero body made with MakeHuman (CC0).",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Ten minutes until dawn\nYou move, the blaster shoots by itself at the nearest enemy. Beaten enemies leave gems, gems fill the bar, and a full bar lets you choose one of three upgrades. When the clock reaches 10:00 the sun rises and you have won. Every three minutes a Meteor Titan arrives, a large boss with a health bar of its own.\n## Twelve upgrades\n- **For the blaster:** Heavy Rounds, Rapid Fire, Multi-Shot, Piercing and Lucky Strike.\n- **New weapons:** Star Blades that circle you, Chain Lightning, and Starburst Nova, a shock wave that pushes everything back.\n- **For yourself:** Vital Core for more health, Regeneration, Neon Sneakers for speed and Gem Magnet for a wider reach.\n## A build that survives\nTake Rapid Fire or Multi-Shot first, since early on you need more bullets. Add Star Blades before minute three, because they protect your back while you collect gems. Piercing becomes strong when the crowds are deep. If you drop below half health, Regeneration is better than one more damage step, as it works for the rest of the night.\n## Moving\n- Walk in wide circles. The crowd forms a tail behind you and your shots hit all of them.\n- Never stand still inside a red circle. A meteor lands there, but it also hurts the enemies you lead into it.\n- Pick up gems on the outside of the circle, not in the middle of the crowd.\n- Before a Titan comes, clear the small enemies so you have room to run.",
+  "added": "2026-12-22"
  },
  {
   "slug": "beat-jumper",
@@ -1002,7 +1038,9 @@
   "hero": "assets/games/beat-jumper-hero.jpg",
   "embed": "embed/beat-jumper/index.html",
   "credits": "Created by Duskway.",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Every jump sits on the beat\nThe cube runs by itself and you only jump. What makes it special is that all spikes and blocks are placed on the beat of the music. If you lose the rhythm, listen instead of looking. The kick drum tells you when to press.\n## Three tracks\n- **Neon Pulse**, 124 beats per minute. Wide gaps and clear patterns, good for learning.\n- **Solar Drift**, 136 beats per minute. More blocks to land on and shorter breaks.\n- **Cyber Rain**, 148 beats per minute. Rows of jumps with almost no rest.\nEach track lasts about a minute and a half, and the best distance is saved for each one. The course is the same on every try, so you really learn it.\n## Tips\n- **Hold instead of tapping** when several spikes follow each other at the same distance. The cube jumps again at the moment it lands.\n- **Aim for the front edge of a block.** Hitting its side ends the run.\n- **Let the yellow pads work.** Do not press on them. They throw you higher than any jump.\n- **Practice in parts.** Note where you fail, count the beats before it, and concentrate only on that place in the next try.\n- **Use headphones if you can.** Some wireless ones play the sound a little late. If your jumps feel wrong all the time, try the speaker or a cable.\nThere is no recorded song in the game. A small synthesizer plays drums, bass and melody live, which also keeps the download tiny.",
+  "added": "2026-12-22"
  },
  {
   "slug": "mivoxera",
@@ -1077,7 +1115,10 @@
   "hero": "assets/games/mivoxera-hero.jpg",
   "embed": "embed/mivoxera/index.html",
   "credits": "Created by Duskway. The Greeter in Duskmart started from the free MakeHuman base figure (CC0). The chat filter uses the open word list by LDNOOBW and contributors (CC BY 4.0).",
-  "orient": "any"
+  "orient": "any",
+  "guide": "## Your first ten minutes\nCreate your character in the lobby first. Look, hair and clothes can be changed at any time. Then try a small world such as Kickoff Stadium to learn the controls, and after that a large one like Nova City, where you can walk, drive and meet others. Goals for each world are shown before you enter, and each one pays experience and a little Mivo.\n## Which world fits you\n- **You like to compete:** Kickoff Stadium, Velocity Island, Blaster Yard, Sky Court or Lava Rise.\n- **You like to explore:** Castle Ridge, Crystal Caves, Coral Bay, Aurora Fjord or the Lunar Base.\n- **You like calm:** Harvest Farm, Blossom Village or your own pets in Petopia.\n- **You like to build:** Buildverse, where you place, rotate and paint blocks and then walk through what you made.\n- **You like to be scared:** Duskmart, for players of 13 or older.\n## Playing with friends\nGive your player ID to people you know. When they are online, one tap brings you into the same world. In Duskmart you share one shopping list, so split up, but not too far, because one of you will need help. If somebody bothers you, open the player list to hide, block or report that person.",
+  "added": "2026-12-22",
+  "rating": "Teen"
  },
  {
   "slug": "ruinwatch",
@@ -1212,7 +1253,9 @@
   "trailer": "assets/video/ruinwatch-trailer.mp4",
   "loop": "assets/video/ruinwatch-loop.mp4",
   "logo": "assets/games/ruinwatch-logo.webp",
-  "trailer_s": 41
+  "trailer_s": 41,
+  "guide": "## How a good match goes\n**Landing.** Leave the plane early and glide to a group of houses beside the main town instead of its center. You get a gun with less company. Always take armor before a second weapon.\n**The middle.** Move from cover to cover while the circle is still large. Look at the map each time a new circle appears and start walking before it closes. Being early means you choose the hill.\n**The end.** In the last circle, the player who does not run usually wins. Put a guard wall on the open side, use the natural cover on the other, and listen for steps.\n## Small things that win fights\n- Shoot in short bursts at a distance. Long fire climbs above the target.\n- Reload behind a wall, never in a doorway.\n- Do not collect gear right after a fight. Others have heard it too.\n- In a team, stay close enough to help but not so close that one grenade reaches both of you.\n## Which map to choose\nGreyhall has towers and narrow streets, so fights are close and sudden. Willowmere is open, with water and long views, and rewards patience and a rifle. If you are new, begin with Willowmere in Solo, where you see trouble coming.",
+  "added": "2026-12-23"
  },
  {
   "slug": "lanewise",
@@ -1330,7 +1373,9 @@
   "hero": "assets/games/lanewise-hero.jpg",
   "embed": "embed/lanewise/index.html",
   "credits": "Created by Duskway. Car shape based on Car Concept by Eric Chadwick, Darmstadt Graphics Group (CC BY 4.0). Trees by LOLIPOP (CC BY 4.0). Hands from the MakeHuman base mesh (CC0). Full list in the game's credits.txt.",
-  "orient": "landscape"
+  "orient": "landscape",
+  "guide": "## How to use the lessons\nTake them in order the first time. The early ones look simple, but smooth braking and correct mirror checks come back in every later lesson. Each lesson ends with stars and short remarks on what went wrong, for example a late signal or a stop beyond the line.\nIf something fails twice, do not repeat it right away. Go to Free drive, choose a quiet morning without traffic, and practice only that one thing.\n## Three habits the game trains\n- **Look, signal, look again.** Mirror, signal, a glance over the shoulder, and only then the wheel.\n- **Leave a gap.** Count three seconds between the car ahead and you. In rain, count more.\n- **Stop where you can see.** At a four-way stop, stop at the line first and then roll forward slowly if a hedge blocks your view.\n## Good to know\nLANEWISE is a game that helps you understand the road before or between real driving lessons. It is not an official course, and it does not count as practice time for a license. For the rules that apply today, read the driving manual of your state.",
+  "added": "2026-12-25"
  },
  {
   "slug": "hollowduct",
@@ -1425,6 +1470,8 @@
   "hero": "assets/games/hollowduct-hero.jpg",
   "embed": "embed/hollowduct/index.html",
   "credits": "Created by Duskway. Human base mesh from MakeHuman (CC0). Full list in the game's credits.txt.",
-  "orient": "landscape"
+  "orient": "landscape",
+  "guide": "## Your first night\nMove slowly. The scanner shows the direction of the next junction box, and nothing hurries you. Repairs make noise, so before you begin, look for the closest side duct with a grille. That is your exit if something answers.\n## Reading the sounds\nYou will hear it long before you see it. Metal that creaks far away means it is moving. Scratching that stops suddenly means it is listening. The voice on your radio is not always who you think.\n## Staying alive\n- **Do not crawl fast after a repair.** The two loudest things in a row bring it straight to you.\n- **Close the grille early.** A grille slammed at the last moment tells it where you are.\n- **Save your breath.** Hold it only while it sniffs. If you start too soon, you will gasp at the worst moment.\n- **Point the torch at the floor.** The light still helps you, but it draws less attention.\n## If it is too much\nSettings has a Calm mode, quieter scares and less flashing. The story stays the same. The game is made for ages 13 and up, and it is fine to stop. Your nights are saved.",
+  "added": "2026-12-26"
  }
 ]

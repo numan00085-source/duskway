@@ -143,5 +143,49 @@
       "name": "8a6ea3009fdde8f5d268a48dadad1887bb522c79",
       "content": "8a6ea3009fdde8f5d268a48dadad1887bb522c79"
     }
-  ]
+  ],
+  "cat_text": {
+    "car": "Three very different ways to sit behind a wheel. Dusk Pass is about speed and the line through a corner, on a mountain road or through the streets of Detroit. Night Highway is a short, sharp arcade run in which close calls bring the points. LANEWISE is the quiet one: a driving school with real rules, fourteen lessons and a road test at the end.\n## Which one to start with\nTake Night Highway if you have five minutes, Dusk Pass if you want a race, and LANEWISE if you would like to understand how driving really works. All three work with the keyboard and with touch, and none of them needs an account.",
+    "sports": "Two sports, each cut down to its best moment. Hoop Rush gives you sixty seconds and a hoop that keeps moving. Spot Kick puts you on the penalty spot in front of a keeper who learns from round to round.\n## Easy to start, hard to master\nBoth games are played with one finger or the mouse, and both are about feeling and not about buttons. Your first shots will miss. After ten tries your hand knows how much power is right, and from there it is all about the row: in both games, several hits one after another count more than single lucky ones.",
+    "action": "Everything here asks for quick eyes and quick hands, but the moods are far apart. You can run over rooftops at sunset, ride a fox through a hundred snowy levels, jump on the beat of live music or hold out against an alien night until dawn. RUINWATCH and MIVOXERA bring in other people, and HOLLOWDUCT is for those who like to be scared.\n## A short guide\n- **For a quick break:** Neon Breaker, Rooftop Rush or Beat Jumper.\n- **For a longer evening:** Starfall Survivors, Snow Frostline or Dune Climber.\n- **With friends:** RUINWATCH in duo or squad, or any of the worlds in MIVOXERA.\n- **For players of 13 and older:** RUINWATCH, MIVOXERA and HOLLOWDUCT carry our Teen label, and each page explains why.",
+    "puzzle": "Four puzzles without a rush. Two of them are pure logic: Daily Grid, a 9 by 9 number puzzle with exactly one solution, and Mine Field, where every number tells you something about its neighbors. The other two are about order: Hue Sort asks you to tidy up colors, and in Merge Orbit you build your way from a small rock to the Sun.\n## Good to know\nNone of these games punishes thinking. Hue Sort and Merge Orbit have an Undo button, Daily Grid has pencil notes, and Mine Field never puts a mine under your first click. Your levels and best times stay in your browser, so you can close the page and continue tomorrow.",
+    "strategy": "Tiny Defense packs a complete tower defense game into one screen. Twenty waves, three kinds of towers and never enough gold: every coin you spend in one place is missing in another. A full game takes about fifteen minutes, and the speed button makes it shorter once you know what you are doing.\n## What makes a good defense\nTowers in a bend see their targets longer than towers on a straight road. Slowing the enemy down is often worth more than one more gun. And an upgrade at the right spot beats a new tower at the wrong one. You will find numbers for every tower and every enemy on the game page.",
+    "casual": "Games for the time in between. Classic Solitaire is the card game everybody knows, with Undo and hints. Quartet Clash is a fast card game for two to four hands, alone or in teams of two. Orb Pop is about aiming and big drops, and Sky Stack needs nothing but one tap at the right moment.\n## For short breaks and long ones\nA tower in Sky Stack is over in two minutes, a round of Quartet Clash takes about five, and a game of Solitaire can fill a coffee break. You can stop at any time. Records are saved in your browser and there is nothing to install."
+  },
+  "news": [
+    {
+      "date": "2026-12-26",
+      "text": "HOLLOWDUCT is here: a first-person horror game in the air ducts of an abandoned hospital.",
+      "link": "/play/hollowduct/"
+    },
+    {
+      "date": "2026-12-26",
+      "text": "MIVOXERA has a new world. Duskmart is a night supermarket for one to eight players of 13 or older.",
+      "link": "/play/mivoxera/"
+    },
+    {
+      "date": "2026-12-26",
+      "text": "Quartet Clash has clearer cards with a sign for every color and a wider hand on big screens.",
+      "link": "/play/quartet-clash/"
+    },
+    {
+      "date": "2026-12-25",
+      "text": "LANEWISE opens its driving school with fourteen lessons, a road test and parallel parking step by step.",
+      "link": "/play/lanewise/"
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Spot Kick was rebuilt with a real stadium, a keeper who dives and replays.",
+      "link": "/play/spot-kick/"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "RUINWATCH has a second map, Willowmere, guard walls and levels from 1 to 100.",
+      "link": "/play/ruinwatch/"
+    }
+  ],
+  "adsense": {
+    "client": "",
+    "review": false
+  }
 }

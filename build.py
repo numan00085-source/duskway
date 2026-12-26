@@ -5,6 +5,10 @@ games.json entry: {slug,title,short,tagline,category,thumb,hero,embed,badges[],c
 import re, json, os, html, datetime, shutil, sys
 CFG = json.load(open("site-config.json"))
 VERIFY = "".join(f'<meta name="{html.escape(m["name"])}" content="{html.escape(m["content"])}" />' for m in CFG.get("verify_meta",[]))   # ownership tags for ad networks
+ADS = CFG.get("adsense") or {}; ADC = str(ADS.get("client","")).strip()
+assert not ADC or re.fullmatch(r"ca-pub-[0-9]{16}", ADC), "the AdSense ID must look like ca-pub- and 16 digits"
+ADTAG = f'<meta name="google-adsense-account" content="{ADC}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADC}" crossorigin="anonymous"></script>' if ADC else ""
+if ADS.get("review"): CFG["ads"]["enabled"] = False   # review mode: no other ads while Google looks at the site
 GA4 = str((CFG.get("analytics") or {}).get("ga4","")).strip()
 SITE = dict(name=CFG["site"]["name"], url=os.environ.get("SITE_URL", "https://duskwaygames.com").rstrip("/"),
             tagline=CFG["site"]["tagline"], year=datetime.date.today().year, owner=CFG["site"]["name"])
@@ -65,7 +69,7 @@ def head(title, desc, path, og="assets/og-image.png", ld="", noindex=False, man=
 {VERIFY}<meta name="theme-color" content="#0e1120"><link rel="manifest" href="{man}"><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">{app or app_head("duskway-site","Duskway","site")}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE['url']}/{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE['url']}/{og}">
-<link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}</head><body>'''
+<link rel="stylesheet" href="/assets/site.css?v={ver('assets/site.css')}">{ld}{"" if noindex else ADTAG}</head><body>'''
 
 def banner():
     b=CFG.get("banner",{})
@@ -78,7 +82,7 @@ def acats():
     return a or CATS
 
 def nav(cur=""):
-    items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about")]
+    items = [("/", "Home", "home"), ("/games/", "All games", "games"), ("/about/", "About", "about"), ("/contact/", "Contact", "contact")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k==cur else ""}>{t}</a>' for h, t, k in items)
     side = '<a class="sb-brand" href="/" aria-label="Duskway home"><img src="/assets/icon.svg" alt="" width="48" height="48"></a><a class="sb" href="/games/" title="All games" aria-label="All games">' + ic("controller",28) + '</a>' + "".join(f'<a class="sb" href="/category/{s}/" title="{E(n)}" aria-label="{E(n)}">{ic(i,28)}</a>' for s,n,i in acats()[:8])
     return f'''<aside class="side-nav" aria-label="Categories">{side}</aside><div class="shell"><header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="38" height="38">{SITE['name']}</a><div class="right"><nav class="main" aria-label="Main">{links}</nav><a class="getapp" href="/?install=1" data-getapp title="Install Duskway as an app">{gi('dl')}<span>Get the app</span></a><span class="region" title="Region"><img class="ico" src="/assets/ic/flag.svg" alt="" width="20" height="20"> United States</span></div></div></header>{banner()}<main>'''
@@ -87,7 +91,7 @@ def foot():
     cats = "".join(f'<a href="/category/{s}/">{n}</a>' for s,n,_ in acats()[:6])
     return f'''</main><footer class="foot"><div class="wrap"><div class="cols"><div><b style="color:var(--txt)">{SITE['name']}</b><br>{SITE['tagline']}. Play instantly, nothing to install.</div>
 <div><b style="color:var(--txt)">Browse</b><br>{cats}</div>
-<div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/dmca/">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
+<div><b style="color:var(--txt)">Site</b><br><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/terms/">Terms</a><a href="/terms/#copyright">Copyright</a><a href="#" data-privacy-choices>Your privacy choices</a></div></div>
 <p style="margin-top:18px;font-size:13px">© {SITE['year']} {SITE['owner']}. Names and brands mentioned on this site belong to their owners.</p></div></footer></div>
 <div id="consent" role="dialog" aria-label="Privacy notice"><p>We use cookies and similar technology to run the site and show ads. You can opt out of ad personalization and ad tracking at any time. See our <a href="/privacy/">Privacy Policy</a>.</p><button data-out>Do not sell or share my info</button><button class="pri" data-ok>OK</button></div>
 <script src="/assets/ads-config.js?v={ver('assets/ads-config.js')}"></script><script src="/assets/site.js?v={ver('assets/site.js')}"></script><script src="/assets/install.js?v={ver('assets/install.js')}"></script>{GA_TAG}</body></html>'''
@@ -117,6 +121,23 @@ def gbar(g,title=False):
     return f'''<div class="gbar" data-slug="{g['slug']}" data-title="{E(g['title'])}"><div class="gb-l"><span class="rate" title="{"Best for ages 13 and up" if r=="Teen" else "Suitable for all ages"}">{rbadge(g['slug'],r)}</span><span class="gb-sep"></span>{("<div class=\"gt\"><h1>"+E(g["title"])+vip(g)+"</h1><span class=\"by\">"+E(g.get("by","Duskway"))+"</span></div>") if title else "<span class=\"by\">"+E(g.get("by","Duskway"))+"</span>"}</div>
 <div class="gb-r"><div class="gpill"><button type="button" class="gb-like" aria-label="Like" aria-pressed="false">{gi('up')}<span class="n" data-n></span></button><i class="gdiv"></i><button type="button" class="gb-dis" aria-label="Dislike" aria-pressed="false">{gi('down')}</button></div>
 <div class="gpill"><button type="button" class="gb-dl" aria-label="Install {E(g['title'])} as an app" title="Install this game">{gi('dl')}</button><button type="button" class="gb-sh" aria-label="Share" title="Share">{gi('share')}</button><button type="button" class="gb-fs" data-full aria-label="Full screen" title="Full screen">{gi('full')}</button></div></div></div>'''
+
+def md(t):
+    """## heading, - list, **bold**, everything else is a paragraph"""
+    f=lambda x: re.sub(r"\*\*(.+?)\*\*",r"<b>\1</b>",E(x,quote=False)); o=[]; ul=False
+    for l in (t or "").split("\n"):
+        l=l.strip()
+        if ul and not l.startswith("- "): o.append("</ul>"); ul=False
+        if l.startswith("## "): o.append(f"<h2>{f(l[3:])}</h2>")
+        elif l.startswith("- "):
+            if not ul: o.append("<ul>"); ul=True
+            o.append(f"<li>{f(l[2:])}</li>")
+        elif l: o.append(f"<p>{f(l)}</p>")
+    return "".join(o)+("</ul>" if ul else "")
+def nice(d): return f"{datetime.date.fromisoformat(d):%B} {int(d[-2:])}, {d[:4]}"
+def news():
+    n=sorted(CFG.get("news",[]),key=lambda x:x["date"],reverse=True)[:8]
+    return ('<section class="block"><div class="wrap"><h2>What is new</h2><ul class="news">'+"".join(f'<li><time datetime="{E(x["date"])}">{nice(x["date"])}</time><a href="{E(x.get("link") or "/games/")}">{E(x["text"])}</a></li>' for x in n)+'</ul></div></section>') if n else ""
 
 def nat():
     n=CFG["ads"].get("native",{})
@@ -215,23 +236,24 @@ def side_rail(cur,ads=True):
 # ---------- home ----------
 ld = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"WebSite","name":SITE["name"],"url":SITE["url"]})}</script>'
 grid = f'<div class="cards" id="grid">{cards_with_nat(GAMES)}</div>' if GAMES else empty("We are building our first games now. Pick a category above to see what is coming.")
-write("/", head(f"{SITE['name']} — Free Online Games: Simulator, Car, Bike, Flying and More", "Duskway is a home for free browser games: simulators, car and bike games, flying, sports, puzzle and more. Play instantly, no download.", "/", ld=ld) + nav("home") + f'''
+write("/", head(f"{SITE['name']} — Free Online Games: Racing, Action, Puzzle and Sports", "Duskway makes its own free browser games: racing, action, puzzle, sports, cards and an online world. Play at once, with nothing to install.", "/", ld=ld) + nav("home") + f'''
 {hero_block()}
 <section class="block"><div class="wrap"><h2>Browse by category</h2>{tiles()}</div></section>
-<div class="wrap">{ad("leaderboard")}</div><section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section><div class="wrap">{ad("leaderboard")}</div>
-<section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, and almost every game starts without an account.</p></div><div><b>Built for Chromebooks</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>Most games need no account, and no game asks for your real name, email or phone number.</p></div></div></div></section>''' + foot())
+<div class="wrap">{ad("leaderboard")}</div><section class="block"><div class="wrap"><h2>Games</h2>{grid}</div></section><div class="wrap">{ad("leaderboard")}</div>{news()}
+<section class="block"><div class="wrap"><div class="why"><div><b>Instant play</b><p>Open a game and go. No installs, and almost every game starts without an account.</p></div><div><b>Built for Chromebooks</b><p>Light games that run smoothly on Chromebooks.</p></div><div><b>Safe and simple</b><p>Most games need no account, and no game asks for your real name or phone number.</p></div></div></div></section>
+<section class="block"><div class="wrap prose"><h2>Games we make ourselves</h2><p>Most game portals collect thousands of titles from everywhere. Duskway does the opposite. We design and build every game on this site, keep the list short and go back to a game when it can be better. That is why you will find a driving school with real Michigan road rules next to a card game, and a horror story next to a number puzzle.</p><p>Each game has a page of its own with the controls, the exact rules, how points are counted and tips from us, so you can read before you play or look something up when you are stuck. If you do not know where to begin, try Hue Sort for a quiet puzzle, Night Highway for five fast minutes, or RUINWATCH when friends are around.</p></div></section>''' + foot())
 
 # ---------- games index ----------
 chips = '<button class="fchip on" data-f="all">All</button>' + "".join(f'<button class="fchip" data-f="{s}">{ic(i,20)} {E(n)}</button>' for s,n,i in acats())
-write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browser game on Duskway.", "/games/", noindex=not GAMES) + nav("games") + f'''<div class="wrap"><div class="crumbs"><a href="/">Home</a> › All games</div><h1 style="font-size:40px">All games</h1>
+write("/games/", head(f"All Games — {SITE['name']}", "Browse every free browser game on Duskway.", "/games/", noindex=not GAMES) + nav("games") + f'''<div class="wrap"><div class="crumbs"><a href="/">Home</a> › All games</div><h1 style="font-size:40px">All games</h1><p class="lead" style="margin-top:8px">All {len(GAMES)} games on Duskway, made by us and free to play. Filter by category or search by name. Every game page explains the controls, the rules and how to do better.</p>
 <div class="filters">{chips}</div><form class="search small" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search games…" aria-label="Search games"></form>{ad("leaderboard")}
 {grid.replace('id="grid"','id="grid"') if GAMES else empty()}{ad("leaderboard")}</div>''' + foot())
 
 # ---------- category pages ----------
-for s,n,i in CATS:
+for s,n,i in acats():
     gs = [g for g in GAMES if g.get("category")==s]
     body = f'<div class="cards">{"".join(gcard(g) for g in gs)}</div>' if gs else empty(f"{n} games are coming soon.")
-    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", f"Free {n.lower()} games you can play in your browser on Duskway.", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><p class="lead" style="margin-top:8px">Free to play in your browser.</p>{ad("leaderboard")}{body}{ad("leaderboard")}</div>' + foot())
+    write(f"/category/{s}/", head(f"{n} Games — Play Free Online | {SITE['name']}", " ".join(CFG.get("cat_text",{}).get(s,f"Free {n.lower()} games on Duskway.").split("\n")[0].split()[:26]).rstrip(",.:")+".", f"/category/{s}/", noindex=not gs) + nav("games") + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(n)}</div><h1 style="font-size:40px">{ic(i,40)} {E(n)} games</h1><div style="height:14px"></div>{body}{ad("leaderboard")}<div class="prose cat-t">{md(CFG.get("cat_text",{}).get(s,""))}</div></div>' + foot())
 
 # ---------- game pages (used once games are added) ----------
 for g in GAMES:
@@ -241,15 +263,15 @@ for g in GAMES:
     if g.get("trailer"): ldx += f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"VideoObject","name":g["title"]+" trailer","description":g["tagline"],"thumbnailUrl":SITE["url"]+"/"+g["hero"],"contentUrl":SITE["url"]+"/"+g["trailer"],"uploadDate":"2026-12-23T20:00:00-05:00","duration":"PT%dS"%g["trailer_s"]})}</script>'
     ctrl = "".join(f"<tr><td>{E(a)}</td><td><kbd>{E(b)}</kbd></td></tr>" for a,b in g.get("controls",[]))
     faq = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q,a in g.get("faq",[]))
-    others = [x for x in GAMES if x["slug"] != g["slug"]][:6]
+    others = ([x for x in GAMES if x["slug"] != g["slug"] and x["category"]==g["category"]]+[x for x in GAMES if x["category"]!=g["category"]])[:6]
     rel = f'<section class="block"><h2>More games</h2><div class="cards">{"".join(gcard(x) for x in others)}</div>{nat()}</section>' if others else ""
     write(f"/play/{g['slug']}/", head(f"{g['title']} – Play Free Online | {SITE['name']}", g["tagline"], f"/play/{g['slug']}/", og=g["hero"], ld=ldx, man=f"/play/{g['slug']}/manifest.webmanifest", app=app_head(g['slug'],g['title'],"game")) + nav("games") + f'''
 <div class="wrap gpage">
 <div class="layout"><div>
 {gbar(g,True)}<div class="player" data-src="/{g['embed']}" data-title="{E(g['title'])}" data-slug="{g['slug']}" data-orient="{g.get('orient','any')}"><div class="poster"><div class="pbg" style="background-image:url(/{g['hero']})"></div>{vloop(g)}<div class="pb"><img class="appface" src="{icon(g['slug'],'512.png')}" alt="" width="132" height="132" loading="lazy"><b class="appname">{E(g['title'])}</b><button class="btn" data-play style="font-size:20px;padding:16px 34px"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M7 4.200v15.600a1.200 1.200 0 0 0 1.840 1.010l12.200-7.800a1.200 1.200 0 0 0 0-2.020L8.840 3.190A1.200 1.200 0 0 0 7 4.200z"/></svg>Play now</button><small>Free · no download</small></div></div></div>
 <div class="pbar"><div class="chips" style="margin:0">{"".join(f'<span class="chip">{E(b)}</span>' for b in g.get('badges',[]))}</div>{tbtn(g)}<button type="button" class="btn ghost pfs" data-full aria-label="Full screen">&#9974; Full screen</button></div>
-{ad("leaderboard")}<div class="crumbs" style="margin:8px 0 0"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div><div class="prose"><div class="ad-sky">{ad("skyscraper")}</div><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}<div class="ad-468">{ad("banner468")}</div>{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
-<aside class="side sticky-col">{ad("rectangle")}<div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Platform: Any modern browser</p></div><div class="box prail-box"><h3>People also played</h3><div class="prail">{side_rail(g,False)}</div></div></aside></div>{ad("leaderboard")}{rel}</div>''' + foot())
+{ad("leaderboard")}<div class="crumbs" style="margin:8px 0 0"><a href="/">Home</a> › <a href="/games/">All games</a> › {E(g['title'])}</div><div class="prose"><div class="ad-sky">{ad("skyscraper")}</div><h2>About {E(g['title'])}</h2><p>{E(g['tagline'])}</p>{("<h2>Controls</h2><table><tbody>"+ctrl+"</tbody></table>") if ctrl else ""}<div class="ad-468">{ad("banner468")}</div>{md(g.get("guide"))}{("<h2>FAQ</h2>"+faq) if faq else ""}{("<h2>Credits</h2><p>"+E(g['credits'])+"</p>") if g.get('credits') else ""}</div></div>
+<aside class="side sticky-col">{ad("rectangle")}<div class="box"><h3>Quick facts</h3><p style="margin:0">Price: Free<br>Category: <a href="/category/{g['category']}/">{E(next((n for s_,n,_ in CATS if s_==g.get('category')),'Game'))}</a><br>Added: {nice(g['added'])}<br>Age label: {E(g.get('rating','Everyone'))} (<a href="/about/#ages">what it means</a>)<br>Plays on: computers, Chromebooks, tablets and phones</p></div><div class="box prail-box"><h3>More to play</h3><div class="prail">{side_rail(g,False)}</div></div></aside></div>{ad("leaderboard")}{rel}</div>''' + foot())
 
 for g in GAMES:
     json.dump(app_manifest(g["slug"],g["title"],g["tagline"],f"/play/{g['slug']}/",f"/play/{g['slug']}/?app=1",f"/play/{g['slug']}/","#0e1120"),open(f"play/{g['slug']}/manifest.webmanifest","w"))
@@ -259,33 +281,26 @@ json.dump(app_manifest("duskway-site","Duskway",SITE["tagline"],"/","/app/","/ap
 # ---------- info pages ----------
 def simple(path, title, desc, body, cur=""):
     write(path, head(f"{title} — {SITE['name']}", desc, path) + nav(cur) + f'<div class="wrap"><div class="crumbs"><a href="/">Home</a> › {E(title)}</div><div class="prose"><h1 style="font-size:40px;margin-bottom:16px">{E(title)}</h1>{body}</div></div>' + foot())
-simple("/about/", "About Duskway", "About Duskway, a home for free browser games.", '''<p>Duskway is a home for free browser games of every kind: simulators, car and bike games, flying, sports, puzzle and more. Every game plays instantly, with nothing to install. Only MIVOXERA, our online world, needs a free account.</p>
-<h2>What we care about</h2><ul><li><b>Quality.</b> Games that look and feel good.</li><li><b>Speed.</b> Games that run well on Chromebooks and everyday laptops.</li><li><b>Respect for players.</b> Our games do not ask for your real name, email or phone number, and typed chat in MIVOXERA is only for players of 13 or older, with bad words, phone numbers and links turned into stars.</li></ul>
-<h2>How we keep it free</h2><p>Duskway is supported by advertising shown on site pages. Banner ads appear on site pages only. A short video ad may play before a game starts or during a break, and in some games you can choose to watch one to get one more life. That choice is always yours.</p>''', "about")
-d = f"{datetime.date.today():%B %d, %Y}"
+simple("/about/", "About Duskway", "Who makes Duskway, how our games are built and tested, what the age labels mean and how the site stays free.", open("content/about.html").read(), "about")
+simple("/contact/", "Contact", "Report a problem, ask about privacy or copyright, or tell us what you think about a game.", open("content/contact.html").read(), "contact")
+d = nice(CFG.get("policy_date","2026-12-26"))
 GA_PRIVACY = '<h2>Visitor statistics</h2><p>We use Google Analytics to see how many people visit, from which country or area, on what kind of device, which pages they open and which games they start and for how long. It uses cookies and sends this information to Google. We do not send names, usernames or chat to it, and its advertising features are off. In Europe it works without cookies. It is not used if you choose “Do not sell or share my info”, or if your browser sends a Global Privacy Control signal. Google explains how it uses this information at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com</a>.</p>'
 simple("/privacy/", "Privacy Policy", "How Duskway handles data, cookies and advertising.", f'''<p><i>Last updated: {d}</i></p>
-<h2>The short version</h2><ul><li>Most games need no account and keep progress only in your own browser.</li><li>MIVOXERA, our online world, needs a free account. We never ask for your real name, email address or phone number.</li><li>Our site may show ads. Ads can use cookies and similar technology.</li></ul>
+<h2>The short version</h2><ul><li>Most games need no account and keep progress only in your own browser.</li><li>MIVOXERA, our online world, needs a free account. We never ask for your real name, email address or phone number.</li><li>Our site shows ads. Ads can use cookies and similar technology.</li><li>If you write to us, we use your message only to answer it and to fix the problem.</li></ul>
 <h2>Information we collect</h2><p>We may receive standard technical data when you visit, such as IP address, browser type, device type and pages viewed. We use it to run, secure and improve the site.</p>
-<h2>MIVOXERA accounts</h2><p>When you create an account we store: your username, the name you show in the game, a scrambled (hashed) form of your password and recovery code, your player ID, whether you were 13 or older when you signed up, your look, items, Mivo balance, game progress, friend list and requests, and for a few minutes which world you are in. The birth month and year you type are used once to choose safe settings and are not saved. To stop abuse we keep a scrambled form of the internet address for up to a day.</p><p>Other players can see your game name, player ID, look, level, badges and play statistics. Your friends can also see when you are online and in which world. You can block players, change your game name, or delete the account with everything in it under More, Settings in the game. After that only the player ID number itself stays on a list, so that it is never given to another player. Data is stored with our hosting and database providers, Vercel and Upstash.</p>
+<h2>Messages you send us</h2><p>When you use the <a href="/contact/">contact form</a> we receive the topic, your text, the page you were on and, only if you type it, your email address. To stop spam we also keep a scrambled form of the internet address for one day. Messages are deleted after 90 days at the latest.</p>\n<h2>MIVOXERA accounts</h2><p>When you create an account we store: your username, the name you show in the game, a scrambled (hashed) form of your password and recovery code, your player ID, whether you were 13 or older when you signed up, your look, items, Mivo balance, game progress, friend list and requests, and for a few minutes which world you are in. The birth month and year you type are used once to choose safe settings and are not saved. To stop abuse we keep a scrambled form of the internet address for up to a day.</p><p>Other players can see your game name, player ID, look, level, badges and play statistics. Your friends can also see when you are online and in which world. You can block players, change your game name, or delete the account with everything in it under More, Settings in the game. After that only the player ID number itself stays on a list, so that it is never given to another player. Data is stored with our hosting and database providers, Vercel and Upstash.</p>
 '''+GOOGLE_PRIVACY+'''<h2>Typed chat</h2><p>Players who were 13 or older when they signed up can type to everyone in the same MIVOXERA world. Each message passes through our server, where a filter replaces bad words in many languages, web links, email addresses and phone numbers with stars before anyone sees it. No filter catches everything, so do not share private information. We do not store messages. When a player is reported, we keep the player IDs of the people who reported for one day, and if several players report the same person, that person's chat is switched off for a day.</p>
 <h2>Voice chat</h2><p>Voice chat in MIVOXERA is off until you turn it on. It works only between two players who are friends and who were both 13 or older when they signed up. The sound goes directly between the two devices. We do not record or store it. A direct connection means that your friend's device can see your internet address, and public servers from Google and Cloudflare are used to set up the connection.</p>
 <h2>Playing with others in RUINWATCH</h2><p>When you press Play, the game puts you in one match with other people who play at the same moment. Your name in the game and what your soldier does are sent to the players in that match, and we do not store them. If you are signed in to your MIVOXERA account, the name of that account is shown. Our server only keeps the code of the newest open match for up to half a minute, so that people find each other. The game connects the devices of the players directly. This means that the player whose device runs the match, and with a team code your teammates, can see your internet address. Public servers from Google and Cloudflare are used to set up the connection. You can turn other players off on the screen where you choose solo, duo or squad. Then you only meet bots and friends who have your team code. Share a team code only with people you know.</p><p>Your level points in RUINWATCH stay in your browser. If you are signed in to your MIVOXERA account, the number of points is also saved with that account, so it follows you to another device. It is deleted when you delete the account. Other players in your match can see your level.</p>
-<h2>Advertising</h2><p>Duskway may show banner and, in some games, short video ads from third-party ad networks. These partners may use cookies, device identifiers and similar technology to deliver and measure ads and, unless you opt out, to personalize them. Ads are shown on website pages, never inside the games.</p>
-'''+(GA_PRIVACY if GA4 else '')+'''<h2>Your choices</h2><p>Use the “Your privacy choices” link in the footer, or the “Do not sell or share my info” button in our privacy notice, to opt out of ad personalization and ad tracking on this site. You can also clear cookies and local storage in your browser. Residents of some US states (for example California) have rights to know, delete and opt out of the sale or sharing of personal information. If you have a MIVOXERA account, you can delete it and its data yourself in the game settings.</p>
+<h2>Advertising</h2><p>Duskway is paid for by ads. Banner ads are shown on website pages. A short video ad can play before a game starts or in a break between rounds, and in some games you can choose to watch one for an extra chance.</p><p>The ads come from other companies, which may use cookies, device identifiers and similar technology to deliver and measure them and, unless you opt out, to choose ads based on your visits to this and other websites. If we show ads from Google, then Google and its partners use advertising cookies to serve ads based on those visits. You can switch off personalized ads from Google in <a href="https://myadcenter.google.com/" rel="noopener">My Ad Center</a>, read <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>, and opt out of many other companies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</p>
+'''+(GA_PRIVACY if GA4 else '')+'''<h2>Your choices</h2><p>Use the “Your privacy choices” link in the footer, or the “Do not sell or share my info” button in our privacy notice, to opt out of ad personalization and ad tracking on this site. You can also clear cookies and local storage in your browser. Residents of some US states (for example California) have rights to know, delete and opt out of the sale or sharing of personal information. If you have a MIVOXERA account, you can delete it and its data yourself in the game settings. For anything else, <a href="/contact/">write to us</a> and choose the topic Privacy.</p>
 <h2>Children</h2><p>Duskway is a general-audience site. We do not ask any player for a real name, email address, phone number or photo, and children should never use their real name as a username. Players who tell us they are under 13 cannot use voice chat. A parent can delete a child's MIVOXERA account in the game settings with the account password.</p>
 <h2>Changes</h2><p>We may update this policy. The date above shows the latest version.</p>''')
-simple("/terms/", "Terms of Service", "Terms of use for Duskway.", f'''<p><i>Last updated: {d}</i></p><p>By using Duskway you agree to these terms.</p>
-<h2>Use of the site</h2><p>Duskway and its games are provided free, as is, for personal, non-commercial entertainment. Do not copy, resell or re-host our games without permission, and do not try to disrupt or attack the site.</p>
-<h2>Accounts and fair play</h2><p>Keep your password and recovery code to yourself. We cannot reset a password without the recovery code. Do not use names that are rude or that pretend to be someone else, do not insult or bother other players by voice or in the chat, do not try to get around the word filter, and do not use tools that cheat or attack the service. We may remove accounts that break these rules. If you are under 18, a parent or guardian should agree to these terms with you.</p>
-<h2>In-game money</h2><p>Where a game has money or points, it is play money only. It has no cash value, cannot be bought or sold, and cannot be exchanged for anything real.</p>
-<h2>Third-party content</h2><p>Some assets are used under open licenses. Credits are listed on each game page.</p>
-<h2>No warranty</h2><p>We do our best, but we do not promise the site will always be available or error-free. To the fullest extent allowed by law, Duskway is not liable for damages arising from use of the site.</p>''')
-simple("/dmca/", "Copyright", "Copyright information for Duskway.", '''<p>We respect creators. We only publish games we made or have the right to publish, and we credit third-party assets used under open licenses on the game page.</p><p>A way to send copyright notices will be published on this page before the site is promoted widely.</p>''')
+simple("/terms/", "Terms of Service", "The rules for using Duskway and its games, including accounts, fair play and copyright.", f"<p><i>Last updated: {d}</i></p>"+open("content/terms.html").read())
 write("/404.html", head(f"Page not found — {SITE['name']}", "Page not found.", "/404.html", noindex=True) + nav() + '<div class="wrap" style="text-align:center;padding:80px 0"><h1>Wrong turn.</h1><p class="lead" style="margin-inline:auto">That page is off the map.</p><a class="btn" href="/">Back to Duskway</a></div>' + foot())
 
 # ---------- seo files ----------
-urls = ["/", "/about/", "/privacy/", "/terms/"] + (["/games/"] if GAMES else []) + [f"/category/{s}/" for s,_,_ in CATS if any(g.get("category")==s for g in GAMES)] + [f"/play/{g['slug']}/" for g in GAMES]
+urls = ["/", "/about/", "/contact/", "/privacy/", "/terms/"] + (["/games/"] if GAMES else []) + [f"/category/{s}/" for s,_,_ in acats()] + [f"/play/{g['slug']}/" for g in GAMES]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE['url']}{u}</loc></url>" for u in urls) + "</urlset>")
 # ad-break shim: add to every game page except those with their own pause (dusk-pass)
 import glob,re as _re
@@ -318,37 +333,10 @@ if(h){try{localStorage.setItem('mvx.gx.v1',h[1]+'|'+Date.now());localStorage.rem
 var g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';g.onload=function(){google.accounts.id.initialize({client_id:'@@ID@@',ux_mode:'redirect',login_uri:location.origin+'/api/mvxa/'});google.accounts.id.renderButton(document.getElementById('b'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'en',width:280})};g.onerror=function(){document.getElementById('m').textContent='Google sign-in could not load. Check your internet, or go back and use a username.'};document.head.appendChild(g)})();
 </script></body></html>""".replace("@@ID@@",GID).replace("@@URL@@",SITE["url"]))
 elif os.path.isdir("signin"): shutil.rmtree("signin")
-write("/adcheck/", """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Ad check - Duskway</title><link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
-<style>body{margin:0;background:#0e1120;color:#eef1ff;font:500 15px/1.5 system-ui,sans-serif;padding:22px;max-width:1000px;margin:auto}h1{font-size:24px;margin:0 0 4px}button{border:0;border-radius:12px;padding:11px 20px;font:700 15px system-ui;background:#ff6b6b;color:#fff;cursor:pointer;margin:12px 0}ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}li{background:#171b30;border:1px solid #ffffff22;border-radius:14px;padding:12px;overflow-wrap:anywhere}video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}b.ok{color:#7be5a6}b.no{color:#ff9a9a}b.em{color:#ffd27a}small{color:#aab3d6}</style></head><body>
-<h1>Which video ads does the second source send here?</h1><small>Shows what your country and device get right now. Nothing is counted as a view and nothing opens. Do not use it all day.</small><br><button id="go">Check again</button><p id="sum">Checking...</p><ul id="l"></ul>
-<script src="/assets/ads-config.js"></script><script src="/assets/dwvast.js?v=2"></script><script>
-var L=document.getElementById('l'),S=document.getElementById('sum'),u=(DUSKWAY_ADS.video||{}).vast;
-function host(x){try{return new URL(x).hostname}catch(e){return '-'}}
-function row(cls,t,ls,v){var li=document.createElement('li');if(v){var m=document.createElement('video');m.muted=true;m.controls=true;m.preload='metadata';m.src=v;li.appendChild(m)}var b=document.createElement('b');b.className=cls;b.textContent=t;li.appendChild(b);ls.forEach(function(x){var d=document.createElement('div');d.textContent=x;li.appendChild(d)});L.appendChild(li)}
-async function run(){L.textContent='';var n={ok:0,no:0,em:0,er:0};if(!u){S.textContent='No tag is set.';return}
- for(var i=0;i<6;i++){S.textContent='Checking '+(i+1)+' of 6...';try{var a=await DWVast.load(u),b=DWVast.bad(a);n[b?'no':'ok']++;row(b?'no':'ok',b?'Refused (word: '+b+')':'Would be shown',['Title: '+(a.text.join(' / ')||'-'),'Video from: '+host(a.url),'Link: '+host(a.click)],a.url)}catch(e){var m=e.message||'';if(m==='empty'){n.em++;row('em','No ad right now',[])}else{n.er++;row('em','Could not read it',[m])}}await new Promise(function(r){setTimeout(r,1200)})}
- S.textContent='Would be shown: '+n.ok+'  |  Refused: '+n.no+'  |  No ad: '+n.em+'  |  Not readable: '+n.er}
-// why a request fails: the same request in several ways, next to other addresses, with the time each one took
-var P=document.createElement('ul');P.id='p';P.style.marginTop='16px';
-async function probe(name,url,opt){var t=performance.now(),r;try{var x=await fetch(url,Object.assign({credentials:'omit',cache:'no-store'},opt));r=x.type==='opaque'?'reached':'reached, status '+x.status}catch(e){r='FAILED'}return {n:name,r:r,ms:Math.round(performance.now()-t),ok:r!=='FAILED'}}
-async function why(){P.textContent='';S.before(P);var N={mode:'no-cors'},o=[];
- o.push(await probe('Duskway (our own site)','/robots.txt'));o.push(await probe('A neutral address (Google)','https://www.gstatic.com/generate_204',N));
- o.push(await probe('HilltopAds, normal way',u));o.push(await probe('HilltopAds, simple way',u,N));
- o.push(await probe('HilltopAds, start page only',new URL('/',u).href,N));
- o.push(await probe('Adsterra','https://bauval.org/',N));o.push(await probe('Playgama','https://playgama.com/ads/v0.3.js',N));o.push(await probe('Google ads','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',N));
- var bait=document.createElement('div');bait.className='ad ads adsbox ad-banner textads banner_ad';bait.style.cssText='position:absolute;left:-999px;width:10px;height:10px';document.body.appendChild(bait);await new Promise(function(r){setTimeout(r,300)});var hid=!bait.offsetHeight||getComputedStyle(bait).display==='none';bait.remove();
- var h=o[2],h2=o[3],others=o.slice(5).filter(function(x){return !x.ok}).length,v;
- if(!o[1].ok)v='RESULT A: this browser has no normal internet access right now.';
- else if(h.ok)v='RESULT B: nothing blocks HilltopAds here. If it says "No ad right now" below, HilltopAds sent no ad.';
- else if(hid||others>=1)v='RESULT C: an ad blocker is working in this browser. It stops ad addresses inside pages, but not when you open them in a tab.';
- else if(h2.ok)v='RESULT D: HilltopAds answers, but does not give this site permission to read the answer.';
- else v='RESULT E: only HilltopAds fails inside pages ('+h.ms+' ms). A blocker with a short list, or their server refuses it.';
- var H=document.createElement('li');H.style.cssText='grid-column:1/-1;border-color:#ffd27a;font-size:17px;font-weight:700';H.textContent=v;P.appendChild(H);
- o.concat([{n:'Hidden test box',r:hid?'HIDDEN by a blocker':'visible',ms:0,ok:!hid}]).forEach(function(x){var li=document.createElement('li'),c=document.createElement('b');c.className=x.ok?'ok':'no';c.textContent=x.n+': '+x.r;li.appendChild(c);var d=document.createElement('div');d.textContent=x.ms+' ms';li.appendChild(d);P.appendChild(li)})}
-async function both(){S.scrollIntoView();await why();await run()}
-document.getElementById('go').onclick=both;both();</script></body></html>""")
-open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /embed/\nDisallow: /adcheck/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
-open("ads.txt", "w").write((CFG.get("ads_txt","").strip()+"\n") if CFG.get("ads_txt","").strip() else "# Add the ads.txt lines your ad network gives you here, one per line.\n")
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE['url']}/sitemap.xml\n")
+_at=[l for l in CFG.get("ads_txt","").strip().split("\n") if l.strip() and not (ADC and l.startswith("google.com,"))]
+if ADC: _at.insert(0,f"google.com, {ADC[3:]}, DIRECT, f08c47fec0942fa0")
+open("ads.txt", "w").write("\n".join(_at or ["# no sellers yet"])+"\n")
 os.makedirs("api",exist_ok=True); json.dump([g["slug"] for g in GAMES],open("api/_slugs.json","w"))
 # ---- AD RULES ENFORCER: every game (current and future) must follow the site ad rules ----
 OWN_PAUSE={"dusk-pass","ruinwatch"}   # games with their own ad-pause handler (reply to {dw:'ask'})
@@ -393,15 +381,25 @@ print("AD CHECK (banner + video ad + pause shim + game bar + install):"); print(
 if _todo: print("!! NEW GAMES STILL WITHOUT A REWARD VIDEO: "+", ".join(_todo)+"  (see README, step 4)")
 if _problems:
     print("AD RULE VIOLATIONS:"); print("\n".join("  X "+p for p in _problems)); sys.exit(1)
-open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in /admin/) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")
+open("assets/ads-config.js", "w").write("/* generated from site-config.json (edit in the admin panel) */\nwindow.DUSKWAY_ADS="+json.dumps(CFG["ads"])+";\n")
 # ---------- website app: a copy of every page under /app/ (same scripts, same ads-config, so ads always match the site) ----------
 if os.path.isdir("app"): shutil.rmtree("app")
-_pages=["index.html"]+[os.path.join(d,f) for top in ("games","category","play","about","privacy","terms","dmca") for d,_,fs in os.walk(top) for f in fs if f=="index.html"]
+_pages=["index.html"]+[os.path.join(d,f) for top in ("games","category","play","about","contact","privacy","terms") for d,_,fs in os.walk(top) for f in fs if f=="index.html"]
 for _p in _pages:
     _h=open(_p).read()
-    _h=re.sub(r'href="/(?=(?:games|category|play|about|privacy|terms|dmca)/|")(?!play/[^"]*manifest)', 'href="/app/', _h)
+    _h=re.sub(r'href="/(?=(?:games|category|play|about|contact|privacy|terms)/|")(?!play/[^"]*manifest)', 'href="/app/', _h)
     _h=re.sub(r'<link rel="manifest" href="[^"]*">','<link rel="manifest" href="/manifest.webmanifest">',_h)
     if 'name="robots"' not in _h: _h=_h.replace('<meta name="theme-color"','<meta name="robots" content="noindex,follow"><meta name="theme-color"',1)
     _o=os.path.join("app",_p); os.makedirs(os.path.dirname(_o),exist_ok=True); open(_o,"w").write(_h)
 for _n in ICON_NOTES: print("ICON NOTE:",_n)
+# ---------- only finished pages go online: no source code, no settings, no lists ----------
+if os.path.isdir("dist"): shutil.rmtree("dist")
+os.makedirs("dist")
+for _n in ("index.html","404.html","manifest.webmanifest","robots.txt","sitemap.xml","sw.js","ads.txt"): shutil.copy(_n,"dist/"+_n)
+_skip=lambda d,fs: [f for f in fs if (d=="assets" and f=="posts") or f=="classic.html" or f.endswith((".py",".ts",".map",".md",".sh",".cjs"))]
+for _n in ("games","category","play","app","about","contact","privacy","terms","signin","assets","embed"):
+    if os.path.isdir(_n): shutil.copytree(_n,"dist/"+_n,ignore=_skip)
+json.dump({"v":os.environ.get("VERCEL_GIT_COMMIT_SHA","local")},open("dist/assets/v.json","w"))
+_big=[os.path.join(d,f) for d,_,fs in os.walk("dist") for f in fs if f in("site-config.json","games.json","build.py")]
+assert not _big, _big
 print("built", len(urls), "indexed pages;", len(GAMES), "games")
