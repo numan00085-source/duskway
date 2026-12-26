@@ -82,7 +82,7 @@ def _():
     s,z=crop(R+'mine-field.png',(0,0,1232,1232));return blur(R+'mine-field_bg.png',.8,2)+board(s,z,690,-40,980,-20,8,3,16)+title([('MINE',250),('FIELD',250)],'anton',84,120,['#ffffff,#eaf6dc','#ffe08a,#ff9a3c 50%,#e2551a'],'#142408',0,.06)+pill('One wrong step',100,650,'#ff8a34','#200c02')
 @reg('quartet-clash')
 def _():
-    im=Image.open('/home/claude/ban/raw/qc_cards.png');return blur(R+'quartet-clash.png',.7,12)+f'<img src="{u(R+"qc_cards.png")}" style="position:absolute;left:690px;top:70px;width:960px;filter:drop-shadow(0 34px 44px #000a)">'+title([('QUARTET',134),('CLASH',180)],'ab',64,230,['#ffffff,#e8ecff','#ffe9a8,#ffc53c 50%,#ee8a14'],'#0e0c34',-3,.07)+pill('2 to 4 players. Shout LAST!',96,610,'#ffc53c','#160f02')
+    im=Image.open('/home/claude/ban/raw/qc_cards.png');return blur(R+'quartet-clash.png',.7,12)+f'<img src="{u(R+"qc_cards.png")}" style="position:absolute;left:716px;top:62px;width:930px;filter:drop-shadow(0 34px 44px #000a)">'+title([('QUARTET',134),('CLASH',180)],'ab',64,230,['#ffffff,#e8ecff','#ffe9a8,#ffc53c 50%,#ee8a14'],'#0e0c34',-3,.07)+pill('2 to 4 players. Shout LAST!',96,610,'#ffc53c','#160f02')
 if __name__=='__main__':
     want=sys.argv[1].split(',') if len(sys.argv)>1 else list(S)
     with sync_playwright() as p:
