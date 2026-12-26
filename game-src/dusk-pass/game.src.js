@@ -20139,9 +20139,29 @@ void main() {
       let De = document.createElement("canvas");
       De.width = 2048, De.height = 560;
       let ve = De.getContext("2d"), it = ve.createLinearGradient(0, 0, 0, 560);
-      it.addColorStop(0, "#0d6b4d"), it.addColorStop(1, "#064634"), ve.fillStyle = it, ve.fillRect(0, 0, 2048, 560), ve.strokeStyle = "#f6c945", ve.lineWidth = 12, ve.strokeRect(14, 14, 2020, 532), ve.strokeStyle = "#f42a41", ve.lineWidth = 6, ve.strokeRect(34, 34, 1980, 492), ve.fillStyle = "#f42a41", ve.beginPath(), ve.arc(170, 280, 88, 0, 6.3), ve.fill(), ve.beginPath(), ve.arc(1878, 280, 88, 0, 6.3), ve.fill(), ve.fillStyle = "#f6c945", ve.beginPath(), ve.arc(170, 280, 42, 0, 6.3), ve.fill(), ve.beginPath(), ve.arc(1878, 280, 42, 0, 6.3), ve.fill(), ve.textAlign = "center", ve.textBaseline = "middle", ve.font = '800 118px Georgia,"Times New Roman",serif', ve.fillStyle = "rgba(0,0,0,.45)", ve.fillText("Welcome Duskway People\u2019s", 1030, 152), ve.fillStyle = "#fff3c4", ve.fillText("Welcome Duskway People\u2019s", 1024, 144), ve.font = '900 190px Georgia,"Times New Roman",serif', ve.fillStyle = "rgba(0,0,0,.5)", ve.fillText("\u2605  SALMAN  \u2605", 1030, 334);
-      let ct = ve.createLinearGradient(0, 250, 0, 420);
-      ct.addColorStop(0, "#ffe27a"), ct.addColorStop(1, "#e0a21b"), ve.fillStyle = ct, ve.fillText("\u2605  SALMAN  \u2605", 1024, 326), ve.font = "600 44px system-ui,sans-serif", ve.fillStyle = "#f6c945", ve.fillText("B A N G L A   T O W N   \xB7   H A M T R A M C K", 1024, 478);
+      it.addColorStop(0, "#0d6b4d"), it.addColorStop(1, "#064634"), ve.fillStyle = it, ve.fillRect(0, 0, 2048, 560), ve.strokeStyle = "#f6c945", ve.lineWidth = 12, ve.strokeRect(14, 14, 2020, 532), ve.strokeStyle = "#f42a41", ve.lineWidth = 6, ve.strokeRect(34, 34, 1980, 492), ve.fillStyle = "#f42a41", ve.beginPath(), ve.arc(170, 280, 88, 0, 6.3), ve.fill(), ve.beginPath(), ve.arc(1878, 280, 88, 0, 6.3), ve.fill(), ve.fillStyle = "#f6c945", ve.beginPath(), ve.arc(170, 280, 42, 0, 6.3), ve.fill(), ve.beginPath(), ve.arc(1878, 280, 42, 0, 6.3), ve.fill(), ve.textAlign = "center", ve.textBaseline = "middle", 0;
+      {
+        let ct = ve.createLinearGradient(0, 205, 0, 385), F = 'Georgia,"Times New Roman",serif';
+        ct.addColorStop(0, "#ffe9a0"), ct.addColorStop(0.55, "#f6c945"), ct.addColorStop(1, "#d99a1a");
+        let line = (t, y, w, px, mx, c, sp) => {
+          ve.letterSpacing = (sp || 0) + "px", ve.font = w + " " + px + "px " + F;
+          let k = Math.min(1, mx / ve.measureText(t).width);
+          ve.font = w + " " + px * k + "px " + F, ve.fillStyle = "rgba(0,0,0,.5)", ve.fillText(t, 1029 + (sp || 0) / 2, y + 7), ve.fillStyle = c, ve.fillText(t, 1024 + (sp || 0) / 2, y);
+          let n = ve.measureText(t).width;
+          return ve.letterSpacing = "0px", n;
+        }, star = (x, y, r) => {
+          ve.beginPath();
+          for (let i = 0; i < 10; i++) {
+            let g = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.42 : r;
+            ve.lineTo(x + Math.cos(g) * q, y + Math.sin(g) * q);
+          }
+          ve.closePath(), ve.fill();
+        };
+        line("Welcome Duskway People\u2019s", 124, 800, 104, 1400, "#fff3c4"), line("BANGLA TOWN", 298, 900, 208, 1440, ct, 6);
+        let n = line("HAMTRAMCK", 458, 800, 88, 900, "#fff3c4", 26) / 2;
+        ve.fillStyle = "#f6c945";
+        for (let i of [-1, 1]) star(1024 + i * (n + 58), 454, 30), ve.fillRect(i < 0 ? 1024 - n - 300 : 1024 + n + 110, 451, 190, 6);
+      }
       let _t = new wn(De);
       _t.colorSpace = rn, _t.anisotropy = 8;
       let We = new he(new cn(19.2, 5.25), new lt({ map: _t, toneMapped: false, color: new _e(1.1, 1.1, 1.1) }));
