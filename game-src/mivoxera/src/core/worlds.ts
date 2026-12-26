@@ -1,6 +1,7 @@
 export interface WorldInfo { id: string; name: string; cat: string; desc: string; live: boolean; c: [string, string, string]; rooms: string[]; solo?: boolean }
 const W = (id: string, name: string, cat: string, desc: string, a: string, b: string, rooms = [id], solo = false): WorldInfo => ({ id, name, cat, desc, live: true, c: [a, b, '#e8c27a'], rooms, solo });
 export const WORLDS: WorldInfo[] = [
+  W('mart', 'Duskmart', 'Horror', 'A giant supermarket after closing time. Find everything on your list before the Greeter finds you. Alone or with friends. 13+', '#14513a', '#c9ffd9'),
   W('kick', 'Kickoff Stadium', 'Sports', 'Three against three football with a real ball. Friends fill the teams and bots take the empty places.', '#3d7d3a', '#b7e08a'),
   W('blast', 'Blaster Yard', 'Action', 'A container yard, three toy blasters and four minutes to tag as many rivals as you can.', '#b8523c', '#ffc08a'),
   W('race', 'Velocity Island', 'Racing', 'Two fast laps around a coast road with hills, bends and five rivals.', '#2f6fae', '#9fe0e8'),

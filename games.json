@@ -1007,8 +1007,8 @@
  {
   "slug": "mivoxera",
   "title": "MIVOXERA",
-  "short": "32 online worlds, one avatar, your friends",
-  "tagline": "Create your account, dress your character in the lobby and pick from 32 worlds: football, races, a toy blaster arena, a theme park, a stone castle, a crystal cave, tropical islands, a night city, the moon and more. Find friends by player ID, join them and talk by voice.",
+  "short": "33 online worlds, one avatar, your friends",
+  "tagline": "Create your account, dress your character in the lobby and pick from 33 worlds: football, races, a toy blaster arena, a horror supermarket, a theme park, a stone castle, a crystal cave, tropical islands, a night city, the moon and more. Find friends by player ID, join them and talk by voice.",
   "category": "action",
   "badges": [
    "3D",
@@ -1046,7 +1046,7 @@
   "faq": [
    [
     "What can I play in MIVOXERA?",
-    "Thirty-two worlds. Compete in Kickoff Stadium, Blaster Yard, Velocity Island, Sky Court, Color Drop, Lava Rise and Skybound Obby. Explore Nova City, Coral Bay, Frostpeak, Sunstone Canyon, Whisper Pines, Neon Heights and the Lunar Base. New: Castle Ridge, Wonder Park with a coaster and a big wheel, Mushroom Hollow, Crystal Caves, Cloud Kingdom, Dune Kingdom, Golden Savanna, Jade Temple, Blossom Village, Windmill Fields, Harvest Farm, Lantern Harbor, Aurora Fjord, Ember Isle and Autumn Valley. Raise pets in Petopia, build in Buildverse or relax on the Island."
+    "Thirty-three worlds. New: Duskmart, a horror supermarket where you push a trolley, find everything on your list and get out before the Greeter finds you, alone or with up to seven friends. Compete in Kickoff Stadium, Blaster Yard, Velocity Island, Sky Court, Color Drop, Lava Rise and Skybound Obby. Explore Nova City, Coral Bay, Frostpeak, Sunstone Canyon, Whisper Pines, Neon Heights and the Lunar Base. Also here: Castle Ridge, Wonder Park with a coaster and a big wheel, Mushroom Hollow, Crystal Caves, Cloud Kingdom, Dune Kingdom, Golden Savanna, Jade Temple, Blossom Village, Windmill Fields, Harvest Farm, Lantern Harbor, Aurora Fjord, Ember Isle and Autumn Valley. Raise pets in Petopia, build in Buildverse or relax on the Island."
    ],
    [
     "Do I need an account?",
@@ -1062,7 +1062,7 @@
    ],
    [
     "Is it safe for kids?",
-    "Typing in the chat is for players of 13 or older, and bad words, links and phone numbers turn into stars. Younger players use ready-made phrases. Voice chat is off at first and works only between friends who are both 13 or older. You can hide, block or report any player."
+    "Typing in the chat is for players of 13 or older, and bad words, links and phone numbers turn into stars. Younger players use ready-made phrases. Voice chat is off at first and works only between friends who are both 13 or older. You can hide, block or report any player. The horror world Duskmart opens only for accounts of 13 or older."
    ],
    [
     "What is Mivo?",
@@ -1076,7 +1076,7 @@
   "thumb": "assets/games/mivoxera-thumb.jpg",
   "hero": "assets/games/mivoxera-hero.jpg",
   "embed": "embed/mivoxera/index.html",
-  "credits": "Created by Duskway. The chat filter uses the open word list by LDNOOBW and contributors (CC BY 4.0).",
+  "credits": "Created by Duskway. The Greeter in Duskmart started from the free MakeHuman base figure (CC0). The chat filter uses the open word list by LDNOOBW and contributors (CC BY 4.0).",
   "orient": "any"
  },
  {

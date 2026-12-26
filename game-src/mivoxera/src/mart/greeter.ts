@@ -1,0 +1,79 @@
+import * as THREE from 'three';
+import { LIB, U } from './look';
+/* The Greeter: a skinned figure with 55 bones, moved by code. Legs and arms find their own way to a target, so he fits any speed. */
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), M4 = () => new THREE.Matrix4(), UP = V(0, 1, 0);
+const VS = `precision highp float;uniform mat4 viewMatrix,projectionMatrix;in vec3 position,normal,mor;in vec2 uv;in vec4 bi,bw,col;uniform highp sampler2D uB;uniform float uSc;out vec3 vP,vN;out vec2 vUv;out vec4 vC;
+mat4 bn(float i){int k=int(i+.5);vec4 a=texelFetch(uB,ivec2(0,k),0),b=texelFetch(uB,ivec2(1,k),0),c=texelFetch(uB,ivec2(2,k),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
+void main(){mat4 m=bn(bi.x)*bw.x+bn(bi.y)*bw.y+bn(bi.z)*bw.z+bn(bi.w)*bw.w;vec4 p=m*vec4(position+mor*uSc,1.);vP=p.xyz;vN=mat3(m)*normal;vUv=uv;vC=col;gl_Position=projectionMatrix*viewMatrix*p;}`;
+const FS = `precision highp float;in vec3 vP,vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform sampler2D uC_,uN_,uTag;uniform float uGl;${LIB}
+vec3 bump(vec3 N,vec3 P,vec2 uv,vec2 n){vec3 a=dFdx(P),b=dFdy(P);vec2 s=dFdx(uv),t=dFdy(uv);vec3 p=cross(b,N),q=cross(N,a);vec3 T=p*s.x+q*t.x,B2=p*s.y+q*t.y;float d=max(dot(T,T),dot(B2,B2));if(d<1e-14)return N;float k=inversesqrt(d);return normalize(T*k*n.x+B2*k*n.y+N*sqrt(max(.05,1.-dot(n,n))));}
+void main(){vec3 V=normalize(cameraPosition-vP),N=normalize(vN),em=vec3(0.);vec3 al;float ro=.5,gl=.04;
+#ifdef BITS
+ if(vC.x<.25){vec3 q=vC.yzw-.5;float r=length(q.xy);al=vec3(.62,.58,.46)*(1.-smoothstep(.16,.5,r)*.6);float vn=sin(atan(q.y,q.x)*17.+sin(r*40.)*1.6);al=mix(al,vec3(.40,.06,.04),smoothstep(.6,1.,vn)*smoothstep(.14,.34,r)*.7);al=mix(al,vec3(.36,.40,.34),smoothstep(.15,.125,r)*step(0.,q.z));al=mix(al,vec3(.004),smoothstep(.048,.036,r)*step(0.,q.z));ro=.06;gl=.05;em=vec3(.95,.93,.78)*pow(clamp(dot(N,V),0.,1.),2.)*smoothstep(.40,.05,r)*uGl;}
+ else if(vC.x<.62){al=vec3(.12,.03,.03);ro=.2;}
+ else if(vC.x<.88){al=texture(uTag,vC.yz).rgb;ro=.3;}
+ else{al=mix(vec3(.20,.11,.05),vec3(.60,.53,.36),smoothstep(0.,.75,vC.y));al*=.55+.45*smoothstep(0.,.3,vC.y);ro=.14;gl=.05;}
+#else
+ vec4 c=texture(uC_,vUv);vec3 n=texture(uN_,vUv).xyz;if(!gl_FrontFacing)N=-N;N=bump(N,vP,vUv,(n.xy*2.-1.)*1.2);al=c.rgb;ro=max(n.z,.2);
+#ifdef SKIN
+ al=mix(al,vec3(.035,.008,.008),smoothstep(.2,.8,vC.x));al*=1.12;
+#endif
+#endif
+ o=vec4(haze(shade(vP,N,V,al,ro,gl,1.)+em,vP),1.);}`;
+interface Meta { bones: string[]; par: number[]; j: number[][]; t: number[][]; parts: Record<string, number>[] }
+interface Limb { l1: number; l2: number; a: THREE.Vector3; b: THREE.Vector3; n: THREE.Vector3; n2: THREE.Vector3 }
+const t1 = V(), t2 = V(), mA = M4(), mB = M4(), qA = new THREE.Quaternion(), eA = new THREE.Euler();
+export type Mood = 'roam' | 'look' | 'chase' | 'wave' | 'grab' | 'still';
+export class Greeter {
+  g = new THREE.Group(); pos = V(); yaw = 0; speed = 0; mood: Mood = 'roam'; target = V(0, 1.6, 0); lookAt = false; jaw = 0.1; caps: THREE.Vector4[] = Array.from({ length: 16 }, () => new THREE.Vector4(0, -99, 0, 0)); steps = 0; onStep: (() => void) | null = null; head = V(); glow = 0;
+  private ix: Record<string, number> = {}; private J: THREE.Vector3[]; private W: THREE.Matrix4[]; private rot: THREE.Matrix4[]; private bp: THREE.Vector3[]; private data: Float32Array<ArrayBuffer>; private tex: THREE.DataTexture; private u: Record<string, THREE.IUniform>; private L: Record<string, Limb> = {}; private hipY: number; private ph = 0; private t = 0; private k: Record<string, number> = { reach: 0, wave: 0, lean: 0, tilt: 0, tw: 0, sp: 0, crouch: 0 }; private nextTw = 1; private tilt = 0.2; private hy = 0; private hp = 0;
+  static readonly K = 1.17;
+  constructor(b: ArrayBuffer, sc: THREE.Texture, sn: THREE.Texture, gc: THREE.Texture, gn: THREE.Texture, tag: THREE.Texture) {
+    const n0 = new Uint32Array(b, 0, 1)[0], m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n0))) as Meta, o = 4 + n0, n = m.bones.length, K = Greeter.K; m.bones.forEach((q, i) => { this.ix[q] = i; });
+    const s = 15 / 32767 * 0.1 * K; let gy = 1e9; const q0 = new Int16Array(b, o + m.parts[0].p, m.parts[0].nv * 3); for (let i = 1; i < q0.length; i += 3) gy = Math.min(gy, q0[i] * s); gy -= 0.012;
+    this.J = m.j.map(p => V(p[0], p[1], p[2]).multiplyScalar(0.1 * K).add(V(0, -gy, 0))); this.par = m.par; this.W = m.bones.map(M4); this.rot = m.bones.map(M4); this.bp = m.bones.map(() => V()); this.data = new Float32Array(n * 12); this.tex = new THREE.DataTexture(this.data, 3, n, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true;
+    this.u = { ...U, uB: { value: this.tex }, uSc: { value: 0 }, uGl: { value: 0 }, uTag: { value: tag } };
+    m.parts.forEach((p, k) => { const g = new THREE.BufferGeometry(), q = new Int16Array(b, o + p.p, p.nv * 3), mm = new Int16Array(b, o + p.m, p.nv * 3), P = new Float32Array(p.nv * 3), Q = new Float32Array(p.nv * 3); for (let i = 0; i < p.nv * 3; i++) { P[i] = q[i] * s - (i % 3 === 1 ? gy : 0); Q[i] = mm[i] * s; }
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('mor', new THREE.BufferAttribute(Q, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, o + p.n, p.nv * 3), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(b, o + p.uv, p.nv * 2), 2, true)); g.setAttribute('bi', new THREE.BufferAttribute(new Uint8Array(b, o + p.b, p.nv * 4), 4)); g.setAttribute('bw', new THREE.BufferAttribute(new Uint8Array(b, o + p.w, p.nv * 4), 4, true)); g.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(b, o + p.c, p.nv * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + p.i, p.ni), 1));
+      const h = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { ...this.u, uC_: { value: k === 1 ? gc : sc }, uN_: { value: k === 1 ? gn : sn } }, defines: k === 0 ? { SKIN: 1 } : k === 2 ? { BITS: 1 } : {}, side: k === 0 ? THREE.FrontSide : THREE.DoubleSide })); h.frustumCulled = false; this.g.add(h); });
+    const j = (q: string) => this.J[this.ix[q]]; for (const s2 of ['L', 'R']) { const mk = (a: string, b2: string, c: string, ref: THREE.Vector3): Limb => { const p = j(b2 + s2).clone().sub(j(a + s2)), q = j(c + s2).clone().sub(j(b2 + s2)), pn = p.clone().normalize(), qn = q.clone().normalize(), pr = (d: THREE.Vector3) => ref.clone().addScaledVector(d, -ref.dot(d)).normalize(); return { l1: p.length(), l2: q.length(), a: pn, b: qn, n: pr(pn), n2: pr(qn) }; }; this.L['leg' + s2] = mk('thigh', 'shin', 'foot', V(1, 0, 0)); this.L['arm' + s2] = mk('arm', 'fore', 'hand', V(0, 0, 1).cross(j('fore' + s2).clone().sub(j('arm' + s2))).normalize()); }
+    this.hipY = j('root').y; this.g.visible = false;
+  }
+  private par: number[];
+  private set(k: string, r: THREE.Matrix4, p: THREE.Vector3) { const i = this.ix[k]; this.rot[i].copy(r); this.bp[i].copy(p); const e = this.W[i].copy(r).elements, j = this.J[i], x = e[0] * j.x + e[4] * j.y + e[8] * j.z, y = e[1] * j.x + e[5] * j.y + e[9] * j.z, z = e[2] * j.x + e[6] * j.y + e[10] * j.z; e[12] = p.x - x; e[13] = p.y - y; e[14] = p.z - z; }
+  private at(k: string, o: THREE.Vector3) { const i = this.ix[k]; return o.copy(this.J[i]).applyMatrix4(this.W[this.par[i]]); }
+  /* a bone turned a little from its parent, in the parent's own axes */
+  private turn(k: string, x: number, y: number, z: number) { const p = this.rot[this.par[this.ix[k]]]; mA.makeRotationFromEuler(eA.set(x, y, z, 'YXZ')); mB.multiplyMatrices(p, mA); this.set(k, mB, this.at(k, t1)); }
+  private limb(L: Limb, a: string, b: string, A: THREE.Vector3, T: THREE.Vector3, pole: THREE.Vector3) {
+    const d = T.clone().sub(A); let l = d.length(); const mx = (L.l1 + L.l2) * 0.996, mn = Math.abs(L.l1 - L.l2) + 0.03; if (l > mx) { d.multiplyScalar(mx / l); l = mx; } if (l < mn) { d.setLength(mn); l = mn; } const u = d.clone().multiplyScalar(1 / l), c = (L.l1 * L.l1 + l * l - L.l2 * L.l2) / (2 * L.l1 * l), s = Math.sqrt(Math.max(0, 1 - c * c)), q = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(), E = A.clone().addScaledVector(u, c * L.l1).addScaledVector(q, s * L.l1), H = A.clone().addScaledVector(u, l), d1 = E.clone().sub(A).normalize(), d2 = H.clone().sub(E).normalize(), n = u.clone().cross(q).normalize().negate();
+    const R = (a0: THREE.Vector3, n0: THREE.Vector3, a1: THREE.Vector3) => { const m0 = M4().makeBasis(a0, n0, a0.clone().cross(n0)).transpose(), n1 = n.clone().addScaledVector(a1, -n.dot(a1)).normalize(); return M4().makeBasis(a1, n1, a1.clone().cross(n1)).multiply(m0); };
+    this.set(a, R(L.a, L.n, d1), A); this.set(b, R(L.b, L.n2, d2), E); return H;
+  }
+  snapHead() { this.hy = 0; this.hp = 0; }
+  update(dt: number) {
+    this.t += dt; const T = this.t, v = this.speed, ch = this.mood === 'chase' || this.mood === 'grab', ease = (n: string, to: number, r: number) => { this.k[n] += (to - this.k[n]) * (1 - Math.exp(-dt * r)); return this.k[n]; };
+    const reach = ease('reach', this.mood === 'grab' ? 1.25 : ch ? 1 : 0, 5), wave = ease('wave', this.mood === 'wave' ? 1 : 0, 4), sp = ease('sp', v, 9), lean = ease('lean', ch ? 0.20 : 0.05, 4), run = Math.min(1, Math.max(0, (sp - 2.4) / 2.2));
+    this.nextTw -= dt; if (this.nextTw < 0) { this.nextTw = ch ? 0.25 + Math.random() * 0.5 : 0.8 + Math.random() * 3.2; this.k.tw = (Math.random() - 0.5) * (ch ? 0.7 : 0.5); if (Math.random() < 0.5) this.tilt = (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.42); } this.k.tw *= Math.exp(-dt * 7); const tilt = ease('tilt', this.mood === 'wave' || this.mood === 'still' ? this.tilt * 1.25 : this.tilt * (ch ? 0.7 : 0.6), 9);
+    /* one full cycle is two steps; longer steps when he runs */
+    const step = 0.78 + 0.30 * sp, was = Math.floor(this.ph * 2); this.ph += sp * dt / (step * 2); if (Math.floor(this.ph * 2) !== was && sp > 0.3) { this.steps++; this.onStep?.(); }
+    const ph = this.ph % 1, leg = (this.L.legL.l1 + this.L.legL.l2), mv = Math.min(1, sp / 1.2), bob = (0.5 - 0.5 * Math.cos(ph * Math.PI * 4 + 0.6)) * (0.035 + 0.05 * run) * mv, duty = 0.62 - 0.22 * run, amp = step * 2 * duty * 0.5 * mv;
+    const Y = M4().makeRotationY(this.yaw), fw = V(0, 0, 1).applyMatrix4(Y), sd = V(1, 0, 0).applyMatrix4(Y), H = this.pos.clone(); H.y = this.hipY - 0.055 - 0.09 * run - 0.03 * mv + bob + Math.sin(T * 1.3) * 0.006; H.addScaledVector(sd, Math.sin(ph * Math.PI * 2) * 0.05 * mv).addScaledVector(fw, -0.05 * run);
+    const tw = Math.sin(ph * Math.PI * 2) * (0.10 + 0.16 * run) * mv; mA.makeRotationFromEuler(eA.set(lean * 0.8, tw * 0.5, Math.sin(ph * Math.PI * 2) * 0.045 * mv, 'YXZ')); this.set('root', M4().multiplyMatrices(Y, mA), H);
+    const br = Math.sin(T * (ch ? 5 : 1.7)) * 0.018, h = 0.06 + (ch ? 0.05 : 0.02); this.turn('sp1', h, -tw * 0.35, this.k.tw * 0.1); this.turn('sp2', h + br * 0.4, -tw * 0.35, this.k.tw * 0.15); this.turn('sp3', h, -tw * 0.4, this.k.tw * 0.2); this.turn('chest', h * 0.8 - br, -tw * 0.4, 0);
+    /* the head finds the target; the long neck does most of the way */
+    this.at('neck1', t2); const cr = this.rot[this.ix.chest], d = this.target.clone().sub(t2), inv = M4().copy(cr).transpose(); d.applyMatrix4(inv); let wy = this.lookAt ? Math.atan2(d.x, d.z) : Math.sin(T * 0.55) * 0.55 + Math.sin(T * 0.23 + 2) * 0.3, wp = this.lookAt ? -Math.atan2(d.y - 0.42, Math.hypot(d.x, d.z)) : -0.10; wy = Math.max(-1.5, Math.min(1.5, wy)); wp = Math.max(-0.8, Math.min(0.9, wp)); const e = 1 - Math.exp(-dt * (this.lookAt ? 7 : 2.2)); this.hy += (wy - this.hy) * e; this.hp += (wp - this.hp) * e; const js = this.k.tw * 0.8;
+    this.turn('neck1', this.hp * 0.3 + 0.06, this.hy * 0.3, tilt * 0.3); this.turn('neck2', this.hp * 0.3, this.hy * 0.3, tilt * 0.35); this.turn('head', this.hp * 0.4 - 0.05, this.hy * 0.4 + js, tilt * 0.45 + js * 0.4); const jw = this.jaw + (ch ? Math.sin(T * 9) * 0.05 : 0); this.turn('jaw', jw * 0.62, 0, 0); this.u.uSc.value = 0; for (const q of ['eyeL', 'eyeR']) this.turn(q, 0, Math.sin(T * 7.3) * 0.02 + this.k.tw * 0.3, 0);
+    for (const [s, sg, o] of [['L', 1, 0], ['R', -1, 0.5]] as [string, number, number][]) {
+      const q = (ph + o) % 1, A = this.at('thigh' + s, V()), st = q < duty, a = st ? 1 - 2 * q / duty : -1 + 2 * (0.5 - 0.5 * Math.cos((q - duty) / (1 - duty) * Math.PI)), w = st ? 0 : Math.sin((q - duty) / (1 - duty) * Math.PI), F = this.pos.clone().addScaledVector(fw, a * amp - 0.02).addScaledVector(sd, sg * (0.105 + 0.03 * (1 - mv))), fy = this.J[this.ix['foot' + s]].y; F.y = fy + w * (0.10 + 0.26 * run) * mv + (st && a < -0.4 ? (-a - 0.4) * 0.10 * mv : 0);
+      this.limb(this.L['leg' + s], 'thigh' + s, 'shin' + s, A, F, fw.clone().addScaledVector(sd, sg * 0.12)); const pt = st ? (a < -0.3 ? (-a - 0.3) * 0.7 : -Math.max(0, a - 0.6) * 0.5) : w * 0.7 * (0.5 + run); this.at('foot' + s, t1); this.set('foot' + s, M4().multiplyMatrices(Y, mA.makeRotationX(pt * mv)), t1.clone()); this.turn('toe' + s, st && a < -0.3 ? -(-a - 0.3) * 0.6 * mv : 0, 0, 0);
+      /* arms: hanging, reaching or waving hello */
+      this.turn('clav' + s, 0, 0, sg * (reach * 0.12 + (s === 'R' ? wave * 0.25 : 0))); const S = this.at('arm' + s, V()), al = this.L['arm' + s].l1 + this.L['arm' + s].l2, sw = -Math.sin((ph + o) * Math.PI * 2) * mv, hang = S.clone().addScaledVector(sd, sg * (0.10 + 0.04 * Math.sin(T * 0.9 + sg))).addScaledVector(fw, 0.10 + sw * 0.26 * (1 - run * 0.3)).add(V(0, -al * 0.965, 0));
+      const fl = Math.sin(T * 7.1 + sg * 1.7) * 0.10 + Math.sin(T * 11.3 + sg) * 0.05, to = this.mood === 'grab' ? this.target.clone().addScaledVector(sd, sg * (0.46 + fl * 0.3)).addScaledVector(fw, -0.05).add(V(0, -0.40, 0)) : S.clone().addScaledVector(fw, al * (0.62 + 0.20 * sw)).addScaledVector(sd, sg * (0.42 + fl)).add(V(0, 0.02 + fl * 1.4 + 0.18 * Math.sin((ph + o) * Math.PI * 2) * run, 0)), hi = S.clone().addScaledVector(sd, sg * (0.30 + Math.sin(T * 3.1) * 0.17)).addScaledVector(fw, 0.16).add(V(0, al * 0.70, 0));
+      const P = hang.lerp(to, Math.min(1, reach)); if (s === 'R') P.lerp(hi, wave); const pole = sd.clone().multiplyScalar(sg * (0.35 + 0.4 * reach)).addScaledVector(fw, -0.9 + 0.3 * reach).add(V(0, -0.25 - 0.5 * reach - (s === 'R' ? wave * 0.8 : 0), 0)); this.limb(this.L['arm' + s], 'arm' + s, 'fore' + s, S, P, pole);
+      const wr = s === 'R' ? wave : 0; this.turn('hand' + s, reach * -0.35 + wr * 0.1, 0, sg * (reach * 0.25) + wr * Math.sin(T * 3.1) * 0.35); for (let i = 1; i < 6; i++) { const cu = 0.16 + 0.05 * i + 0.13 * Math.sin(T * (1.1 + i * 0.23) + i * 1.9 + sg) - reach * 0.10 + (ch ? 0.16 * Math.sin(T * 8 + i * 1.3) : 0) - wr * 0.25, sp2 = (i - 3) * 0.05 * (1 + reach * 2 + wr * 2); for (let k = 1; k < 4; k++) this.turn(`f${i}${k}${s}`, i === 1 ? cu * 0.2 : 0, i === 1 ? -sg * cu * 0.5 : k === 1 ? 0 : 0, i === 1 ? -sg * cu * 0.4 : -sg * (cu * (k === 1 ? 0.8 : 1.1)) + (k === 1 ? 0 : 0) + (k === 1 ? sp2 * 0 : 0)); }
+    }
+    const D = this.data; this.W.forEach((m, i) => { const q = m.elements, k = i * 12; D[k] = q[0]; D[k + 1] = q[4]; D[k + 2] = q[8]; D[k + 3] = q[12]; D[k + 4] = q[1]; D[k + 5] = q[5]; D[k + 6] = q[9]; D[k + 7] = q[13]; D[k + 8] = q[2]; D[k + 9] = q[6]; D[k + 10] = q[10]; D[k + 11] = q[14]; }); this.tex.needsUpdate = true; this.u.uGl.value = this.glow; this.head.copy(this.bp[this.ix.head]); this.head.y += 0.1;
+    /* capsules for his shadow and his mirror image in the floor */
+    const cap = (i: number, a: string, b: string, r: number) => { const p = this.bp[this.ix[a]], q = this.bp[this.ix[b]]; this.caps[i * 2].set(p.x, p.y, p.z, r); this.caps[i * 2 + 1].set(q.x, q.y, q.z, 0); }; cap(0, 'thighL', 'shinL', 0.075); cap(1, 'shinL', 'footL', 0.06); cap(2, 'thighR', 'shinR', 0.075); cap(3, 'shinR', 'footR', 0.06); cap(4, 'root', 'neck1', 0.15); cap(5, 'neck1', 'head', 0.075); cap(6, 'armL', 'handL', 0.05); cap(7, 'armR', 'handR', 0.05); void qA; void UP;
+  }
+}

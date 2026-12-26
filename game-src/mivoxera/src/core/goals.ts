@@ -4,6 +4,7 @@ import type { Account } from './store';
 type G = [string, (a: Account) => boolean];
 const b = (k: string, n: number): G[1] => a => (a.tally.best[k] || 0) >= n, has = (k: string): G[1] => a => a.achievements.includes(k), f = (w: string, n: number, what: string): G => [`Find ${n} ${what} in one day`, b('f_' + w, n)];
 export const GOALS: Record<string, [G, G, G]> = {
+  mart: [['Put 5 things in your trolley', b('dm_t', 5)], ['Survive a night', b('dm_n', 1)], ['Survive night 5', b('dm_n', 5)]],
   kick: [['Score a goal', b('kg', 1)], ['Win a match', has('Match winner')], ['Score 10 goals', b('kg', 10)]],
   blast: [['Tag 5 rivals in one round', b('tg', 5)], ['Tag 10 rivals in one round', b('tg', 10)], ['Tag 15 rivals in one round', b('tg', 15)]],
   race: [['Finish a race', a => !!a.tally.best.race], ['Win a race', has('Race winner')], ['Finish 5 races', b('rn', 5)]],
